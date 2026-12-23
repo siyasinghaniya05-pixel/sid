@@ -13,9 +13,10 @@ interface FormFieldProps {
   label: string;
   htmlFor: string;
   required?: boolean;
+  optional?: boolean;
   error?: string;
   hint?: string;
-  alwaysFloat?: boolean;
+  counter?: string;
   darkSurface?: boolean;
   shakeKey?: number;
   children: ReactNode;
@@ -26,9 +27,10 @@ export function FormField({
   label,
   htmlFor,
   required,
+  optional,
   error,
   hint,
-  alwaysFloat = false,
+  counter,
   darkSurface = false,
   shakeKey = 0,
   children,
@@ -36,16 +38,34 @@ export function FormField({
 }: FormFieldProps) {
   const shouldReduceMotion = useReducedMotion();
 
-  const labelBg = darkSurface ? "bg-[#2B1A12]" : "bg-[#FFFBF5]";
-
-  const floatStateClasses = alwaysFloat
-    ? `-top-2.5 left-2.5 text-xs px-1.5 ${labelBg} rounded-[2px] ${
-        darkSurface ? "text-[#D9A05B]" : "text-[#5C3A21]"
-      }`
-    : `top-2.5 left-3.5 text-sm group-focus-within:-top-2.5 group-focus-within:left-2.5 group-focus-within:text-xs group-focus-within:px-1.5 group-focus-within:${labelBg} group-focus-within:rounded-[2px] group-focus-within:text-[#5C3A21] group-[:has(input:not(:placeholder-shown))]:-top-2.5 group-[:has(input:not(:placeholder-shown))]:left-2.5 group-[:has(input:not(:placeholder-shown))]:text-xs group-[:has(input:not(:placeholder-shown))]:px-1.5 group-[:has(input:not(:placeholder-shown))]:${labelBg} group-[:has(input:not(:placeholder-shown))]:rounded-[2px] group-[:has(textarea:not(:placeholder-shown))]:-top-2.5 group-[:has(textarea:not(:placeholder-shown))]:left-2.5 group-[:has(textarea:not(:placeholder-shown))]:text-xs group-[:has(textarea:not(:placeholder-shown))]:px-1.5 group-[:has(textarea:not(:placeholder-shown))]:${labelBg} group-[:has(textarea:not(:placeholder-shown))]:rounded-[2px]`;
-
   return (
-    <div className={`space-y-1.5 pt-1 ${className}`}>
+    <div className={`flex flex-col ${className}`}>
+      <label
+        htmlFor={htmlFor}
+        className={`mb-[6px] block text-sm font-medium leading-5 ${
+          darkSurface ? "text-[#F7F1E8]" : "text-[#2B1A12]"
+        }`}
+      >
+        <span>{label}</span>
+        {required && (
+          <span
+            className={`ml-1 ${darkSurface ? "text-[#D9A05B]" : "text-[#A8692B]"}`}
+            aria-hidden="true"
+          >
+            *
+          </span>
+        )}
+        {!required && optional && (
+          <span
+            className={`ml-1.5 text-xs font-normal ${
+              darkSurface ? "text-[#F7F1E8]/65" : "text-[#6B5848]"
+            }`}
+          >
+            (optional)
+          </span>
+        )}
+      </label>
+
       <motion.div
         key={error && shakeKey > 0 ? `shake-${shakeKey}` : "idle"}
         animate={
@@ -54,28 +74,25 @@ export function FormField({
             : { x: 0 }
         }
         transition={{ duration: 0.3, ease: "easeOut" }}
-        className="group relative"
+        className="w-full"
       >
         {children}
-        <label
-          htmlFor={htmlFor}
-          className={`pointer-events-none absolute z-10 font-medium transition-all duration-200 ease-out origin-left ${
-            darkSurface ? "text-[#6B5848]" : "text-[#6B5848]"
-          } ${floatStateClasses}`}
-        >
-          {label}
-          {required && (
-            <span className="ml-1 text-[#A8692B]" aria-hidden="true">
-              *
-            </span>
-          )}
-        </label>
       </motion.div>
 
-      {hint && !error && (
-        <p id={`${htmlFor}-hint`} className="text-xs text-[#6B5848]">
-          {hint}
-        </p>
+      {(hint || counter) && (
+        <div
+          id={`${htmlFor}-hint`}
+          className={`mt-1.5 flex items-center justify-between gap-3 text-xs ${
+            darkSurface ? "text-[#F7F1E8]/70" : "text-[#6B5848]"
+          }`}
+        >
+          <span>{hint ?? ""}</span>
+          {counter && (
+            <span className="ml-auto shrink-0 tabular-nums font-medium">
+              {counter}
+            </span>
+          )}
+        </div>
       )}
 
       <AnimatePresence mode="wait">
@@ -94,8 +111,8 @@ export function FormField({
               shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }
             }
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className={`text-xs font-medium ${
-              darkSurface ? "text-[#FCA5A5]" : "text-rose-700"
+            className={`mt-1.5 text-xs font-medium ${
+              darkSurface ? "text-[#FCA5A5]" : "text-[#9E3B2B]"
             }`}
           >
             {error}
@@ -107,22 +124,20 @@ export function FormField({
 }
 
 const baseInputClass =
-  "w-full rounded-[4px] border border-[#DDD0BC] bg-[#F7F1E8] px-3.5 py-2.5 text-sm text-[#2B1A12] placeholder:text-[#6B5848]/70 placeholder:opacity-0 focus:placeholder:opacity-100 transition-all duration-200 focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35 disabled:bg-[#EDE3D3] disabled:text-[#6B5848]";
+  "w-full rounded-[4px] border border-[#DDD0BC] bg-[#F7F1E8] px-3.5 py-2.5 text-sm text-[#2B1A12] placeholder:text-[#6B5848]/60 transition-all duration-200 focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35 disabled:bg-[#EDE3D3] disabled:text-[#6B5848]";
+
+const errorInputClass =
+  "border-[#9E3B2B] focus:border-[#9E3B2B] focus:ring-[#9E3B2B]/20";
 
 export const Input = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }
->(function Input({ className = "", hasError, placeholder = " ", ...props }, ref) {
+>(function Input({ className = "", hasError, ...props }, ref) {
   return (
     <input
       ref={ref}
-      placeholder={placeholder}
       aria-invalid={hasError || undefined}
-      className={`${baseInputClass} ${
-        hasError
-          ? "border-rose-600 focus:border-rose-600 focus:ring-rose-500/20"
-          : ""
-      } ${className}`}
+      className={`${baseInputClass} ${hasError ? errorInputClass : ""} ${className}`}
       {...props}
     />
   );
@@ -131,20 +146,14 @@ export const Input = forwardRef<
 export const Textarea = forwardRef<
   HTMLTextAreaElement,
   TextareaHTMLAttributes<HTMLTextAreaElement> & { hasError?: boolean }
->(function Textarea(
-  { className = "", hasError, rows = 4, placeholder = " ", ...props },
-  ref
-) {
+>(function Textarea({ className = "", hasError, rows = 4, ...props }, ref) {
   return (
     <textarea
       ref={ref}
       rows={rows}
-      placeholder={placeholder}
       aria-invalid={hasError || undefined}
-      className={`${baseInputClass} resize-y ${
-        hasError
-          ? "border-rose-600 focus:border-rose-600 focus:ring-rose-500/20"
-          : ""
+      className={`${baseInputClass} min-h-[120px] px-[14px] py-[12px] resize-y ${
+        hasError ? errorInputClass : ""
       } ${className}`}
       {...props}
     />
@@ -159,11 +168,7 @@ export const Select = forwardRef<
     <select
       ref={ref}
       aria-invalid={hasError || undefined}
-      className={`${baseInputClass} placeholder:opacity-100 ${
-        hasError
-          ? "border-rose-600 focus:border-rose-600 focus:ring-rose-500/20"
-          : ""
-      } ${className}`}
+      className={`${baseInputClass} ${hasError ? errorInputClass : ""} ${className}`}
       {...props}
     >
       {children}

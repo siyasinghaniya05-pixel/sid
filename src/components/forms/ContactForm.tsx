@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Send } from "lucide-react";
@@ -68,6 +68,9 @@ export function ContactForm() {
   useEffect(() => {
     setValue("loaded_at", Date.now());
   }, [setValue, submitted]);
+
+  const messageValue = useWatch({ control, name: "message" }) ?? "";
+  const messageLength = messageValue.trim().length;
 
   useEffect(() => {
     if (topicParam && TOPIC_MAP[topicParam]) {
@@ -222,7 +225,6 @@ export function ContactForm() {
               label="How can we help?"
               htmlFor="contact-topic"
               required
-              alwaysFloat
               error={errors.help_topic?.message}
               shakeKey={submitCount}
             >
@@ -245,8 +247,11 @@ export function ContactForm() {
           </div>
 
           <FormField
-            label="Your Message (optional, 10–1000 chars)"
+            label="Your Message"
             htmlFor="contact-message"
+            optional
+            hint="10 to 1000 characters"
+            counter={`${messageLength} / 1000`}
             error={errors.message?.message}
             shakeKey={submitCount}
           >
@@ -254,7 +259,7 @@ export function ContactForm() {
               id="contact-message"
               rows={4}
               maxLength={1000}
-              placeholder="Tell us about your project, workshop request, or internship question..."
+              placeholder="Tell us about your project"
               hasError={!!errors.message}
               {...register("message")}
             />

@@ -777,7 +777,7 @@ export function SubmissionDetailPanel({
                   <FormField
                     label="Confirmed Date"
                     htmlFor="detail-confirmed-date"
-                    alwaysFloat
+                    optional
                   >
                     <Input
                       id="detail-confirmed-date"
@@ -815,7 +815,7 @@ export function SubmissionDetailPanel({
                 <FormField
                   label="Outcome Tag"
                   htmlFor="detail-outcome-tag"
-                  alwaysFloat
+                  optional
                 >
                   <Select
                     id="detail-outcome-tag"
@@ -834,8 +834,9 @@ export function SubmissionDetailPanel({
                 <FormField
                   label="Status Note"
                   htmlFor="detail-status-note"
-                  alwaysFloat
-                  hint={`${statusNote.trim().length} / 500`}
+                  optional
+                  hint="Up to 500 characters"
+                  counter={`${statusNote.trim().length} / 500`}
                 >
                   <Input
                     id="detail-status-note"

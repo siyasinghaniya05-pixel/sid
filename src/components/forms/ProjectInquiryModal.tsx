@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Send } from "lucide-react";
@@ -80,6 +80,9 @@ export function ProjectInquiryModal({
       });
     }
   }, [project, reset]);
+
+  const messageValue = useWatch({ control, name: "message" }) ?? "";
+  const messageLength = messageValue.trim().length;
 
   const handleClose = () => {
     setSubmitted(false);
@@ -171,7 +174,6 @@ export function ProjectInquiryModal({
               label="Selected Project"
               htmlFor="pi-project-name"
               required
-              alwaysFloat
               error={errors.project_name?.message}
             >
               <Input
@@ -186,7 +188,6 @@ export function ProjectInquiryModal({
               label="I would like to"
               htmlFor="pi-intent"
               required
-              alwaysFloat
               error={errors.inquiry_intent?.message}
               shakeKey={submitCount}
             >
@@ -261,8 +262,11 @@ export function ProjectInquiryModal({
             </FormField>
 
             <FormField
-              label="Additional Notes (optional, 10–1000 chars)"
+              label="Additional Notes"
               htmlFor="pi-message"
+              optional
+              hint="10 to 1000 characters"
+              counter={`${messageLength} / 1000`}
               error={errors.message?.message}
               shakeKey={submitCount}
             >
@@ -270,7 +274,7 @@ export function ProjectInquiryModal({
                 id="pi-message"
                 rows={3}
                 maxLength={1000}
-                placeholder="Any specific customization, hardware kit, or deadline details..."
+                placeholder="Customization or deadline details"
                 hasError={!!errors.message}
                 {...register("message")}
               />

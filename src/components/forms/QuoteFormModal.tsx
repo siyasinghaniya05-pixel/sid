@@ -208,14 +208,15 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
               htmlFor="quote-problem"
               required
               error={errors.problem_statement?.message}
-              hint={`${problemLength} / 2000 characters (minimum 20)`}
+              hint="20 to 2000 characters"
+              counter={`${problemLength} / 2000`}
               shakeKey={submitCount}
             >
               <Textarea
                 id="quote-problem"
                 rows={4}
                 maxLength={2000}
-                placeholder="Describe the software, hardware, embedded, or CAD solution..."
+                placeholder="Describe what you want to build"
                 hasError={!!errors.problem_statement}
                 {...register("problem_statement")}
               />
@@ -226,7 +227,6 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
                 label="Estimated Budget Range"
                 htmlFor="quote-budget"
                 required
-                alwaysFloat
                 error={errors.budget_range?.message}
                 shakeKey={submitCount}
               >
@@ -252,7 +252,6 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
                 label="Target Timeline"
                 htmlFor="quote-timeline"
                 required
-                alwaysFloat
                 error={errors.timeline?.message}
                 shakeKey={submitCount}
               >

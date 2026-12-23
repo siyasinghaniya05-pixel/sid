@@ -296,10 +296,11 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
-              label="Project Title (3–100 chars)"
+              label="Project Title"
               htmlFor="adm-proj-title"
               required
-              alwaysFloat
+              hint="3 to 100 characters"
+              counter={`${title.trim().length} / 100`}
               error={fieldErrors.title}
             >
               <Input
@@ -309,7 +310,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
                 value={title}
                 hasError={!!fieldErrors.title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Autonomous Line-Following Rover"
+                placeholder="Autonomous Line-Following Rover"
               />
             </FormField>
 
@@ -317,7 +318,6 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
               label="Engineering Branch"
               htmlFor="adm-proj-branch"
               required
-              alwaysFloat
               error={fieldErrors.branch}
             >
               <Select
@@ -339,9 +339,9 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
             label="Short Description"
             htmlFor="adm-proj-desc"
             required
-            alwaysFloat
             error={fieldErrors.description}
-            hint={`${description.trim().length} / 200 characters (minimum 10)`}
+            hint="10 to 200 characters"
+            counter={`${description.trim().length} / 200`}
           >
             <Textarea
               id="adm-proj-desc"
@@ -351,7 +351,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
               value={description}
               hasError={!!fieldErrors.description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Concise 1–2 sentence overview of what this project delivers..."
+              placeholder="Concise overview of what this project delivers"
             />
           </FormField>
 
@@ -360,7 +360,6 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
               <FormField
                 label="Upload Image or Demo Video"
                 htmlFor="adm-proj-file"
-                alwaysFloat
                 hint="JPG/PNG/WebP (≤ 5 MB) or MP4/WebM (≤ 50 MB)"
               >
                 <label className="flex items-center justify-center gap-2 rounded-[4px] border border-dashed border-[#DDD0BC] bg-[#FFFBF5] px-3 py-2.5 text-sm font-medium text-[#2B1A12] hover:border-[#5C3A21] cursor-pointer">
@@ -399,7 +398,6 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
               label="Media URL"
               htmlFor="adm-proj-url"
               required
-              alwaysFloat
               error={fieldErrors.media_url}
             >
               <Input
@@ -412,7 +410,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
               />
             </FormField>
 
-            <FormField label="Media Type" htmlFor="adm-proj-mtype" alwaysFloat>
+            <FormField label="Media Type" htmlFor="adm-proj-mtype">
               <Select
                 id="adm-proj-mtype"
                 value={mediaType}

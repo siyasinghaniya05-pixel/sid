@@ -216,7 +216,6 @@ export function InternshipsManager({
               label="Role Title"
               htmlFor="adm-int-title"
               required
-              alwaysFloat
               error={fieldErrors.title}
             >
               <Input
@@ -225,7 +224,7 @@ export function InternshipsManager({
                 value={title}
                 hasError={!!fieldErrors.title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Embedded Firmware Intern"
+                placeholder="Embedded Firmware Intern"
               />
             </FormField>
 
@@ -233,7 +232,6 @@ export function InternshipsManager({
               label="Domain"
               htmlFor="adm-int-domain"
               required
-              alwaysFloat
               error={fieldErrors.domain}
             >
               <Input
@@ -242,7 +240,7 @@ export function InternshipsManager({
                 value={domain}
                 hasError={!!fieldErrors.domain}
                 onChange={(e) => setDomain(e.target.value)}
-                placeholder="e.g. AI & ML, Embedded & ENTC"
+                placeholder="AI & ML, Embedded & ENTC"
               />
             </FormField>
 
@@ -250,7 +248,6 @@ export function InternshipsManager({
               label="Application Deadline"
               htmlFor="adm-int-deadline"
               required
-              alwaysFloat
               error={fieldErrors.deadline}
             >
               <Input
@@ -266,7 +263,7 @@ export function InternshipsManager({
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Duration" htmlFor="adm-int-dur" required alwaysFloat>
+            <FormField label="Duration" htmlFor="adm-int-dur" required>
               <Input
                 id="adm-int-dur"
                 required
@@ -275,7 +272,7 @@ export function InternshipsManager({
               />
             </FormField>
 
-            <FormField label="Work Mode" htmlFor="adm-int-mode" required alwaysFloat>
+            <FormField label="Work Mode" htmlFor="adm-int-mode" required>
               <Input
                 id="adm-int-mode"
                 required
@@ -285,9 +282,10 @@ export function InternshipsManager({
             </FormField>
 
             <FormField
-              label="Skills (comma-separated)"
+              label="Skills"
               htmlFor="adm-int-skills"
-              alwaysFloat
+              optional
+              hint="Comma-separated"
             >
               <Input
                 id="adm-int-skills"
@@ -302,17 +300,19 @@ export function InternshipsManager({
             label="Role Description"
             htmlFor="adm-int-desc"
             required
-            alwaysFloat
+            hint="10 to 1000 characters"
+            counter={`${description.trim().length} / 1000`}
             error={fieldErrors.description}
           >
             <Textarea
               id="adm-int-desc"
               required
               rows={3}
+              maxLength={1000}
               value={description}
               hasError={!!fieldErrors.description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What the student team will build and learn..."
+              placeholder="What the student team will build and learn"
             />
           </FormField>
 

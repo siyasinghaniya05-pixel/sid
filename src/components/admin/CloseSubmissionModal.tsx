@@ -68,9 +68,9 @@ export function CloseSubmissionModal({
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {submissionType === "workshop_booking" && (
           <FormField
-            label="Confirmed Date (optional)"
+            label="Confirmed Date"
             htmlFor="close-confirmed-date"
-            alwaysFloat
+            optional
             hint="Record the final locked workshop date if scheduled."
           >
             <Input
@@ -84,9 +84,9 @@ export function CloseSubmissionModal({
 
         {submissionType === "internship_application" && (
           <FormField
-            label="Outcome Tag (optional)"
+            label="Outcome Tag"
             htmlFor="close-outcome-tag"
-            alwaysFloat
+            optional
           >
             <Select
               id="close-outcome-tag"
@@ -104,11 +104,12 @@ export function CloseSubmissionModal({
         )}
 
         <FormField
-          label="Closing Note (optional)"
+          label="Closing Note"
           htmlFor="close-note"
-          alwaysFloat
+          optional
           error={noteError}
-          hint={`${closingNote.trim().length} / 500 characters`}
+          hint="Up to 500 characters"
+          counter={`${closingNote.trim().length} / 500`}
         >
           <Textarea
             id="close-note"
@@ -117,7 +118,7 @@ export function CloseSubmissionModal({
             value={closingNote}
             hasError={!!noteError}
             onChange={(e) => setClosingNote(e.target.value)}
-            placeholder="Optional resolution summary for internal tracking..."
+            placeholder="Resolution summary for internal tracking"
           />
         </FormField>
 

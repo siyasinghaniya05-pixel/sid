@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
@@ -81,6 +81,9 @@ export function InternshipApplicationForm({
       setValue("opening_title", selectedOpening);
     }
   }, [selectedOpening, setValue]);
+
+  const skillsValue = useWatch({ control, name: "skills" }) ?? "";
+  const skillsLength = skillsValue.trim().length;
 
   const onSubmit = async (values: InternshipApplicationFormValues) => {
     if (isSubmitting || sentPhase) return;
@@ -175,7 +178,6 @@ export function InternshipApplicationForm({
           <FormField
             label="Track / Opening"
             htmlFor="int-opening"
-            alwaysFloat
             darkSurface={darkCard}
             error={errors.opening_title?.message}
             shakeKey={submitCount}
@@ -278,7 +280,6 @@ export function InternshipApplicationForm({
               label="Branch"
               htmlFor="int-branch"
               required
-              alwaysFloat
               darkSurface={darkCard}
               error={errors.branch?.message}
               shakeKey={submitCount}
@@ -305,7 +306,6 @@ export function InternshipApplicationForm({
               label="Year"
               htmlFor="int-year"
               required
-              alwaysFloat
               darkSurface={darkCard}
               error={errors.year?.message}
               shakeKey={submitCount}
@@ -334,6 +334,8 @@ export function InternshipApplicationForm({
               label="Skills"
               htmlFor="int-skills"
               required
+              hint="3 to 500 characters"
+              counter={`${skillsLength} / 500`}
               darkSurface={darkCard}
               error={errors.skills?.message}
               shakeKey={submitCount}
@@ -341,9 +343,9 @@ export function InternshipApplicationForm({
             >
               <Textarea
                 id="int-skills"
-                rows={2}
+                rows={3}
                 maxLength={500}
-                placeholder="C/C++, Python, KiCad, SolidWorks, PyTorch..."
+                placeholder="C/C++, Python, KiCad, SolidWorks"
                 hasError={!!errors.skills}
                 {...register("skills")}
               />
@@ -353,7 +355,7 @@ export function InternshipApplicationForm({
               label="Weekly Hours Available"
               htmlFor="int-hours"
               required
-              alwaysFloat
+              hint="1 to 60 hours/week"
               darkSurface={darkCard}
               error={errors.weekly_hours?.message}
               shakeKey={submitCount}
@@ -371,8 +373,10 @@ export function InternshipApplicationForm({
           </div>
 
           <FormField
-            label="Resume Link (optional, https:// only)"
+            label="Resume Link"
             htmlFor="int-resume"
+            optional
+            hint="Valid https:// link only"
             darkSurface={darkCard}
             error={errors.resume_url?.message}
             shakeKey={submitCount}

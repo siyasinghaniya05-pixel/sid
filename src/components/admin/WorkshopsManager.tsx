@@ -263,7 +263,6 @@ export function WorkshopsManager({
             <FormField
               label="Upload Photo"
               htmlFor="adm-ws-file"
-              alwaysFloat
               hint="JPG, PNG, WebP (≤ 5 MB)"
             >
               <label className="flex items-center justify-center gap-2 rounded-[4px] border border-dashed border-[#DDD0BC] bg-[#FFFBF5] px-3 py-2.5 text-sm font-medium text-[#2B1A12] hover:border-[#5C3A21] cursor-pointer">
@@ -303,7 +302,6 @@ export function WorkshopsManager({
               label="Photo URL"
               htmlFor="adm-ws-url"
               required
-              alwaysFloat
               error={photoErrors.image_url}
             >
               <Input
@@ -322,7 +320,6 @@ export function WorkshopsManager({
               label="Accessible Alt Text"
               htmlFor="adm-ws-alt"
               required
-              alwaysFloat
               error={photoErrors.alt_text}
             >
               <Input
@@ -342,7 +339,6 @@ export function WorkshopsManager({
               label="Caption"
               htmlFor="adm-ws-caption"
               required
-              alwaysFloat
               error={photoErrors.caption}
             >
               <Input
@@ -436,9 +432,9 @@ export function WorkshopsManager({
             label="Feedback Quote"
             htmlFor="adm-q-text"
             required
-            alwaysFloat
             error={quoteErrors.quote}
-            hint={`${quoteText.trim().length} / 300 characters (minimum 10)`}
+            hint="10 to 300 characters"
+            counter={`${quoteText.trim().length} / 300`}
           >
             <Textarea
               id="adm-q-text"
@@ -448,7 +444,7 @@ export function WorkshopsManager({
               value={quoteText}
               hasError={!!quoteErrors.quote}
               onChange={(e) => setQuoteText(e.target.value)}
-              placeholder="Write verified student or faculty feedback..."
+              placeholder="Write verified student or faculty feedback"
             />
           </FormField>
 
@@ -457,7 +453,6 @@ export function WorkshopsManager({
               label="Author Name / Role"
               htmlFor="adm-q-author"
               required
-              alwaysFloat
               error={quoteErrors.author_label}
             >
               <Input
@@ -474,7 +469,6 @@ export function WorkshopsManager({
               label="College / School Name"
               htmlFor="adm-q-inst"
               required
-              alwaysFloat
               error={quoteErrors.institution_label}
             >
               <Input

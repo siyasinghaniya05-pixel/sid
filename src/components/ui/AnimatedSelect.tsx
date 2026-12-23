@@ -113,11 +113,15 @@ export const AnimatedSelect = forwardRef<HTMLButtonElement, AnimatedSelectProps>
             open
               ? "border-[#5C3A21] ring-3 ring-[#D9A05B]/35"
               : hasError
-                ? "border-rose-600 focus:border-rose-600 focus:ring-3 focus:ring-rose-500/20"
+                ? "border-[#9E3B2B] focus:border-[#9E3B2B] focus:ring-3 focus:ring-[#9E3B2B]/20"
                 : "border-[#DDD0BC] focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35"
           }`}
         >
-          <span className={selectedOption ? "text-[#2B1A12]" : "text-[#6B5848]"}>
+          <span
+            className={
+              selectedOption ? "text-[#2B1A12]" : "text-[#6B5848]/60"
+            }
+          >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           <motion.span

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarCheck2, CheckCircle2 } from "lucide-react";
@@ -38,6 +38,7 @@ export function WorkshopBookingForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     reset,
@@ -65,6 +66,9 @@ export function WorkshopBookingForm() {
   useEffect(() => {
     setValue("loaded_at", Date.now());
   }, [setValue, submitted]);
+
+  const notesValue = useWatch({ control, name: "notes" }) ?? "";
+  const notesLength = notesValue.trim().length;
 
   const onSubmit = async (values: WorkshopBookingFormValues) => {
     if (isSubmitting || sentPhase) return;
@@ -176,8 +180,9 @@ export function WorkshopBookingForm() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
-              label="Contact Phone (phone or email)"
+              label="Contact Phone"
               htmlFor="ws-phone"
+              hint="Provide phone or email (or both)"
               error={errors.contact_phone?.message}
               shakeKey={submitCount}
             >
@@ -192,8 +197,9 @@ export function WorkshopBookingForm() {
             </FormField>
 
             <FormField
-              label="Contact Email (phone or email)"
+              label="Contact Email"
               htmlFor="ws-email"
+              hint="Provide phone or email (or both)"
               error={errors.contact_email?.message}
               shakeKey={submitCount}
             >
@@ -213,7 +219,6 @@ export function WorkshopBookingForm() {
               label="Preferred Date"
               htmlFor="ws-date"
               required
-              alwaysFloat
               error={errors.preferred_date?.message}
               shakeKey={submitCount}
             >
@@ -228,9 +233,9 @@ export function WorkshopBookingForm() {
             </FormField>
 
             <FormField
-              label="Alternate Date (optional)"
+              label="Alternate Date"
               htmlFor="ws-alt-date"
-              alwaysFloat
+              optional
               error={errors.alternate_date?.message}
               shakeKey={submitCount}
             >
@@ -248,7 +253,6 @@ export function WorkshopBookingForm() {
               label="Estimated Student Count"
               htmlFor="ws-count"
               required
-              alwaysFloat
               error={errors.student_count?.message}
               shakeKey={submitCount}
             >
@@ -265,8 +269,11 @@ export function WorkshopBookingForm() {
           </div>
 
           <FormField
-            label="Topics / Department Focus (optional)"
+            label="Topics / Department Focus"
             htmlFor="ws-notes"
+            optional
+            hint="10 to 1000 characters"
+            counter={`${notesLength} / 1000`}
             error={errors.notes?.message}
             shakeKey={submitCount}
           >
@@ -274,7 +281,7 @@ export function WorkshopBookingForm() {
               id="ws-notes"
               rows={3}
               maxLength={1000}
-              placeholder="e.g. AI & Robotics live demo for 2nd/3rd year CS & ENTC students"
+              placeholder="Topics or department audience"
               hasError={!!errors.notes}
               {...register("notes")}
             />

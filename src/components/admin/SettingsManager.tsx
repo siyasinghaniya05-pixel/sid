@@ -99,7 +99,7 @@ export function SettingsManager({
         <FormField
           label="Official Email"
           htmlFor="set-email"
-          alwaysFloat
+          optional
           error={fieldErrors.contact_email}
         >
           <Input
@@ -116,7 +116,7 @@ export function SettingsManager({
         <FormField
           label="Display Phone Number"
           htmlFor="set-phone"
-          alwaysFloat
+          optional
           error={fieldErrors.contact_phone}
         >
           <Input
@@ -134,7 +134,7 @@ export function SettingsManager({
       <FormField
         label="WhatsApp Number (digits with country code)"
         htmlFor="set-wa"
-        alwaysFloat
+        optional
         error={fieldErrors.whatsapp_number}
         hint="Leave blank to hide WhatsApp buttons until configured."
       >
@@ -151,7 +151,7 @@ export function SettingsManager({
       <FormField
         label="City / Office Address"
         htmlFor="set-addr"
-        alwaysFloat
+        optional
         error={fieldErrors.address}
       >
         <Textarea
@@ -169,7 +169,7 @@ export function SettingsManager({
         <FormField
           label="LinkedIn URL (https://)"
           htmlFor="set-li"
-          alwaysFloat
+          optional
           error={fieldErrors.linkedin_url}
         >
           <Input
@@ -186,7 +186,7 @@ export function SettingsManager({
         <FormField
           label="Instagram URL (https://)"
           htmlFor="set-ig"
-          alwaysFloat
+          optional
           error={fieldErrors.instagram_url}
         >
           <Input
@@ -203,7 +203,7 @@ export function SettingsManager({
         <FormField
           label="YouTube URL (https://)"
           htmlFor="set-yt"
-          alwaysFloat
+          optional
           error={fieldErrors.youtube_url}
         >
           <Input
