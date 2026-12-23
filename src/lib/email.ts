@@ -1,0 +1,165 @@
+import { Resend } from "resend";
+import { siteConfig } from "@/config/site";
+import type { SubmissionPayload } from "@/lib/validation";
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function formatSubmissionSummary(payload: SubmissionPayload): {
+  subject: string;
+  rows: Array<[string, string]>;
+} {
+  switch (payload.type) {
+    case "contact":
+      return {
+        subject: `[Website Contact] ${payload.help_topic} — ${payload.name}`,
+        rows: [
+          ["Type", "Contact Inquiry"],
+          ["Topic", payload.help_topic],
+          ["Name", payload.name],
+          ["Email", payload.email],
+          ["Phone", payload.phone],
+          ["Message", payload.message || "—"],
+        ],
+      };
+    case "quote":
+      return {
+        subject: `[Quote Request] ${payload.name} (${payload.budget_range})`,
+        rows: [
+          ["Type", "Custom Project Quote Request"],
+          ["Name", payload.name],
+          ["Email", payload.email],
+          ["Phone", payload.phone],
+          ["Budget Range", payload.budget_range],
+          ["Timeline", payload.timeline],
+          ["Problem Statement", payload.problem_statement],
+        ],
+      };
+    case "project_inquiry":
+      return {
+        subject: `[Project Inquiry] ${payload.project_name} — ${payload.name}`,
+        rows: [
+          ["Type", "Project Inquiry / Purchase"],
+          ["Project", payload.project_name],
+          ["Intent", payload.inquiry_intent],
+          ["Name", payload.name],
+          ["Email", payload.email],
+          ["Phone", payload.phone],
+          ["Message", payload.message || "—"],
+        ],
+      };
+    case "workshop_booking":
+      return {
+        subject: `[Workshop Booking] ${payload.college_name} (${payload.student_count} students)`,
+        rows: [
+          ["Type", "Workshop Booking"],
+          ["College / School", payload.college_name],
+          ["Contact Person", payload.contact_person],
+          ["Phone", payload.contact_phone || "—"],
+          ["Email", payload.contact_email || "—"],
+          ["Preferred Date", payload.preferred_date],
+          ["Alternate Date", payload.alternate_date || "—"],
+          ["Student Count", String(payload.student_count)],
+          ["Notes", payload.notes || "—"],
+        ],
+      };
+    case "internship_application":
+      return {
+        subject: `[Internship Application] ${payload.name} — ${payload.branch}`,
+        rows: [
+          ["Type", "Internship Application"],
+          ["Track / Opening", payload.opening_title || "General Track"],
+          ["Name", payload.name],
+          ["Email", payload.email],
+          ["Phone", payload.phone],
+          ["College", payload.college],
+          ["Branch", payload.branch],
+          ["Year", payload.year],
+          ["Skills", payload.skills],
+          ["Weekly Hours", String(payload.weekly_hours)],
+          ["Resume Link", payload.resume_url || "—"],
+        ],
+      };
+    case "early_access":
+      return {
+        subject: `[AI Platform Early Access] ${payload.email}`,
+        rows: [
+          ["Type", "AI Engineering Platform Early Access"],
+          ["Email", payload.email],
+        ],
+      };
+  }
+}
+
+export async function sendSubmissionNotification(
+  payload: SubmissionPayload,
+  overrideRecipient?: string
+): Promise<{ sent: boolean; skipped?: boolean; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    return { sent: false, skipped: true };
+  }
+
+  const toEmail =
+    process.env.COMPANY_NOTIFICATION_EMAIL || overrideRecipient || "";
+  if (!toEmail) {
+    return { sent: false, skipped: true };
+  }
+
+  const fromEmail =
+    process.env.RESEND_FROM_EMAIL ||
+    `${siteConfig.name} <onboarding@resend.dev>`;
+
+  const { subject, rows } = formatSubmissionSummary(payload);
+
+  const htmlRows = rows
+    .map(
+      ([label, val]) => `
+        <tr>
+          <td style="padding:8px 12px;border:1px solid #e2e8f0;font-weight:600;color:#0B1F3A;background:#f8fafc;width:180px;">${escapeHtml(label)}</td>
+          <td style="padding:8px 12px;border:1px solid #e2e8f0;color:#1e293b;white-space:pre-wrap;">${escapeHtml(val)}</td>
+        </tr>`
+    )
+    .join("");
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;">
+      <h2 style="color:#0B1F3A;margin-bottom:12px;">New Website Submission</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        ${htmlRows}
+      </table>
+      <p style="margin-top:16px;font-size:12px;color:#64748b;">
+        Manage this submission in your Admin Panel (/admin).
+      </p>
+    </div>
+  `;
+
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+
+  try {
+    const resend = new Resend(apiKey);
+    const { error } = await resend.emails.send({
+      from: fromEmail,
+      to: [toEmail],
+      subject,
+      html,
+      text,
+    });
+
+    if (error) {
+      return { sent: false, error: error.message };
+    }
+    return { sent: true };
+  } catch (err) {
+    return {
+      sent: false,
+      error: err instanceof Error ? err.message : "Email send failed",
+    };
+  }
+}

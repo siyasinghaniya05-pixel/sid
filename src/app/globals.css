@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f7f1e8;
+  --ivory: #fffbf5;
+  --sand: #ede3d3;
+  --espresso: #2b1a12;
+  --coffee: #5c3a21;
+  --warm-gray: #6b5848;
+  --burnt-caramel: #a8692b;
+  --caramel: #d9a05b;
+  --caramel-label: #824b18;
+  --border-tan: #ddd0bc;
+  --whatsapp-muted: #3a6b4c;
+  --tag-cs: #7a4a5e;
+  --tag-cad: #b5562f;
+  --tag-embedded: #3f6670;
+  --tag-entc: #6b7a3a;
+  --tag-matlab: #b9803f;
+  --tag-chemical: #8a6a52;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-ivory: var(--ivory);
+  --color-sand: var(--sand);
+  --color-espresso: var(--espresso);
+  --color-coffee: var(--coffee);
+  --color-warm-gray: var(--warm-gray);
+  --color-burnt-caramel: var(--burnt-caramel);
+  --color-caramel: var(--caramel);
+  --color-caramel-label: var(--caramel-label);
+  --color-border-tan: var(--border-tan);
+  --color-whatsapp-muted: var(--whatsapp-muted);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-playfair), Georgia, serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--cream);
+  color: var(--espresso);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading,
+.font-display {
+  font-family: var(--font-heading);
+}
+
+:focus-visible {
+  outline: 2px solid var(--coffee);
+  outline-offset: 2px;
+}
+
+@keyframes btn-ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.animate-btn-ripple {
+  animation: btn-ripple 240ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-btn-ripple {
+    animation: none;
+    opacity: 0;
+  }
+}
