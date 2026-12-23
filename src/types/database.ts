@@ -59,6 +59,17 @@ export type SubmissionType =
 
 export type SubmissionStatus = "New" | "Contacted" | "Closed";
 
+export type InternshipOutcome = "" | "Selected" | "Not selected" | "On hold";
+
+export interface SubmissionNote {
+  id: string;
+  submission_type: SubmissionType;
+  submission_id: string;
+  note: string;
+  created_by: string;
+  created_at: string;
+}
+
 export type ContactHelpTopic =
   | "Build a Custom Project"
   | "Buy a Ready Project"

@@ -99,7 +99,8 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
 
 export async function sendSubmissionNotification(
   payload: SubmissionPayload,
-  overrideRecipient?: string
+  overrideRecipient?: string,
+  submissionId?: string
 ): Promise<{ sent: boolean; skipped?: boolean; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -116,31 +117,38 @@ export async function sendSubmissionNotification(
     process.env.RESEND_FROM_EMAIL ||
     `${siteConfig.name} <onboarding@resend.dev>`;
 
+  const baseUrl = siteConfig.url.replace(/\/$/, "");
+  const adminUrl = `${baseUrl}/admin?type=${encodeURIComponent(payload.type)}${
+    submissionId ? `&id=${encodeURIComponent(submissionId)}` : ""
+  }`;
+
   const { subject, rows } = formatSubmissionSummary(payload);
 
   const htmlRows = rows
     .map(
       ([label, val]) => `
         <tr>
-          <td style="padding:8px 12px;border:1px solid #e2e8f0;font-weight:600;color:#0B1F3A;background:#f8fafc;width:180px;">${escapeHtml(label)}</td>
-          <td style="padding:8px 12px;border:1px solid #e2e8f0;color:#1e293b;white-space:pre-wrap;">${escapeHtml(val)}</td>
+          <td style="padding:8px 12px;border:1px solid #DDD0BC;font-weight:600;color:#2B1A12;background:#F7F1E8;width:180px;">${escapeHtml(label)}</td>
+          <td style="padding:8px 12px;border:1px solid #DDD0BC;color:#2B1A12;white-space:pre-wrap;">${escapeHtml(val)}</td>
         </tr>`
     )
     .join("");
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;">
-      <h2 style="color:#0B1F3A;margin-bottom:12px;">New Website Submission</h2>
+      <h2 style="color:#2B1A12;margin-bottom:12px;">New Website Submission</h2>
       <table style="width:100%;border-collapse:collapse;font-size:14px;">
         ${htmlRows}
       </table>
-      <p style="margin-top:16px;font-size:12px;color:#64748b;">
-        Manage this submission in your Admin Panel (/admin).
+      <p style="margin-top:20px;">
+        <a href="${escapeHtml(adminUrl)}" style="display:inline-block;padding:10px 18px;background:#5C3A21;color:#FFFBF5;text-decoration:none;border-radius:6px;font-weight:600;font-size:14px;">
+          View in admin
+        </a>
       </p>
     </div>
   `;
 
-  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+  const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nView in admin: ${adminUrl}`;
 
   try {
     const resend = new Resend(apiKey);

@@ -12,14 +12,24 @@ import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
 export type ToastVariant = "success" | "error" | "info";
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface ToastItem {
   id: string;
   message: string;
   variant: ToastVariant;
+  action?: ToastAction;
 }
 
 interface ToastContextValue {
-  showToast: (message: string, variant?: ToastVariant) => void;
+  showToast: (
+    message: string,
+    variant?: ToastVariant,
+    action?: ToastAction
+  ) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -41,12 +51,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    (message: string, variant: ToastVariant = "success") => {
+    (
+      message: string,
+      variant: ToastVariant = "success",
+      action?: ToastAction
+    ) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, message, variant }]);
-      window.setTimeout(() => {
-        dismiss(id);
-      }, 4000);
+      setToasts((prev) => [...prev.slice(-3), { id, message, variant, action }]);
+      window.setTimeout(
+        () => {
+          dismiss(id);
+        },
+        action ? 7000 : 4000
+      );
     },
     [dismiss]
   );
@@ -112,9 +129,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   }`}
                   aria-hidden="true"
                 />
-                <p className="text-sm font-medium flex-1 leading-snug">
-                  {toast.message}
-                </p>
+                <div className="flex-1 flex items-center justify-between gap-2.5 min-w-0">
+                  <p className="text-sm font-medium leading-snug">
+                    {toast.message}
+                  </p>
+                  {toast.action && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast.action?.onClick();
+                        dismiss(toast.id);
+                      }}
+                      className="shrink-0 rounded-[4px] bg-[#5C3A21] px-2.5 py-1 text-xs font-semibold text-[#FFFBF5] hover:bg-[#A8692B] transition-colors cursor-pointer"
+                    >
+                      {toast.action.label}
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={(e) => {

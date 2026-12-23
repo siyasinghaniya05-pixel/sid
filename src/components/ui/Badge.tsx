@@ -9,7 +9,10 @@ export type BadgeVariant =
   | "cs"
   | "entc"
   | "cad"
-  | "chemical";
+  | "chemical"
+  | "statusNew"
+  | "statusContacted"
+  | "statusClosed";
 
 const badgeStyles: Record<BadgeVariant, string> = {
   blue: "bg-[#EDE3D3] text-[#5C3A21] border-[#D9A05B]",
@@ -21,6 +24,9 @@ const badgeStyles: Record<BadgeVariant, string> = {
   entc: "bg-[#6B7A3A] text-[#FFFBF5] border-[#6B7A3A]",
   cad: "bg-[#B5562F] text-[#FFFBF5] border-[#B5562F]",
   chemical: "bg-[#8A6A52] text-[#FFFBF5] border-[#8A6A52]",
+  statusNew: "bg-[#A8692B] text-[#FFFBF5] border-[#A8692B]",
+  statusContacted: "bg-[#5C3A21] text-[#FFFBF5] border-[#5C3A21]",
+  statusClosed: "bg-[#7A6B60] text-[#FFFBF5] border-[#7A6B60]",
 };
 
 interface BadgeProps {
@@ -36,7 +42,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-xs font-semibold tracking-wide ${badgeStyles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-xs font-semibold tracking-wide transition-colors duration-200 ${badgeStyles[variant]} ${className}`}
     >
       {children}
     </span>

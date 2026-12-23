@@ -37,7 +37,8 @@ Company name, navigation labels, and neutral About Us / Mission / Vision text li
 2. In the **Supabase SQL Editor**, run the files in order:
    1. `supabase/migrations/001_initial_schema.sql` (tables, enums, `CHECK` constraints, length limits)
    2. `supabase/migrations/002_rls_and_storage.sql` (Row Level Security policies + `project-media` and `workshop-media` buckets)
-   3. `supabase/seed.sql` (initializes an empty `site_settings` row and includes commented SQL to register your admin user; no demo projects, photos, quotes, or openings are seeded)
+   3. `supabase/migrations/003_submission_workflow.sql` (submission status enum, audit timestamps, per-type extras, and admin-only `submission_notes` table with RLS)
+   4. `supabase/seed.sql` (initializes an empty `site_settings` row and includes commented SQL to register your admin user; no demo projects, photos, quotes, or openings are seeded)
 3. **Create your Admin Account**:
    - In Supabase Dashboard → **Authentication → Users → Add user**, create an email + password user (password must be at least 8 characters).
    - Copy that user's **UUID** (`id`) and insert it into `public.admin_users`:

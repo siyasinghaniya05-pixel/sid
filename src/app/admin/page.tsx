@@ -8,9 +8,11 @@ import type {
   InternshipOpening,
   Project,
   SiteSettings,
+  SubmissionType,
   WorkshopPhoto,
   WorkshopQuote,
 } from "@/types/database";
+import { SUBMISSION_TYPES } from "@/lib/validation";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import type {
   SubmissionRow,
@@ -25,8 +27,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ type?: string; id?: string }>;
+}) {
   const { supabase, user, isAdmin } = await getAuthenticatedAdmin();
+  const params = (await searchParams) ?? {};
+  const initialType = SUBMISSION_TYPES.includes(params.type as SubmissionType)
+    ? (params.type as SubmissionType)
+    : undefined;
+  const initialSubmissionId = params.id?.trim() || undefined;
 
   if (!supabase || !user) {
     redirect("/admin/login");
@@ -106,7 +117,7 @@ export default async function AdminPage() {
       .order("created_at", { ascending: false }),
     supabase
       .from("project_inquiries")
-      .select("*")
+      .select("*, project:projects(id, title, media_url, media_type, branch)")
       .order("created_at", { ascending: false }),
     supabase
       .from("workshop_bookings")
@@ -142,6 +153,8 @@ export default async function AdminPage() {
       siteSettings={
         (settingsRes.data as SiteSettings | null) ?? getDefaultSiteSettings()
       }
+      initialSubmissionType={initialType}
+      initialSubmissionId={initialSubmissionId}
     />
   );
 }

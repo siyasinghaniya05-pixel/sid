@@ -91,17 +91,85 @@ export const internshipOpeningInputSchema = z.object({
   display_order: z.coerce.number().int().min(0).default(0),
 });
 
+export const SUBMISSION_TYPES = [
+  "contact",
+  "quote",
+  "project_inquiry",
+  "workshop_booking",
+  "internship_application",
+  "early_access",
+] as const;
+
+export const INTERNSHIP_OUTCOMES = [
+  "",
+  "Selected",
+  "Not selected",
+  "On hold",
+] as const;
+
+export const ALLOWED_STATUS_TRANSITIONS: Record<
+  "New" | "Contacted" | "Closed",
+  ReadonlyArray<"New" | "Contacted" | "Closed">
+> = {
+  New: ["Contacted", "Closed"],
+  Contacted: ["Closed"],
+  Closed: ["Contacted"],
+};
+
+export function isValidStatusTransition(
+  from: "New" | "Contacted" | "Closed",
+  to: "New" | "Contacted" | "Closed"
+): boolean {
+  return ALLOWED_STATUS_TRANSITIONS[from]?.includes(to) ?? false;
+}
+
+const optionalShortNoteSchema = z
+  .string()
+  .optional()
+  .default("")
+  .transform((v) => sanitizeText(v))
+  .refine((v) => v.length <= 500, {
+    message: "Note cannot exceed 500 characters",
+  });
+
+const optionalDateSchema = z
+  .string()
+  .optional()
+  .default("")
+  .transform(sanitizeText)
+  .refine(
+    (v) => v === "" || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))),
+    { message: "Enter a valid date (YYYY-MM-DD)" }
+  );
+
 export const submissionStatusSchema = z.object({
-  type: z.enum([
-    "contact",
-    "quote",
-    "project_inquiry",
-    "workshop_booking",
-    "internship_application",
-    "early_access",
-  ]),
+  type: z.enum(SUBMISSION_TYPES),
   id: z.string().uuid(),
   status: z.enum(["New", "Contacted", "Closed"]),
+  closing_note: optionalShortNoteSchema,
+  confirmed_date: optionalDateSchema,
+  outcome_tag: z.enum(INTERNSHIP_OUTCOMES).optional().default(""),
+  status_note: optionalShortNoteSchema,
+});
+
+export const submissionExtrasSchema = z.object({
+  type: z.enum(SUBMISSION_TYPES),
+  id: z.string().uuid(),
+  action: z.literal("update_extras"),
+  confirmed_date: optionalDateSchema,
+  status_note: optionalShortNoteSchema,
+  outcome_tag: z.enum(INTERNSHIP_OUTCOMES).optional(),
+});
+
+export const submissionNoteInputSchema = z.object({
+  submission_type: z.enum(SUBMISSION_TYPES),
+  submission_id: z.string().uuid(),
+  note: sanitizedString(
+    1,
+    500,
+    "Note cannot be empty",
+    "Note cannot exceed 500 characters"
+  ),
 });
 
 export const siteSettingsSchema = z.object({

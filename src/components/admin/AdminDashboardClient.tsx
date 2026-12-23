@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -19,6 +19,7 @@ import type {
   InternshipOpening,
   Project,
   SiteSettings,
+  SubmissionType,
   WorkshopPhoto,
   WorkshopQuote,
 } from "@/types/database";
@@ -49,6 +50,8 @@ interface AdminDashboardClientProps {
   internshipOpenings: InternshipOpening[];
   submissions: SubmissionsByType;
   siteSettings: SiteSettings;
+  initialSubmissionType?: SubmissionType;
+  initialSubmissionId?: string;
 }
 
 const NAV_ITEMS: Array<{
@@ -56,7 +59,7 @@ const NAV_ITEMS: Array<{
   label: string;
   icon: typeof Inbox;
 }> = [
-  { id: "inbox", label: "Submissions Inbox", icon: Inbox },
+  { id: "inbox", label: "Submissions", icon: Inbox },
   { id: "projects", label: "Projects", icon: Boxes },
   { id: "workshops", label: "Workshop Gallery", icon: GraduationCap },
   { id: "internships", label: "Internships", icon: Briefcase },
@@ -69,11 +72,21 @@ export function AdminDashboardClient({
   workshopPhotos,
   workshopQuotes,
   internshipOpenings,
-  submissions,
+  submissions: initialSubmissions,
   siteSettings,
+  initialSubmissionType,
+  initialSubmissionId,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<AdminSection>("inbox");
+  const [submissions, setSubmissions] =
+    useState<SubmissionsByType>(initialSubmissions);
+
+  const newSubmissionsCount = useMemo(() => {
+    return Object.values(submissions)
+      .flat()
+      .filter((row) => row.status === "New").length;
+  }, [submissions]);
 
   const handleSignOut = async () => {
     const supabase = createSupabaseBrowserClient();
@@ -153,77 +166,100 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        {/* Section Tabs */}
-        <nav
-          aria-label="Admin sections"
-          className="flex flex-wrap gap-2 rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-2 shadow-xs mb-6"
-        >
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isSelected = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`inline-flex items-center gap-2 rounded-[4px] px-4 py-2.5 text-sm font-medium transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-[#5C3A21] text-[#F7F1E8] shadow-sm"
-                    : "text-[#2B1A12] hover:bg-[#EDE3D3]"
-                }`}
-              >
-                <Icon
-                  className={`h-4 w-4 ${
-                    isSelected ? "text-[#D9A05B]" : "text-[#6B5848]"
-                  }`}
-                  aria-hidden="true"
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          {/* Desktop Sidebar / Mobile Section Nav */}
+          <aside className="w-full lg:w-60 shrink-0">
+            <nav
+              aria-label="Admin sections"
+              className="flex flex-row lg:flex-col flex-wrap gap-1.5 rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-2 shadow-xs"
+            >
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isSelected = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`inline-flex items-center justify-between gap-2 rounded-[6px] px-3.5 py-2.5 text-sm font-medium transition-all cursor-pointer lg:w-full ${
+                      isSelected
+                        ? "bg-[#5C3A21] text-[#F7F1E8] shadow-sm"
+                        : "text-[#2B1A12] hover:bg-[#EDE3D3]"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Icon
+                        className={`h-4 w-4 ${
+                          isSelected ? "text-[#D9A05B]" : "text-[#6B5848]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.id === "inbox" && newSubmissionsCount > 0 && (
+                      <span
+                        aria-label={`${newSubmissionsCount} new submissions`}
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          isSelected
+                            ? "bg-[#D9A05B] text-[#2B1A12]"
+                            : "bg-[#A8692B] text-[#FFFBF5]"
+                        }`}
+                      >
+                        {newSubmissionsCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          {/* Active Workspace Card */}
+          <div className="min-w-0 flex-1 w-full space-y-6">
+            <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-5 sm:p-8 shadow-xs">
+              {activeTab === "inbox" && (
+                <SubmissionsInbox
+                  data={submissions}
+                  onDataChange={setSubmissions}
+                  initialType={initialSubmissionType}
+                  initialSubmissionId={initialSubmissionId}
                 />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+              )}
+              {activeTab === "projects" && (
+                <ProjectsManager initialProjects={projects} />
+              )}
+              {activeTab === "workshops" && (
+                <WorkshopsManager
+                  initialPhotos={workshopPhotos}
+                  initialQuotes={workshopQuotes}
+                />
+              )}
+              {activeTab === "internships" && (
+                <InternshipsManager initialOpenings={internshipOpenings} />
+              )}
+              {activeTab === "settings" && (
+                <SettingsManager initialSettings={siteSettings} />
+              )}
+            </div>
 
-        {/* Active Workspace Card */}
-        <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-5 sm:p-8 shadow-xs">
-          {activeTab === "inbox" && (
-            <SubmissionsInbox initialData={submissions} />
-          )}
-          {activeTab === "projects" && (
-            <ProjectsManager initialProjects={projects} />
-          )}
-          {activeTab === "workshops" && (
-            <WorkshopsManager
-              initialPhotos={workshopPhotos}
-              initialQuotes={workshopQuotes}
-            />
-          )}
-          {activeTab === "internships" && (
-            <InternshipsManager initialOpenings={internshipOpenings} />
-          )}
-          {activeTab === "settings" && (
-            <SettingsManager initialSettings={siteSettings} />
-          )}
-        </div>
-
-        <div className="mt-6">
-          <AccordionItem title="Quick Guide for Non-Technical Staff">
-            <ul className="list-disc pl-5 space-y-1.5">
-              <li>
-                Use <strong>Submissions Inbox</strong> to review inquiries across
-                all 6 forms, update follow-up status, and click{" "}
-                <strong>Export CSV</strong>.
-              </li>
-              <li>
-                Toggle project visibility or internship availability anytime with
-                the green/tan sliding switches.
-              </li>
-              <li>
-                Uploaded photos are automatically resized to 1600px wide; always
-                provide clear Alt Text for workshop photos.
-              </li>
-            </ul>
-          </AccordionItem>
+            <AccordionItem title="Quick Guide for Non-Technical Staff">
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>
+                  Use <strong>Submissions</strong> to open any inquiry, contact
+                  via WhatsApp/Phone/Email, save timestamped internal notes, and
+                  export CSV reports.
+                </li>
+                <li>
+                  Toggle project visibility or internship availability anytime
+                  with the green/tan sliding switches.
+                </li>
+                <li>
+                  Uploaded photos are automatically resized to 1600px wide;
+                  always provide clear Alt Text for workshop photos.
+                </li>
+              </ul>
+            </AccordionItem>
+          </div>
         </div>
       </div>
     </div>

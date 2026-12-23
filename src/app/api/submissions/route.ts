@@ -14,6 +14,7 @@ const fallbackEarlyAccessEmails = new Set<string>();
 
 interface PersistResult {
   persisted: boolean;
+  submissionId?: string;
   duplicate?: boolean;
   invalidProject?: boolean;
 }
@@ -36,30 +37,38 @@ async function persistSubmission(payload: SubmissionPayload): Promise<PersistRes
 
   switch (payload.type) {
     case "contact": {
-      const { error } = await supabase.from("contact_inquiries").insert({
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
-        help_topic: payload.help_topic,
-        message: payload.message,
-        status: "New",
-      });
+      const { data, error } = await supabase
+        .from("contact_inquiries")
+        .insert({
+          name: payload.name,
+          email: payload.email,
+          phone: payload.phone,
+          help_topic: payload.help_topic,
+          message: payload.message,
+          status: "New",
+        })
+        .select("id")
+        .single();
       if (error) throw new Error(error.message);
-      return { persisted: true };
+      return { persisted: true, submissionId: data?.id };
     }
 
     case "quote": {
-      const { error } = await supabase.from("quote_requests").insert({
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
-        problem_statement: payload.problem_statement,
-        budget_range: payload.budget_range,
-        timeline: payload.timeline,
-        status: "New",
-      });
+      const { data, error } = await supabase
+        .from("quote_requests")
+        .insert({
+          name: payload.name,
+          email: payload.email,
+          phone: payload.phone,
+          problem_statement: payload.problem_statement,
+          budget_range: payload.budget_range,
+          timeline: payload.timeline,
+          status: "New",
+        })
+        .select("id")
+        .single();
       if (error) throw new Error(error.message);
-      return { persisted: true };
+      return { persisted: true, submissionId: data?.id };
     }
 
     case "project_inquiry": {
@@ -78,66 +87,82 @@ async function persistSubmission(payload: SubmissionPayload): Promise<PersistRes
         return { persisted: false, invalidProject: true };
       }
 
-      const { error } = await supabase.from("project_inquiries").insert({
-        project_id: projectRow.id,
-        project_name: projectRow.title,
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
-        inquiry_intent: payload.inquiry_intent,
-        message: payload.message || "",
-        status: "New",
-      });
+      const { data, error } = await supabase
+        .from("project_inquiries")
+        .insert({
+          project_id: projectRow.id,
+          project_name: projectRow.title,
+          name: payload.name,
+          email: payload.email,
+          phone: payload.phone,
+          inquiry_intent: payload.inquiry_intent,
+          message: payload.message || "",
+          status: "New",
+        })
+        .select("id")
+        .single();
       if (error) throw new Error(error.message);
-      return { persisted: true };
+      return { persisted: true, submissionId: data?.id };
     }
 
     case "workshop_booking": {
-      const { error } = await supabase.from("workshop_bookings").insert({
-        college_name: payload.college_name,
-        contact_person: payload.contact_person,
-        contact_phone: payload.contact_phone || "",
-        contact_email: payload.contact_email || "",
-        preferred_date: payload.preferred_date,
-        alternate_date: payload.alternate_date || null,
-        student_count: payload.student_count,
-        notes: payload.notes || "",
-        status: "New",
-      });
+      const { data, error } = await supabase
+        .from("workshop_bookings")
+        .insert({
+          college_name: payload.college_name,
+          contact_person: payload.contact_person,
+          contact_phone: payload.contact_phone || "",
+          contact_email: payload.contact_email || "",
+          preferred_date: payload.preferred_date,
+          alternate_date: payload.alternate_date || null,
+          student_count: payload.student_count,
+          notes: payload.notes || "",
+          status: "New",
+        })
+        .select("id")
+        .single();
       if (error) throw new Error(error.message);
-      return { persisted: true };
+      return { persisted: true, submissionId: data?.id };
     }
 
     case "internship_application": {
-      const { error } = await supabase.from("internship_applications").insert({
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
-        college: payload.college,
-        branch: payload.branch,
-        year: payload.year,
-        skills: payload.skills,
-        weekly_hours: payload.weekly_hours,
-        resume_url: payload.resume_url || "",
-        opening_title: payload.opening_title || "General Track",
-        status: "New",
-      });
+      const { data, error } = await supabase
+        .from("internship_applications")
+        .insert({
+          name: payload.name,
+          email: payload.email,
+          phone: payload.phone,
+          college: payload.college,
+          branch: payload.branch,
+          year: payload.year,
+          skills: payload.skills,
+          weekly_hours: payload.weekly_hours,
+          resume_url: payload.resume_url || "",
+          opening_title: payload.opening_title || "General Track",
+          status: "New",
+        })
+        .select("id")
+        .single();
       if (error) throw new Error(error.message);
-      return { persisted: true };
+      return { persisted: true, submissionId: data?.id };
     }
 
     case "early_access": {
-      const { error } = await supabase.from("early_access_signups").insert({
-        email: payload.email,
-        status: "New",
-      });
+      const { data, error } = await supabase
+        .from("early_access_signups")
+        .insert({
+          email: payload.email,
+          status: "New",
+        })
+        .select("id")
+        .single();
       if (error) {
         if (error.code === "23505") {
           return { persisted: true, duplicate: true };
         }
         throw new Error(error.message);
       }
-      return { persisted: true };
+      return { persisted: true, submissionId: data?.id };
     }
   }
 }
@@ -226,7 +251,8 @@ export async function POST(request: Request) {
     const settings = await getSiteSettings();
     const emailResult = await sendSubmissionNotification(
       parsed.data,
-      settings.contact_email
+      settings.contact_email,
+      dbResult.submissionId
     );
     if (!emailResult.sent && !emailResult.skipped) {
       console.warn("Resend email warning:", emailResult.error);

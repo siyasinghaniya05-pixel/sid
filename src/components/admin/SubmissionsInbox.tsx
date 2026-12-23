@@ -1,17 +1,30 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, RefreshCw } from "lucide-react";
-import type { SubmissionStatus, SubmissionType } from "@/types/database";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  CheckCircle2,
+  Download,
+  MessageCircle,
+  RefreshCw,
+  RotateCcw,
+} from "lucide-react";
+import type {
+  InternshipOutcome,
+  SubmissionStatus,
+  SubmissionType,
+} from "@/types/database";
 import { Button } from "@/components/ui/Button";
-import { Badge, type BadgeVariant } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badge";
+import { useToast } from "@/components/ui/ToastProvider";
+import { CloseSubmissionModal } from "@/components/admin/CloseSubmissionModal";
+import {
+  STATUS_BADGE_VARIANT,
+  SubmissionDetailPanel,
+  type SubmissionRow,
+} from "@/components/admin/SubmissionDetailPanel";
 
-export type SubmissionRow = Record<string, unknown> & {
-  id: string;
-  status: SubmissionStatus;
-  created_at: string;
-};
-
+export type { SubmissionRow };
 export type SubmissionsByType = Record<SubmissionType, SubmissionRow[]>;
 
 const SUBMISSION_TABS: Array<{
@@ -64,6 +77,7 @@ const SUBMISSION_TABS: Array<{
       { key: "contact_email", label: "Email" },
       { key: "preferred_date", label: "Preferred Date" },
       { key: "alternate_date", label: "Alternate Date" },
+      { key: "confirmed_date", label: "Confirmed Date" },
       { key: "student_count", label: "Students" },
       { key: "notes", label: "Notes" },
     ],
@@ -82,6 +96,8 @@ const SUBMISSION_TABS: Array<{
       { key: "resume_url", label: "Resume Link" },
       { key: "opening_title", label: "Track" },
       { key: "skills", label: "Skills" },
+      { key: "outcome_tag", label: "Outcome" },
+      { key: "status_note", label: "Status Note" },
     ],
   },
   {
@@ -91,12 +107,6 @@ const SUBMISSION_TABS: Array<{
   },
 ];
 
-const STATUS_BADGE: Record<SubmissionStatus, BadgeVariant> = {
-  New: "blue",
-  Contacted: "amber",
-  Closed: "teal",
-};
-
 function escapeCsvCell(value: unknown): string {
   const str = String(value ?? "");
   if (/[",\n\r]/.test(str)) {
@@ -105,26 +115,109 @@ function escapeCsvCell(value: unknown): string {
   return str;
 }
 
+function getRowPrimaryTitle(type: SubmissionType, row: SubmissionRow): string {
+  if (type === "workshop_booking") {
+    return String(row.college_name || row.contact_person || "Workshop Booking");
+  }
+  if (type === "early_access") {
+    return String(row.email || "Early-Access Signup");
+  }
+  if (type === "project_inquiry") {
+    return `${String(row.name || "Buyer")} — ${String(row.project_name || "Project")}`;
+  }
+  return String(row.name || row.email || "Submission");
+}
+
+function getRowSubtitle(type: SubmissionType, row: SubmissionRow): string {
+  if (type === "contact") {
+    return `${String(row.help_topic || "")} · ${String(row.email || "")}${
+      row.phone ? ` · ${String(row.phone)}` : ""
+    }`;
+  }
+  if (type === "quote") {
+    return `${String(row.budget_range || "")} · ${String(row.timeline || "")} · ${String(row.email || "")}`;
+  }
+  if (type === "project_inquiry") {
+    return `${String(row.inquiry_intent || "")} · ${String(row.email || "")} · ${String(row.phone || "")}`;
+  }
+  if (type === "workshop_booking") {
+    return `${String(row.contact_person || "")} · ${String(row.student_count || 0)} students · Pref: ${String(row.preferred_date || "")}`;
+  }
+  if (type === "internship_application") {
+    return `${String(row.college || "")} · ${String(row.branch || "")} · ${String(row.year || "")}${
+      row.outcome_tag ? ` · ${String(row.outcome_tag)}` : ""
+    }`;
+  }
+  return "AI Engineering Platform early-access list";
+}
+
+interface SubmissionsInboxProps {
+  data: SubmissionsByType;
+  onDataChange: (next: SubmissionsByType) => void;
+  initialType?: SubmissionType;
+  initialSubmissionId?: string;
+}
+
 export function SubmissionsInbox({
-  initialData,
-}: {
-  initialData: SubmissionsByType;
-}) {
-  const [data, setData] = useState<SubmissionsByType>(initialData);
-  const [activeType, setActiveType] = useState<SubmissionType>("contact");
+  data,
+  onDataChange,
+  initialType,
+  initialSubmissionId,
+}: SubmissionsInboxProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const { showToast } = useToast();
+
+  const [activeType, setActiveType] = useState<SubmissionType>(
+    initialType ?? "contact"
+  );
   const [statusFilter, setStatusFilter] = useState<"All" | SubmissionStatus>(
     "All"
   );
   const [refreshing, setRefreshing] = useState(false);
 
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    if (!initialSubmissionId) return null;
+    const list = data[initialType ?? "contact"] ?? [];
+    return list.some((r) => r.id === initialSubmissionId)
+      ? initialSubmissionId
+      : null;
+  });
+  const [openContactMenu, setOpenContactMenu] = useState(false);
+
+  const [closeModalRow, setCloseModalRow] = useState<SubmissionRow | null>(
+    null
+  );
+  const [closingBusy, setClosingBusy] = useState(false);
+
   const activeTab =
     SUBMISSION_TABS.find((t) => t.type === activeType) ?? SUBMISSION_TABS[0];
 
+  const allTypeRows = useMemo(() => data[activeType] ?? [], [data, activeType]);
+
+  const statusCounts = useMemo(() => {
+    return {
+      All: allTypeRows.length,
+      New: allTypeRows.filter((r) => r.status === "New").length,
+      Contacted: allTypeRows.filter((r) => r.status === "Contacted").length,
+      Closed: allTypeRows.filter((r) => r.status === "Closed").length,
+    };
+  }, [allTypeRows]);
+
   const rows = useMemo(() => {
-    const list = data[activeType] ?? [];
-    if (statusFilter === "All") return list;
-    return list.filter((row) => row.status === statusFilter);
-  }, [data, activeType, statusFilter]);
+    if (statusFilter === "All") return allTypeRows;
+    return allTypeRows.filter((row) => row.status === statusFilter);
+  }, [allTypeRows, statusFilter]);
+
+  const selectedRow = useMemo(() => {
+    if (!selectedId) return null;
+    return allTypeRows.find((r) => r.id === selectedId) ?? null;
+  }, [allTypeRows, selectedId]);
+
+  const handleTypeSelect = (type: SubmissionType) => {
+    setActiveType(type);
+    setSelectedId(null);
+    setOpenContactMenu(false);
+  };
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -132,26 +225,142 @@ export function SubmissionsInbox({
       const res = await fetch(`/api/admin/submissions?type=${activeType}`);
       const json = await res.json();
       if (res.ok && Array.isArray(json.rows)) {
-        setData((prev) => ({ ...prev, [activeType]: json.rows }));
+        onDataChange({ ...data, [activeType]: json.rows as SubmissionRow[] });
       }
     } finally {
       setRefreshing(false);
     }
   };
 
-  const handleStatusChange = async (id: string, status: SubmissionStatus) => {
-    setData((prev) => ({
-      ...prev,
-      [activeType]: prev[activeType].map((r) =>
-        r.id === id ? { ...r, status } : r
-      ),
-    }));
+  const performStatusTransition = async (
+    row: SubmissionRow,
+    nextStatus: SubmissionStatus,
+    extras?: {
+      closing_note?: string;
+      confirmed_date?: string;
+      outcome_tag?: InternshipOutcome;
+    }
+  ): Promise<boolean> => {
+    const previousList = data[activeType] ?? [];
+    const optimisticRow: SubmissionRow = {
+      ...row,
+      status: nextStatus,
+      closing_note:
+        nextStatus === "Closed"
+          ? extras?.closing_note ?? row.closing_note
+          : row.closing_note,
+      confirmed_date:
+        extras?.confirmed_date !== undefined
+          ? extras.confirmed_date || null
+          : row.confirmed_date,
+      outcome_tag:
+        extras?.outcome_tag !== undefined ? extras.outcome_tag : row.outcome_tag,
+    };
 
-    await fetch("/api/admin/submissions", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: activeType, id, status }),
+    onDataChange({
+      ...data,
+      [activeType]: previousList.map((r) => (r.id === row.id ? optimisticRow : r)),
     });
+
+    try {
+      const res = await fetch("/api/admin/submissions", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: activeType,
+          id: row.id,
+          status: nextStatus,
+          closing_note: extras?.closing_note ?? "",
+          confirmed_date: extras?.confirmed_date ?? "",
+          outcome_tag: extras?.outcome_tag ?? "",
+        }),
+      });
+      const json = await res.json();
+
+      if (!res.ok || !json.row) {
+        onDataChange({ ...data, [activeType]: previousList });
+        showToast(
+          json.error || "Unable to update submission status. Changes reverted.",
+          "error"
+        );
+        return false;
+      }
+
+      onDataChange({
+        ...data,
+        [activeType]: previousList.map((r) =>
+          r.id === row.id ? (json.row as SubmissionRow) : r
+        ),
+      });
+
+      const toastLabel =
+        nextStatus === "Closed"
+          ? "Submission moved to Closed"
+          : row.status === "Closed" && nextStatus === "Contacted"
+            ? "Submission reopened as Contacted"
+            : "Submission marked as Contacted";
+      showToast(toastLabel, "success");
+      return true;
+    } catch {
+      onDataChange({ ...data, [activeType]: previousList });
+      showToast("Network error while updating status. Changes reverted.", "error");
+      return false;
+    }
+  };
+
+  const handleConfirmCloseModal = async (payload: {
+    closing_note: string;
+    confirmed_date?: string;
+    outcome_tag?: InternshipOutcome;
+  }) => {
+    if (!closeModalRow || closingBusy) return;
+    setClosingBusy(true);
+    const ok = await performStatusTransition(closeModalRow, "Closed", payload);
+    setClosingBusy(false);
+    if (ok) {
+      setCloseModalRow(null);
+    }
+  };
+
+  const handleUpdateExtras = async (
+    row: SubmissionRow,
+    payload: {
+      confirmed_date?: string;
+      status_note?: string;
+      outcome_tag?: InternshipOutcome;
+    }
+  ): Promise<boolean> => {
+    const previousList = data[activeType] ?? [];
+    try {
+      const res = await fetch("/api/admin/submissions", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: activeType,
+          id: row.id,
+          action: "update_extras",
+          confirmed_date: payload.confirmed_date ?? "",
+          status_note: payload.status_note ?? "",
+          outcome_tag: payload.outcome_tag,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.row) {
+        showToast(json.error || "Failed to update submission details", "error");
+        return false;
+      }
+      onDataChange({
+        ...data,
+        [activeType]: previousList.map((r) =>
+          r.id === row.id ? (json.row as SubmissionRow) : r
+        ),
+      });
+      showToast("Details updated");
+      return true;
+    } catch {
+      showToast("Network error while saving details", "error");
+      return false;
+    }
   };
 
   const handleExportCsv = () => {
@@ -159,6 +368,11 @@ export function SubmissionsInbox({
       "ID",
       "Status",
       "Submitted At",
+      "Contacted At",
+      "Contacted By",
+      "Closed At",
+      "Closed By",
+      "Closing Note",
       ...activeTab.columns.map((c) => c.label),
     ];
     const csvRows = [
@@ -168,6 +382,11 @@ export function SubmissionsInbox({
           row.id,
           row.status,
           row.created_at,
+          row.contacted_at ?? "",
+          row.contacted_by ?? "",
+          row.closed_at ?? "",
+          row.closed_by ?? "",
+          row.closing_note ?? "",
           ...activeTab.columns.map((c) => row[c.key]),
         ]
           .map(escapeCsvCell)
@@ -195,9 +414,9 @@ export function SubmissionsInbox({
           <h2 className="font-heading text-xl font-bold text-[#2B1A12]">
             Submissions Inbox
           </h2>
-          <p className="text-sm text-slate-600">
-            Review inquiries across all 6 forms, update follow-up status, and
-            export CSV reports.
+          <p className="text-sm text-[#6B5848]">
+            Click any row to open full details, follow-up channels, internal
+            notes, and activity log.
           </p>
         </div>
 
@@ -227,8 +446,8 @@ export function SubmissionsInbox({
         </div>
       </div>
 
-      {/* Type Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-4">
+      {/* Submission Type Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-[#DDD0BC] pb-4">
         {SUBMISSION_TABS.map((tab) => {
           const count = data[tab.type]?.length ?? 0;
           const newCount =
@@ -239,25 +458,25 @@ export function SubmissionsInbox({
             <button
               key={tab.type}
               type="button"
-              onClick={() => setActiveType(tab.type)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+              onClick={() => handleTypeSelect(tab.type)}
+              className={`inline-flex items-center gap-2 rounded-[6px] px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 isSelected
-                  ? "bg-[#2B1A12] text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  ? "bg-[#2B1A12] text-[#F7F1E8]"
+                  : "bg-[#F7F1E8] border border-[#DDD0BC] text-[#2B1A12] hover:bg-[#EDE3D3]"
               }`}
             >
               <span>{tab.label}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                   isSelected
-                    ? "bg-white/20 text-white"
-                    : "bg-white text-slate-700"
+                    ? "bg-white/20 text-[#FFFBF5]"
+                    : "bg-[#FFFBF5] text-[#6B5848]"
                 }`}
               >
                 {count}
               </span>
               {newCount > 0 && (
-                <span className="rounded-full bg-[#A8692B] px-1.5 py-0.5 text-[10px] font-bold text-[#071529]">
+                <span className="rounded-full bg-[#A8692B] px-1.5 py-0.5 text-[10px] font-bold text-[#FFFBF5]">
                   {newCount} new
                 </span>
               )}
@@ -266,81 +485,222 @@ export function SubmissionsInbox({
         })}
       </div>
 
-      {/* Status Filter */}
-      <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-        <span className="font-medium text-slate-500">Filter by status:</span>
-        {(["All", "New", "Contacted", "Closed"] as const).map((status) => (
-          <button
-            key={status}
-            type="button"
-            onClick={() => setStatusFilter(status)}
-            className={`rounded-lg px-3 py-1 font-medium cursor-pointer ${
-              statusFilter === status
-                ? "bg-[#5C3A21] text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-            }`}
-          >
-            {status}
-          </button>
-        ))}
+      {/* Status Filter Tabs with Count Badges */}
+      <div
+        role="tablist"
+        aria-label="Filter submissions by status"
+        className="flex flex-wrap items-center gap-2 text-xs sm:text-sm"
+      >
+        {(["All", "New", "Contacted", "Closed"] as const).map((status) => {
+          const isSelected = statusFilter === status;
+          return (
+            <button
+              key={status}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setStatusFilter(status)}
+              className={`inline-flex items-center gap-2 rounded-[6px] px-3.5 py-1.5 font-medium transition-colors cursor-pointer ${
+                isSelected
+                  ? "bg-[#5C3A21] text-[#FFFBF5]"
+                  : "border border-[#DDD0BC] bg-[#F7F1E8] text-[#2B1A12] hover:bg-[#EDE3D3]"
+              }`}
+            >
+              <span>{status}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                  isSelected
+                    ? "bg-white/20 text-[#FFFBF5]"
+                    : "bg-[#FFFBF5] text-[#6B5848]"
+                }`}
+              >
+                {statusCounts[status]}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Submissions List */}
       {rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-sm text-slate-600">
+        <div className="rounded-[10px] border border-dashed border-[#DDD0BC] bg-[#F7F1E8] p-10 text-center text-sm text-[#6B5848]">
           No submissions found under <strong>{activeTab.label}</strong>
           {statusFilter !== "All" ? ` with status "${statusFilter}"` : ""}.
         </div>
       ) : (
-        <div className="space-y-3">
-          {rows.map((row) => (
-            <div
-              key={row.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <Badge variant={STATUS_BADGE[row.status]}>{row.status}</Badge>
-                  <span className="text-xs text-slate-500">
-                    {new Date(row.created_at).toLocaleString()}
-                  </span>
-                </div>
+        <motion.div layout={!shouldReduceMotion} className="space-y-2.5">
+          <AnimatePresence mode="popLayout">
+            {rows.map((row) => {
+              const isNew = row.status === "New";
+              const isClosed = row.status === "Closed";
 
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600">
-                  <span>Status:</span>
-                  <select
-                    value={row.status}
-                    onChange={(e) =>
-                      handleStatusChange(
-                        row.id,
-                        e.target.value as SubmissionStatus
-                      )
+              return (
+                <motion.div
+                  key={row.id}
+                  layout={!shouldReduceMotion}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: isClosed ? 0.85 : 1, y: 0 }}
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0.2, x: 18 }
+                  }
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  onClick={() => {
+                    setOpenContactMenu(false);
+                    setSelectedId(row.id);
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setOpenContactMenu(false);
+                      setSelectedId(row.id);
                     }
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#2B1A12]"
-                  >
-                    <option value="New">New</option>
-                    <option value="Contacted">Contacted</option>
-                    <option value="Closed">Closed</option>
-                  </select>
-                </label>
-              </div>
+                  }}
+                  className={`group rounded-[10px] border p-4 transition-colors cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    isNew
+                      ? "border-[#D9A05B] bg-[#FFFBF5] shadow-[0_2px_10px_rgba(168,105,43,0.08)] hover:border-[#A8692B]"
+                      : "border-[#DDD0BC] bg-[#FFFBF5] hover:border-[#A8692B]"
+                  }`}
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {isNew && (
+                        <span
+                          aria-label="New submission"
+                          className="h-2.5 w-2.5 rounded-full bg-[#A8692B] shrink-0"
+                        />
+                      )}
+                      <span
+                        className={`text-sm sm:text-base text-[#2B1A12] truncate ${
+                          isNew ? "font-bold" : "font-medium"
+                        }`}
+                      >
+                        {getRowPrimaryTitle(activeType, row)}
+                      </span>
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={row.status}
+                          initial={{ opacity: 0.5 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0.5 }}
+                          transition={{ duration: 0.18 }}
+                        >
+                          <Badge variant={STATUS_BADGE_VARIANT[row.status]}>
+                            {row.status}
+                          </Badge>
+                        </motion.span>
+                      </AnimatePresence>
+                    </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 text-sm">
-                {activeTab.columns.map((col) => (
-                  <div key={col.key} className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      {col.label}
+                    <p
+                      className={`text-xs sm:text-sm text-[#6B5848] truncate ${
+                        isNew ? "font-medium text-[#2B1A12]/80" : ""
+                      }`}
+                    >
+                      {getRowSubtitle(activeType, row)}
                     </p>
-                    <p className="mt-0.5 text-slate-800 break-words whitespace-pre-wrap">
-                      {String(row[col.key] ?? "—") || "—"}
+                    <p className="text-[11px] text-[#6B5848]">
+                      {new Date(row.created_at).toLocaleString()}
                     </p>
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+
+                  {/* Quick-Action Icons */}
+                  <div
+                    className="flex items-center gap-2 shrink-0 self-end sm:self-center"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      title="Contact"
+                      aria-label="Open contact options"
+                      onClick={() => {
+                        setOpenContactMenu(true);
+                        setSelectedId(row.id);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#5C3A21] px-2.5 py-1.5 text-xs font-semibold text-[#FFFBF5] hover:bg-[#462B17] transition-colors cursor-pointer"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Contact</span>
+                    </button>
+
+                    {isClosed ? (
+                      <button
+                        type="button"
+                        title="Reopen"
+                        aria-label="Reopen submission"
+                        onClick={() =>
+                          void performStatusTransition(row, "Contacted")
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DDD0BC] bg-[#FFFBF5] px-2.5 py-1.5 text-xs font-semibold text-[#2B1A12] hover:bg-[#EDE3D3] transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Reopen</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        title="Close"
+                        aria-label="Close submission"
+                        onClick={() => setCloseModalRow(row)}
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DDD0BC] bg-[#FFFBF5] px-2.5 py-1.5 text-xs font-semibold text-[#2B1A12] hover:bg-[#EDE3D3] transition-colors cursor-pointer"
+                      >
+                        <CheckCircle2
+                          className="h-3.5 w-3.5 text-[#6B5848]"
+                          aria-hidden="true"
+                        />
+                        <span>Close</span>
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
       )}
+
+      {/* Detail Slide-Over Panel */}
+      <AnimatePresence>
+        {selectedRow && (
+          <SubmissionDetailPanel
+            key={selectedRow.id}
+            submission={selectedRow}
+            submissionType={activeType}
+            initialOpenContact={openContactMenu}
+            onClosePanel={() => {
+              setSelectedId(null);
+              setOpenContactMenu(false);
+            }}
+            onRequestCloseModal={(row) => setCloseModalRow(row)}
+            onStatusTransition={(row, nextStatus) =>
+              performStatusTransition(row, nextStatus)
+            }
+            onUpdateExtras={handleUpdateExtras}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Close Submission Confirmation Dialog */}
+      <CloseSubmissionModal
+        key={closeModalRow?.id ?? "closed"}
+        open={Boolean(closeModalRow)}
+        submissionType={activeType}
+        submissionLabel={
+          closeModalRow ? getRowPrimaryTitle(activeType, closeModalRow) : ""
+        }
+        defaultConfirmedDate={String(closeModalRow?.confirmed_date ?? "")}
+        defaultOutcomeTag={
+          (closeModalRow?.outcome_tag as InternshipOutcome) ?? ""
+        }
+        submitting={closingBusy}
+        onConfirm={handleConfirmCloseModal}
+        onCancel={() => {
+          if (!closingBusy) setCloseModalRow(null);
+        }}
+      />
     </div>
   );
 }

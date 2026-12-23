@@ -5,12 +5,15 @@ import {
   earlyAccessFormSchema,
   internshipApplicationFormSchema,
   internshipOpeningInputSchema,
+  isValidStatusTransition,
   normalizePhone,
   projectInputSchema,
   projectInquiryFormSchema,
   quoteFormSchema,
   sanitizeText,
   siteSettingsSchema,
+  submissionNoteInputSchema,
+  submissionStatusSchema,
   workshopBookingFormSchema,
   workshopPhotoInputSchema,
   workshopQuoteInputSchema,
@@ -426,5 +429,59 @@ describe("Admin Schemas", () => {
         youtube_url: "",
       }).success
     ).toBe(true);
+  });
+
+  it("enforces valid submission status transitions and note sanitization", () => {
+    expect(isValidStatusTransition("New", "Contacted")).toBe(true);
+    expect(isValidStatusTransition("New", "Closed")).toBe(true);
+    expect(isValidStatusTransition("Contacted", "Closed")).toBe(true);
+    expect(isValidStatusTransition("Closed", "Contacted")).toBe(true);
+
+    expect(isValidStatusTransition("New", "New")).toBe(false);
+    expect(isValidStatusTransition("Contacted", "New")).toBe(false);
+    expect(isValidStatusTransition("Closed", "New")).toBe(false);
+    expect(isValidStatusTransition("Closed", "Closed")).toBe(false);
+
+    const statusParsed = submissionStatusSchema.safeParse({
+      type: "internship_application",
+      id: "11111111-1111-4111-8111-111111111111",
+      status: "Closed",
+      closing_note: "  <b>Selected</b> after technical trial  ",
+      outcome_tag: "Selected",
+    });
+    expect(statusParsed.success).toBe(true);
+    if (statusParsed.success) {
+      expect(statusParsed.data.closing_note).toBe(
+        "Selected after technical trial"
+      );
+      expect(statusParsed.data.outcome_tag).toBe("Selected");
+    }
+
+    expect(
+      submissionStatusSchema.safeParse({
+        type: "contact",
+        id: "11111111-1111-4111-8111-111111111111",
+        status: "Closed",
+        closing_note: "x".repeat(501),
+      }).success
+    ).toBe(false);
+
+    const noteParsed = submissionNoteInputSchema.safeParse({
+      submission_type: "contact",
+      submission_id: "11111111-1111-4111-8111-111111111111",
+      note: "  <script>alert(1)</script>Called, will confirm next week  ",
+    });
+    expect(noteParsed.success).toBe(true);
+    if (noteParsed.success) {
+      expect(noteParsed.data.note).toBe("Called, will confirm next week");
+    }
+
+    expect(
+      submissionNoteInputSchema.safeParse({
+        submission_type: "contact",
+        submission_id: "11111111-1111-4111-8111-111111111111",
+        note: "   ",
+      }).success
+    ).toBe(false);
   });
 });
