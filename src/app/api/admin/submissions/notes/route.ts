@@ -4,6 +4,7 @@ import {
   SUBMISSION_TYPES,
   submissionNoteInputSchema,
 } from "@/lib/validation";
+import { formatAdminSchemaError } from "@/lib/submission-status";
 import type { SubmissionType } from "@/types/database";
 
 const UUID_REGEX =
@@ -34,7 +35,11 @@ export async function GET(request: Request) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    const schemaErr = formatAdminSchemaError(error);
+    return NextResponse.json(
+      { error: schemaErr ?? error.message },
+      { status: 400 }
+    );
   }
 
   return NextResponse.json({ notes: data ?? [] });
@@ -76,7 +81,11 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    const schemaErr = formatAdminSchemaError(error);
+    return NextResponse.json(
+      { error: schemaErr ?? error.message },
+      { status: 400 }
+    );
   }
 
   return NextResponse.json({ note: data }, { status: 201 });

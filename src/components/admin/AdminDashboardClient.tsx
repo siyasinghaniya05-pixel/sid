@@ -14,6 +14,7 @@ import {
   Settings,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { isUnviewedNew } from "@/lib/submission-status";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
   CareerOpening,
@@ -87,7 +88,7 @@ export function AdminDashboardClient({
   const newSubmissionsCount = useMemo(() => {
     return Object.values(submissions)
       .flat()
-      .filter((row) => row.status === "New").length;
+      .filter((row) => isUnviewedNew(row)).length;
   }, [submissions]);
 
   const handleSignOut = async () => {
@@ -228,6 +229,7 @@ export function AdminDashboardClient({
               {activeTab === "inbox" && (
                 <SubmissionsInbox
                   data={submissions}
+                  adminEmail={adminEmail}
                   onDataChange={setSubmissions}
                   initialType={initialSubmissionType}
                   initialSubmissionId={initialSubmissionId}

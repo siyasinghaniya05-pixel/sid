@@ -69,6 +69,12 @@ export type SubmissionType =
 
 export type SubmissionStatus = "New" | "Contacted" | "Closed";
 
+export type DisplayedSubmissionStatus =
+  | "New"
+  | "Seen"
+  | "Contacted"
+  | "Closed";
+
 export type CareerOutcome = "" | "Selected" | "Not selected" | "On hold";
 
 export interface SubmissionNote {

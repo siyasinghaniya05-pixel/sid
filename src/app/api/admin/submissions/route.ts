@@ -5,16 +5,11 @@ import {
   submissionExtrasSchema,
   submissionStatusSchema,
 } from "@/lib/validation";
+import {
+  formatAdminSchemaError,
+  SUBMISSION_TABLE_MAP,
+} from "@/lib/submission-status";
 import type { SubmissionStatus, SubmissionType } from "@/types/database";
-
-const TABLE_MAP: Record<SubmissionType, string> = {
-  contact: "contact_inquiries",
-  quote: "quote_requests",
-  project_inquiry: "project_inquiries",
-  workshop_booking: "workshop_bookings",
-  career_application: "career_applications",
-  early_access: "early_access_signups",
-};
 
 function getSelectClause(type: SubmissionType): string {
   if (type === "project_inquiry") {
@@ -31,7 +26,7 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const type = (searchParams.get("type") || "contact") as SubmissionType;
-  const table = TABLE_MAP[type];
+  const table = SUBMISSION_TABLE_MAP[type];
 
   if (!table) {
     return NextResponse.json(
@@ -40,15 +35,37 @@ export async function GET(request: Request) {
     );
   }
 
-  const { data, error } = await supabase
-    .from(table)
-    .select(getSelectClause(type))
-    .order("created_at", { ascending: false });
+  const [{ data, error }, { data: adminRows }] = await Promise.all([
+    supabase
+      .from(table)
+      .select(getSelectClause(type))
+      .order("created_at", { ascending: false }),
+    supabase.from("admin_users").select("user_id, email"),
+  ]);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    const schemaErr = formatAdminSchemaError(error);
+    return NextResponse.json(
+      { error: schemaErr ?? error.message },
+      { status: 400 }
+    );
   }
-  return NextResponse.json({ rows: data });
+
+  const adminEmailMap = new Map(
+    (adminRows ?? []).map((a) => [String(a.user_id), String(a.email)])
+  );
+
+  const hydrated = (data ?? []).map((row) => {
+    const r = row as unknown as Record<string, unknown>;
+    return {
+      ...r,
+      viewed_by_email: r.viewed_by
+        ? adminEmailMap.get(String(r.viewed_by)) ?? String(r.viewed_by)
+        : null,
+    };
+  });
+
+  return NextResponse.json({ rows: hydrated });
 }
 
 export async function PATCH(request: Request) {
@@ -76,7 +93,7 @@ export async function PATCH(request: Request) {
 
     const { type, id, confirmed_date, status_note, outcome_tag } =
       parsedExtras.data;
-    const table = TABLE_MAP[type];
+    const table = SUBMISSION_TABLE_MAP[type];
     const updates: Record<string, unknown> = {};
 
     if (type === "workshop_booking") {
@@ -101,7 +118,11 @@ export async function PATCH(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      const schemaErr = formatAdminSchemaError(error);
+      return NextResponse.json(
+        { error: schemaErr ?? error.message },
+        { status: 400 }
+      );
     }
     return NextResponse.json({ row: data });
   }
@@ -117,7 +138,7 @@ export async function PATCH(request: Request) {
 
   const { type, id, status: nextStatus, closing_note, confirmed_date, outcome_tag } =
     parsed.data;
-  const table = TABLE_MAP[type];
+  const table = SUBMISSION_TABLE_MAP[type];
 
   const { data: existing, error: fetchError } = await supabase
     .from(table)
@@ -125,7 +146,15 @@ export async function PATCH(request: Request) {
     .eq("id", id)
     .maybeSingle();
 
-  if (fetchError || !existing) {
+  if (fetchError) {
+    const schemaErr = formatAdminSchemaError(fetchError);
+    return NextResponse.json(
+      { error: schemaErr ?? fetchError.message },
+      { status: 400 }
+    );
+  }
+
+  if (!existing) {
     return NextResponse.json(
       { error: "Submission not found" },
       { status: 404 }
@@ -146,7 +175,10 @@ export async function PATCH(request: Request) {
   const now = new Date().toISOString();
   const updates: Record<string, unknown> = { status: nextStatus };
 
-  if (nextStatus === "Contacted") {
+  if (nextStatus === "New") {
+    updates.viewed_at = null;
+    updates.viewed_by = null;
+  } else if (nextStatus === "Contacted") {
     updates.contacted_at = now;
     updates.contacted_by = actor;
   } else if (nextStatus === "Closed") {
@@ -170,7 +202,40 @@ export async function PATCH(request: Request) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    const schemaErr = formatAdminSchemaError(error);
+    console.error("Admin submission PATCH error:", {
+      table,
+      id,
+      nextStatus,
+      code: error.code,
+      message: error.message,
+      details: error.details,
+    });
+    return NextResponse.json(
+      { error: schemaErr ?? error.message },
+      { status: 400 }
+    );
   }
-  return NextResponse.json({ row: data });
+
+  const rowObj = data as unknown as Record<string, unknown>;
+  let viewedByEmail: string | null = null;
+  if (rowObj.viewed_by) {
+    if (String(rowObj.viewed_by) === user.id) {
+      viewedByEmail = user.email ?? user.id;
+    } else {
+      const { data: admRow } = await supabase
+        .from("admin_users")
+        .select("email")
+        .eq("user_id", String(rowObj.viewed_by))
+        .maybeSingle();
+      viewedByEmail = admRow?.email ?? String(rowObj.viewed_by);
+    }
+  }
+
+  return NextResponse.json({
+    row: {
+      ...rowObj,
+      viewed_by_email: viewedByEmail,
+    },
+  });
 }

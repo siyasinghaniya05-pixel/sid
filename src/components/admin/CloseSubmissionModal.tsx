@@ -15,6 +15,7 @@ interface CloseSubmissionModalProps {
   defaultConfirmedDate?: string;
   defaultOutcomeTag?: CareerOutcome;
   submitting: boolean;
+  errorMessage?: string | null;
   onConfirm: (payload: {
     closing_note: string;
     confirmed_date?: string;
@@ -30,6 +31,7 @@ export function CloseSubmissionModal({
   defaultConfirmedDate = "",
   defaultOutcomeTag = "",
   submitting,
+  errorMessage,
   onConfirm,
   onCancel,
 }: CloseSubmissionModalProps) {
@@ -121,6 +123,15 @@ export function CloseSubmissionModal({
             placeholder="Resolution summary for internal tracking"
           />
         </FormField>
+
+        {errorMessage && (
+          <p
+            role="alert"
+            className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+          >
+            {errorMessage}
+          </p>
+        )}
 
         <div className="flex items-center justify-end gap-3 pt-2">
           <Button

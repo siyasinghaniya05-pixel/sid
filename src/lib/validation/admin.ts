@@ -128,14 +128,15 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<
   ReadonlyArray<"New" | "Contacted" | "Closed">
 > = {
   New: ["Contacted", "Closed"],
-  Contacted: ["Closed"],
-  Closed: ["Contacted"],
+  Contacted: ["New", "Closed"],
+  Closed: ["New", "Contacted"],
 };
 
 export function isValidStatusTransition(
   from: "New" | "Contacted" | "Closed",
   to: "New" | "Contacted" | "Closed"
 ): boolean {
+  if (from === to) return true;
   return ALLOWED_STATUS_TRANSITIONS[from]?.includes(to) ?? false;
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -11,6 +11,7 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  EyeOff,
   Layers,
   Loader2,
   Mail,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import type {
   CareerOutcome,
+  DisplayedSubmissionStatus,
   ProjectBranch,
   SubmissionNote,
   SubmissionStatus,
@@ -30,6 +32,7 @@ import type {
 } from "@/types/database";
 import { siteConfig } from "@/config/site";
 import { sanitizeText } from "@/lib/validation";
+import { getDisplayedStatus } from "@/lib/submission-status";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { BrandVisualBlock } from "@/components/ui/BrandVisualBlock";
 import { Button } from "@/components/ui/Button";
@@ -48,6 +51,9 @@ export type SubmissionRow = Record<string, unknown> & {
   id: string;
   status: SubmissionStatus;
   created_at: string;
+  viewed_at?: string | null;
+  viewed_by?: string | null;
+  viewed_by_email?: string | null;
   contacted_at?: string | null;
   contacted_by?: string | null;
   closed_at?: string | null;
@@ -59,8 +65,12 @@ export type SubmissionRow = Record<string, unknown> & {
   project?: SubmissionProjectPreview | null;
 };
 
-export const STATUS_BADGE_VARIANT: Record<SubmissionStatus, BadgeVariant> = {
+export const STATUS_BADGE_VARIANT: Record<
+  DisplayedSubmissionStatus,
+  BadgeVariant
+> = {
   New: "statusNew",
+  Seen: "statusSeen",
   Contacted: "statusContacted",
   Closed: "statusClosed",
 };
@@ -132,12 +142,15 @@ interface SubmissionDetailPanelProps {
   submission: SubmissionRow;
   submissionType: SubmissionType;
   initialOpenContact?: boolean;
+  suspendEscape?: boolean;
   onClosePanel: () => void;
   onRequestCloseModal: (row: SubmissionRow) => void;
   onStatusTransition: (
     row: SubmissionRow,
     nextStatus: SubmissionStatus
   ) => Promise<boolean>;
+  onAutoMarkSeen: (row: SubmissionRow) => Promise<void>;
+  onMarkUnread: (row: SubmissionRow) => Promise<void>;
   onUpdateExtras: (
     row: SubmissionRow,
     payload: {
@@ -152,9 +165,12 @@ export function SubmissionDetailPanel({
   submission,
   submissionType,
   initialOpenContact = false,
+  suspendEscape = false,
   onClosePanel,
   onRequestCloseModal,
   onStatusTransition,
+  onAutoMarkSeen,
+  onMarkUnread,
   onUpdateExtras,
 }: SubmissionDetailPanelProps) {
   const shouldReduceMotion = useReducedMotion();
@@ -162,6 +178,20 @@ export function SubmissionDetailPanel({
 
   const [contactMenuOpen, setContactMenuOpen] = useState(initialOpenContact);
   const [statusBusy, setStatusBusy] = useState(false);
+  const [unreadBusy, setUnreadBusy] = useState(false);
+  const seenAttemptedIdRef = useRef<string | null>(null);
+
+  const displayedStatus = getDisplayedStatus(submission);
+
+  useEffect(() => {
+    if (seenAttemptedIdRef.current === submission.id) return;
+    if (submission.status === "New" && !submission.viewed_at) {
+      seenAttemptedIdRef.current = submission.id;
+      void onAutoMarkSeen(submission);
+    } else {
+      seenAttemptedIdRef.current = submission.id;
+    }
+  }, [submission, onAutoMarkSeen]);
 
   // Per-type editable extras state
   const [confirmedDate, setConfirmedDate] = useState(
@@ -204,6 +234,7 @@ export function SubmissionDetailPanel({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (suspendEscape) return;
       if (e.key === "Escape") {
         if (contactMenuOpen) {
           setContactMenuOpen(false);
@@ -214,7 +245,7 @@ export function SubmissionDetailPanel({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [contactMenuOpen, onClosePanel]);
+  }, [contactMenuOpen, onClosePanel, suspendEscape]);
 
   const { phone, email } = getSubmissionContactInfo(submissionType, submission);
   const { waUrl, telUrl, mailtoUrl } = buildPrefilledMessages(
@@ -316,8 +347,56 @@ export function SubmissionDetailPanel({
     setSavingExtras(false);
   };
 
+  const handleMarkUnreadClick = async () => {
+    if (unreadBusy || statusBusy) return;
+    setUnreadBusy(true);
+    await onMarkUnread(submission);
+    setUnreadBusy(false);
+  };
+
+  const handleStatusDropdownChange = async (nextStatus: SubmissionStatus) => {
+    if (statusBusy) return;
+    if (nextStatus === "Closed") {
+      onRequestCloseModal(submission);
+      return;
+    }
+    if (nextStatus === submission.status && !(nextStatus === "New" && submission.viewed_at)) {
+      return;
+    }
+    setStatusBusy(true);
+    await onStatusTransition(submission, nextStatus);
+    setStatusBusy(false);
+  };
+
   const renderActionButtons = (mobileBar = false) => (
-    <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+      <select
+        aria-label="Status"
+        value={submission.status}
+        disabled={statusBusy}
+        onChange={(e) =>
+          void handleStatusDropdownChange(e.target.value as SubmissionStatus)
+        }
+        className="min-h-[38px] rounded-[4px] border border-[#DDD0BC] bg-[#FFFBF5] px-2.5 py-1.5 text-xs font-semibold text-[#2B1A12] focus:border-[#5C3A21] focus:outline-none cursor-pointer"
+      >
+        <option value="New">Status: New</option>
+        <option value="Contacted">Status: Contacted</option>
+        <option value="Closed">Status: Closed</option>
+      </select>
+
+      {submission.viewed_at && (
+        <Button
+          type="button"
+          variant="outline-dark"
+          size="sm"
+          disabled={unreadBusy || statusBusy}
+          onClick={handleMarkUnreadClick}
+        >
+          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Mark as unread</span>
+        </Button>
+      )}
+
       {submission.status === "New" && (
         <Button
           type="button"
@@ -526,14 +605,20 @@ export function SubmissionDetailPanel({
                 </span>
                 <AnimatePresence mode="wait">
                   <motion.span
-                    key={submission.status}
+                    key={displayedStatus}
                     initial={{ opacity: 0.4 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0.4 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
                   >
-                    <Badge variant={STATUS_BADGE_VARIANT[submission.status]}>
-                      {submission.status}
+                    <Badge variant={STATUS_BADGE_VARIANT[displayedStatus]}>
+                      {displayedStatus === "New" && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[#FFFBF5]"
+                        />
+                      )}
+                      <span>{displayedStatus}</span>
                     </Badge>
                   </motion.span>
                 </AnimatePresence>
@@ -952,6 +1037,19 @@ export function SubmissionDetailPanel({
                   {new Date(submission.created_at).toLocaleString()}
                 </span>
               </li>
+
+              {submission.viewed_at && (
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#8C7D70] shrink-0" />
+                  <span>
+                    <strong>Viewed</strong> by{" "}
+                    {submission.viewed_by_email ||
+                      submission.viewed_by ||
+                      "Admin"}{" "}
+                    at {new Date(submission.viewed_at).toLocaleString()}
+                  </span>
+                </li>
+              )}
 
               {submission.contacted_at && (
                 <li className="flex items-start gap-2">

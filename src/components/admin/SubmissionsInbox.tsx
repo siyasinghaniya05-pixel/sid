@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   CheckCircle2,
@@ -11,9 +11,18 @@ import {
 } from "lucide-react";
 import type {
   CareerOutcome,
+  DisplayedSubmissionStatus,
   SubmissionStatus,
   SubmissionType,
 } from "@/types/database";
+import {
+  getDisplayedStatus,
+  isUnviewedNew,
+} from "@/lib/submission-status";
+import {
+  markSubmissionSeenAction,
+  markSubmissionUnreadAction,
+} from "@/app/admin/actions";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -151,6 +160,7 @@ function getRowSubtitle(type: SubmissionType, row: SubmissionRow): string {
 
 interface SubmissionsInboxProps {
   data: SubmissionsByType;
+  adminEmail: string;
   onDataChange: (next: SubmissionsByType) => void;
   initialType?: SubmissionType;
   initialSubmissionId?: string;
@@ -158,6 +168,7 @@ interface SubmissionsInboxProps {
 
 export function SubmissionsInbox({
   data,
+  adminEmail,
   onDataChange,
   initialType,
   initialSubmissionId,
@@ -168,9 +179,9 @@ export function SubmissionsInbox({
   const [activeType, setActiveType] = useState<SubmissionType>(
     initialType ?? "contact"
   );
-  const [statusFilter, setStatusFilter] = useState<"All" | SubmissionStatus>(
-    "All"
-  );
+  const [statusFilter, setStatusFilter] = useState<
+    "All" | DisplayedSubmissionStatus
+  >("All");
   const [refreshing, setRefreshing] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(() => {
@@ -186,6 +197,7 @@ export function SubmissionsInbox({
     null
   );
   const [closingBusy, setClosingBusy] = useState(false);
+  const [closeError, setCloseError] = useState<string | null>(null);
 
   const activeTab =
     SUBMISSION_TABS.find((t) => t.type === activeType) ?? SUBMISSION_TABS[0];
@@ -195,15 +207,19 @@ export function SubmissionsInbox({
   const statusCounts = useMemo(() => {
     return {
       All: allTypeRows.length,
-      New: allTypeRows.filter((r) => r.status === "New").length,
-      Contacted: allTypeRows.filter((r) => r.status === "Contacted").length,
-      Closed: allTypeRows.filter((r) => r.status === "Closed").length,
+      New: allTypeRows.filter((r) => getDisplayedStatus(r) === "New").length,
+      Seen: allTypeRows.filter((r) => getDisplayedStatus(r) === "Seen").length,
+      Contacted: allTypeRows.filter(
+        (r) => getDisplayedStatus(r) === "Contacted"
+      ).length,
+      Closed: allTypeRows.filter((r) => getDisplayedStatus(r) === "Closed")
+        .length,
     };
   }, [allTypeRows]);
 
   const rows = useMemo(() => {
     if (statusFilter === "All") return allTypeRows;
-    return allTypeRows.filter((row) => row.status === statusFilter);
+    return allTypeRows.filter((row) => getDisplayedStatus(row) === statusFilter);
   }, [allTypeRows, statusFilter]);
 
   const selectedRow = useMemo(() => {
@@ -230,6 +246,92 @@ export function SubmissionsInbox({
     }
   };
 
+  const handleAutoMarkSeen = useCallback(
+    async (row: SubmissionRow) => {
+      if (row.status !== "New" || row.viewed_at) return;
+
+      const previousList = data[activeType] ?? [];
+      const optimisticNow = new Date().toISOString();
+      const optimisticRow: SubmissionRow = {
+        ...row,
+        viewed_at: optimisticNow,
+        viewed_by: adminEmail,
+        viewed_by_email: adminEmail,
+      };
+
+      onDataChange({
+        ...data,
+        [activeType]: previousList.map((r) =>
+          r.id === row.id ? optimisticRow : r
+        ),
+      });
+
+      const res = await markSubmissionSeenAction({
+        type: activeType,
+        id: row.id,
+      });
+
+      if (!res.ok || !res.row) {
+        onDataChange({ ...data, [activeType]: previousList });
+        showToast(
+          res.error || "Unable to mark submission as seen. Changes reverted.",
+          "error"
+        );
+        return;
+      }
+
+      onDataChange({
+        ...data,
+        [activeType]: previousList.map((r) =>
+          r.id === row.id ? res.row! : r
+        ),
+      });
+    },
+    [activeType, adminEmail, data, onDataChange, showToast]
+  );
+
+  const handleMarkUnread = useCallback(
+    async (row: SubmissionRow) => {
+      const previousList = data[activeType] ?? [];
+      const optimisticRow: SubmissionRow = {
+        ...row,
+        viewed_at: null,
+        viewed_by: null,
+        viewed_by_email: null,
+      };
+
+      onDataChange({
+        ...data,
+        [activeType]: previousList.map((r) =>
+          r.id === row.id ? optimisticRow : r
+        ),
+      });
+
+      const res = await markSubmissionUnreadAction({
+        type: activeType,
+        id: row.id,
+      });
+
+      if (!res.ok || !res.row) {
+        onDataChange({ ...data, [activeType]: previousList });
+        showToast(
+          res.error || "Unable to mark submission as unread. Changes reverted.",
+          "error"
+        );
+        return;
+      }
+
+      onDataChange({
+        ...data,
+        [activeType]: previousList.map((r) =>
+          r.id === row.id ? res.row! : r
+        ),
+      });
+      showToast("Marked as unread");
+    },
+    [activeType, data, onDataChange, showToast]
+  );
+
   const performStatusTransition = async (
     row: SubmissionRow,
     nextStatus: SubmissionStatus,
@@ -243,6 +345,9 @@ export function SubmissionsInbox({
     const optimisticRow: SubmissionRow = {
       ...row,
       status: nextStatus,
+      viewed_at: nextStatus === "New" ? null : row.viewed_at,
+      viewed_by: nextStatus === "New" ? null : row.viewed_by,
+      viewed_by_email: nextStatus === "New" ? null : row.viewed_by_email,
       closing_note:
         nextStatus === "Closed"
           ? extras?.closing_note ?? row.closing_note
@@ -277,10 +382,12 @@ export function SubmissionsInbox({
 
       if (!res.ok || !json.row) {
         onDataChange({ ...data, [activeType]: previousList });
-        showToast(
-          json.error || "Unable to update submission status. Changes reverted.",
-          "error"
-        );
+        const errMsg =
+          json.error || "Unable to update submission status. Changes reverted.";
+        if (nextStatus === "Closed") {
+          setCloseError(errMsg);
+        }
+        showToast(errMsg, "error");
         return false;
       }
 
@@ -294,14 +401,20 @@ export function SubmissionsInbox({
       const toastLabel =
         nextStatus === "Closed"
           ? "Submission moved to Closed"
-          : row.status === "Closed" && nextStatus === "Contacted"
-            ? "Submission reopened as Contacted"
-            : "Submission marked as Contacted";
+          : nextStatus === "New"
+            ? "Submission reset to New"
+            : row.status === "Closed" && nextStatus === "Contacted"
+              ? "Submission reopened as Contacted"
+              : "Submission marked as Contacted";
       showToast(toastLabel, "success");
       return true;
     } catch {
       onDataChange({ ...data, [activeType]: previousList });
-      showToast("Network error while updating status. Changes reverted.", "error");
+      const errMsg = "Network error while updating status. Changes reverted.";
+      if (nextStatus === "Closed") {
+        setCloseError(errMsg);
+      }
+      showToast(errMsg, "error");
       return false;
     }
   };
@@ -312,6 +425,7 @@ export function SubmissionsInbox({
     outcome_tag?: CareerOutcome;
   }) => {
     if (!closeModalRow || closingBusy) return;
+    setCloseError(null);
     setClosingBusy(true);
     const ok = await performStatusTransition(closeModalRow, "Closed", payload);
     setClosingBusy(false);
@@ -366,6 +480,7 @@ export function SubmissionsInbox({
       "ID",
       "Status",
       "Submitted At",
+      "Seen at",
       "Contacted At",
       "Contacted By",
       "Closed At",
@@ -378,8 +493,9 @@ export function SubmissionsInbox({
       ...rows.map((row) =>
         [
           row.id,
-          row.status,
+          getDisplayedStatus(row),
           row.created_at,
+          row.viewed_at ?? "",
           row.contacted_at ?? "",
           row.contacted_by ?? "",
           row.closed_at ?? "",
@@ -449,7 +565,7 @@ export function SubmissionsInbox({
         {SUBMISSION_TABS.map((tab) => {
           const count = data[tab.type]?.length ?? 0;
           const newCount =
-            data[tab.type]?.filter((r) => r.status === "New").length ?? 0;
+            data[tab.type]?.filter((r) => isUnviewedNew(r)).length ?? 0;
           const isSelected = activeType === tab.type;
 
           return (
@@ -489,34 +605,36 @@ export function SubmissionsInbox({
         aria-label="Filter submissions by status"
         className="flex flex-wrap items-center gap-2 text-xs sm:text-sm"
       >
-        {(["All", "New", "Contacted", "Closed"] as const).map((status) => {
-          const isSelected = statusFilter === status;
-          return (
-            <button
-              key={status}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setStatusFilter(status)}
-              className={`inline-flex items-center gap-2 rounded-[6px] px-3.5 py-1.5 font-medium transition-colors cursor-pointer ${
-                isSelected
-                  ? "bg-[#5C3A21] text-[#FFFBF5]"
-                  : "border border-[#DDD0BC] bg-[#F7F1E8] text-[#2B1A12] hover:bg-[#EDE3D3]"
-              }`}
-            >
-              <span>{status}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+        {(["All", "New", "Seen", "Contacted", "Closed"] as const).map(
+          (status) => {
+            const isSelected = statusFilter === status;
+            return (
+              <button
+                key={status}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setStatusFilter(status)}
+                className={`inline-flex items-center gap-2 rounded-[6px] px-3.5 py-1.5 font-medium transition-colors cursor-pointer ${
                   isSelected
-                    ? "bg-white/20 text-[#FFFBF5]"
-                    : "bg-[#FFFBF5] text-[#6B5848]"
+                    ? "bg-[#5C3A21] text-[#FFFBF5]"
+                    : "border border-[#DDD0BC] bg-[#F7F1E8] text-[#2B1A12] hover:bg-[#EDE3D3]"
                 }`}
               >
-                {statusCounts[status]}
-              </span>
-            </button>
-          );
-        })}
+                <span>{status}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    isSelected
+                      ? "bg-white/20 text-[#FFFBF5]"
+                      : "bg-[#FFFBF5] text-[#6B5848]"
+                  }`}
+                >
+                  {statusCounts[status]}
+                </span>
+              </button>
+            );
+          }
+        )}
       </div>
 
       {/* Submissions List */}
@@ -529,8 +647,9 @@ export function SubmissionsInbox({
         <motion.div layout={!shouldReduceMotion} className="space-y-2.5">
           <AnimatePresence mode="popLayout">
             {rows.map((row) => {
-              const isNew = row.status === "New";
-              const isClosed = row.status === "Closed";
+              const displayedStatus = getDisplayedStatus(row);
+              const isNew = displayedStatus === "New";
+              const isClosed = displayedStatus === "Closed";
 
               return (
                 <motion.div
@@ -573,21 +692,27 @@ export function SubmissionsInbox({
                       )}
                       <span
                         className={`text-sm sm:text-base text-[#2B1A12] truncate ${
-                          isNew ? "font-bold" : "font-medium"
+                          isNew ? "font-bold" : "font-normal"
                         }`}
                       >
                         {getRowPrimaryTitle(activeType, row)}
                       </span>
                       <AnimatePresence mode="wait">
                         <motion.span
-                          key={row.status}
+                          key={displayedStatus}
                           initial={{ opacity: 0.5 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0.5 }}
                           transition={{ duration: 0.18 }}
                         >
-                          <Badge variant={STATUS_BADGE_VARIANT[row.status]}>
-                            {row.status}
+                          <Badge variant={STATUS_BADGE_VARIANT[displayedStatus]}>
+                            {isNew && (
+                              <span
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 rounded-full bg-[#FFFBF5]"
+                              />
+                            )}
+                            <span>{displayedStatus}</span>
                           </Badge>
                         </motion.span>
                       </AnimatePresence>
@@ -642,7 +767,10 @@ export function SubmissionsInbox({
                         type="button"
                         title="Close"
                         aria-label="Close submission"
-                        onClick={() => setCloseModalRow(row)}
+                        onClick={() => {
+                          setCloseError(null);
+                          setCloseModalRow(row);
+                        }}
                         className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#DDD0BC] bg-[#FFFBF5] px-2.5 py-1.5 text-xs font-semibold text-[#2B1A12] hover:bg-[#EDE3D3] transition-colors cursor-pointer"
                       >
                         <CheckCircle2
@@ -668,14 +796,20 @@ export function SubmissionsInbox({
             submission={selectedRow}
             submissionType={activeType}
             initialOpenContact={openContactMenu}
+            suspendEscape={Boolean(closeModalRow)}
             onClosePanel={() => {
               setSelectedId(null);
               setOpenContactMenu(false);
             }}
-            onRequestCloseModal={(row) => setCloseModalRow(row)}
+            onRequestCloseModal={(row) => {
+              setCloseError(null);
+              setCloseModalRow(row);
+            }}
             onStatusTransition={(row, nextStatus) =>
               performStatusTransition(row, nextStatus)
             }
+            onAutoMarkSeen={handleAutoMarkSeen}
+            onMarkUnread={handleMarkUnread}
             onUpdateExtras={handleUpdateExtras}
           />
         )}
@@ -694,9 +828,13 @@ export function SubmissionsInbox({
           (closeModalRow?.outcome_tag as CareerOutcome) ?? ""
         }
         submitting={closingBusy}
+        errorMessage={closeError}
         onConfirm={handleConfirmCloseModal}
         onCancel={() => {
-          if (!closingBusy) setCloseModalRow(null);
+          if (!closingBusy) {
+            setCloseError(null);
+            setCloseModalRow(null);
+          }
         }}
       />
     </div>

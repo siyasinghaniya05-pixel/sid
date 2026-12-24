@@ -11,6 +11,7 @@ export type BadgeVariant =
   | "cad"
   | "chemical"
   | "statusNew"
+  | "statusSeen"
   | "statusContacted"
   | "statusClosed";
 
@@ -25,8 +26,9 @@ const badgeStyles: Record<BadgeVariant, string> = {
   cad: "bg-[#B5562F] text-[#FFFBF5] border-[#B5562F]",
   chemical: "bg-[#8A6A52] text-[#FFFBF5] border-[#8A6A52]",
   statusNew: "bg-[#A8692B] text-[#FFFBF5] border-[#A8692B]",
+  statusSeen: "bg-[#EDE3D3] text-[#6B5848] border-[#C9B9A3]",
   statusContacted: "bg-[#5C3A21] text-[#FFFBF5] border-[#5C3A21]",
-  statusClosed: "bg-[#7A6B60] text-[#FFFBF5] border-[#7A6B60]",
+  statusClosed: "bg-[#F3ECE2] text-[#7A6B60] border-[#DDD0BC]",
 };
 
 interface BadgeProps {

@@ -18,6 +18,11 @@ import {
   workshopPhotoInputSchema,
   workshopQuoteInputSchema,
 } from "@/lib/validation";
+import {
+  formatAdminSchemaError,
+  getDisplayedStatus,
+  isUnviewedNew,
+} from "@/lib/submission-status";
 
 function futureDate(daysAhead: number): string {
   const d = new Date();
@@ -445,16 +450,38 @@ describe("Admin Schemas", () => {
     ).toBe(false);
   });
 
-  it("enforces valid submission status transitions and note sanitization", () => {
+  it("enforces valid submission status transitions and derives Seen state cleanly", () => {
     expect(isValidStatusTransition("New", "Contacted")).toBe(true);
     expect(isValidStatusTransition("New", "Closed")).toBe(true);
     expect(isValidStatusTransition("Contacted", "Closed")).toBe(true);
     expect(isValidStatusTransition("Closed", "Contacted")).toBe(true);
+    expect(isValidStatusTransition("Contacted", "New")).toBe(true);
+    expect(isValidStatusTransition("Closed", "New")).toBe(true);
 
-    expect(isValidStatusTransition("New", "New")).toBe(false);
-    expect(isValidStatusTransition("Contacted", "New")).toBe(false);
-    expect(isValidStatusTransition("Closed", "New")).toBe(false);
-    expect(isValidStatusTransition("Closed", "Closed")).toBe(false);
+    expect(
+      getDisplayedStatus({ status: "New", viewed_at: null })
+    ).toBe("New");
+    expect(
+      getDisplayedStatus({ status: "New", viewed_at: "2026-12-24T10:00:00Z" })
+    ).toBe("Seen");
+    expect(
+      getDisplayedStatus({ status: "Contacted", viewed_at: "2026-12-24T10:00:00Z" })
+    ).toBe("Contacted");
+    expect(
+      getDisplayedStatus({ status: "Closed", viewed_at: null })
+    ).toBe("Closed");
+
+    expect(isUnviewedNew({ status: "New", viewed_at: null })).toBe(true);
+    expect(
+      isUnviewedNew({ status: "New", viewed_at: "2026-12-24T10:00:00Z" })
+    ).toBe(false);
+
+    expect(
+      formatAdminSchemaError({
+        code: "PGRST204",
+        message: "Could not find the 'viewed_at' column of 'contact_inquiries' in the schema cache",
+      })
+    ).toContain("007_submission_viewed.sql");
 
     const statusParsed = submissionStatusSchema.safeParse({
       type: "career_application",

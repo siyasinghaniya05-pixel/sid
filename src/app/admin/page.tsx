@@ -79,6 +79,7 @@ export default async function AdminPage({
     quotesRes,
     openingsRes,
     settingsRes,
+    adminUsersRes,
     contactRes,
     quoteReqRes,
     projectInqRes,
@@ -107,6 +108,7 @@ export default async function AdminPage({
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false }),
     supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(),
+    supabase.from("admin_users").select("user_id, email"),
     supabase
       .from("contact_inquiries")
       .select("*")
@@ -133,13 +135,28 @@ export default async function AdminPage({
       .order("created_at", { ascending: false }),
   ]);
 
+  const adminEmailMap = new Map(
+    (adminUsersRes.data ?? []).map((a) => [String(a.user_id), String(a.email)])
+  );
+
+  const hydrateRows = (rows: unknown[] | null | undefined): SubmissionRow[] =>
+    (rows ?? []).map((r) => {
+      const row = r as SubmissionRow;
+      return {
+        ...row,
+        viewed_by_email: row.viewed_by
+          ? adminEmailMap.get(String(row.viewed_by)) ?? String(row.viewed_by)
+          : null,
+      };
+    });
+
   const submissions: SubmissionsByType = {
-    contact: (contactRes.data ?? []) as SubmissionRow[],
-    quote: (quoteReqRes.data ?? []) as SubmissionRow[],
-    project_inquiry: (projectInqRes.data ?? []) as SubmissionRow[],
-    workshop_booking: (workshopBookRes.data ?? []) as SubmissionRow[],
-    career_application: (internAppRes.data ?? []) as SubmissionRow[],
-    early_access: (earlyAccessRes.data ?? []) as SubmissionRow[],
+    contact: hydrateRows(contactRes.data),
+    quote: hydrateRows(quoteReqRes.data),
+    project_inquiry: hydrateRows(projectInqRes.data),
+    workshop_booking: hydrateRows(workshopBookRes.data),
+    career_application: hydrateRows(internAppRes.data),
+    early_access: hydrateRows(earlyAccessRes.data),
   };
 
   const defaults = getDefaultSiteSettings();
