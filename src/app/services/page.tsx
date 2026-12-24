@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { PageBanner } from "@/components/ui/PageBanner";
@@ -25,7 +26,9 @@ export default function ServicesPage() {
         accentWord="build"
         intro={`Custom software, hardware, and prototype development alongside ${siteConfig.platform.name}.`}
       />
-      <ServicesClient />
+      <Suspense fallback={null}>
+        <ServicesClient />
+      </Suspense>
     </div>
   );
 }

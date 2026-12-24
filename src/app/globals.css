@@ -159,19 +159,30 @@ h4,
   .bp11-node-1,
   .bp11-node-2,
   .bp11-node-3,
+  .pw14-sheet-enter,
+  .pw14-draw,
+  .pw14-chart-loop,
+  .pw14-cursor-loop,
+  .pw14-pcb-dot,
+  .pw14-dim-pulse,
+  .pw14-wave-loop,
   .domain-icon-draw {
     animation: none !important;
     stroke-dashoffset: 0 !important;
   }
-  .bp11-grid {
+  .bp11-grid,
+  .pw14-sheet-enter {
     opacity: 1 !important;
+    transform: none !important;
   }
   .bp11-traveler,
   .bp11-ring-pulse,
   .bp11-node-0,
   .bp11-node-1,
   .bp11-node-2,
-  .bp11-node-3 {
+  .bp11-node-3,
+  .pw14-pcb-dot,
+  .pw14-cursor-loop {
     opacity: 0 !important;
   }
 }
@@ -388,6 +399,144 @@ h4,
 }
 .bp11-node-3 {
   animation-name: bp11-node-3;
+}
+
+@keyframes pw14-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pw14-sheet-enter {
+  opacity: 0;
+  animation: pw14-sheet-enter 420ms ease-out var(--pw-enter-delay, 0ms) forwards;
+}
+
+@keyframes pw14-draw {
+  from {
+    stroke-dashoffset: var(--pw-dash, 200);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pw14-draw {
+  stroke-dasharray: var(--pw-dash, 200);
+  stroke-dashoffset: var(--pw-dash, 200);
+  animation: pw14-draw var(--pw-dur, 1200ms) ease-out var(--pw-delay, 0ms) forwards;
+}
+
+@keyframes pw14-chart-loop {
+  0% {
+    stroke-dashoffset: 84;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pw14-chart-loop {
+  stroke-dasharray: 84;
+  animation: pw14-chart-loop 3s ease-out infinite;
+  animation-play-state: var(--pw-play, running);
+}
+
+@keyframes pw14-cursor-loop {
+  0%,
+  20%,
+  45%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  32%,
+  57% {
+    opacity: 0;
+  }
+}
+
+.pw14-cursor-loop {
+  animation: pw14-cursor-loop 3s ease-in-out infinite;
+  animation-play-state: var(--pw-play, running);
+}
+
+@keyframes pw14-pcb-dot {
+  0% {
+    transform: translate3d(28px, 60px, 0);
+    opacity: 0;
+  }
+  12% {
+    transform: translate3d(28px, 60px, 0);
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(68px, 60px, 0);
+    opacity: 1;
+  }
+  65% {
+    transform: translate3d(84px, 76px, 0);
+    opacity: 1;
+  }
+  88% {
+    transform: translate3d(136px, 76px, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(136px, 76px, 0);
+    opacity: 0;
+  }
+}
+
+.pw14-pcb-dot {
+  opacity: 0;
+  animation: pw14-pcb-dot 2.8s ease-in-out infinite;
+  animation-play-state: var(--pw-play, running);
+}
+
+@keyframes pw14-dim-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  25% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+}
+
+.pw14-dim-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pw14-dim-pulse 3s ease-out infinite;
+  animation-play-state: var(--pw-play, running);
+}
+
+@keyframes pw14-wave-loop {
+  0% {
+    stroke-dashoffset: 110;
+  }
+  50%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pw14-wave-loop {
+  stroke-dasharray: 110;
+  animation: pw14-wave-loop 3s ease-out infinite;
+  animation-play-state: var(--pw-play, running);
 }
 
 @keyframes domain-icon-draw {

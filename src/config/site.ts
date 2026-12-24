@@ -94,6 +94,9 @@ export interface SiteContentConfig {
     line: string;
     ctaLabel: string;
   };
+  servicesWorkbench: {
+    labels: [string, string, string];
+  };
   whatWeDo: WhatWeDoConfigItem[];
   domains: DomainConfigItem[];
   companyCopy: {
@@ -233,6 +236,9 @@ export const siteConfig: SiteContentConfig = {
     tag: "Coming Soon",
     line: "Our own product, currently in development.",
     ctaLabel: "Updates",
+  },
+  servicesWorkbench: {
+    labels: ["SOFTWARE", "HARDWARE", "CAD & SIMULATION"],
   },
 
   whatWeDo: [

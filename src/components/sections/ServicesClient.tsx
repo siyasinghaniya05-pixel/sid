@@ -1,15 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowRight, CheckCircle2, Layers } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { DrawLine, Reveal } from "@/components/ui/MotionPrimitives";
+import { DrawLine } from "@/components/ui/MotionPrimitives";
+import { ProjectWorkbench } from "@/components/sections/ProjectWorkbench";
 import { useInViewOnce } from "@/lib/motion";
-import { QuoteFormModal } from "@/components/forms/QuoteFormModal";
-import { EarlyAccessModal } from "@/components/forms/EarlyAccessModal";
+
+const QuoteFormModal = dynamic(
+  () =>
+    import("@/components/forms/QuoteFormModal").then((m) => m.QuoteFormModal),
+  { ssr: false }
+);
+const EarlyAccessModal = dynamic(
+  () =>
+    import("@/components/forms/EarlyAccessModal").then(
+      (m) => m.EarlyAccessModal
+    ),
+  { ssr: false }
+);
 
 const buildProcessSteps = [
   {
@@ -60,6 +73,13 @@ export function ServicesClient() {
   const [pendingModal, setPendingModal] = useState<"quote" | "early" | null>(
     null
   );
+  const [activeDeliverableIdx, setActiveDeliverableIdx] = useState(0);
+  const [isWorkbenchPaused, setIsWorkbenchPaused] = useState(false);
+
+  const {
+    ref: customSectionRef,
+    inView: customSectionInView,
+  } = useInViewOnce({ threshold: 0.12 });
 
   const {
     ref: processRef,
@@ -68,6 +88,15 @@ export function ServicesClient() {
   } = useInViewOnce({ threshold: 0.15 });
   const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [activeStepIdx, setActiveStepIdx] = useState(0);
+
+  // Cycle active deliverable sheet every 3s once in view (unless paused or reduced motion)
+  useEffect(() => {
+    if (!motionEnabled || !customSectionInView || isWorkbenchPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveDeliverableIdx((prev) => (prev + 1) % customDeliverables.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [motionEnabled, customSectionInView, isWorkbenchPaused]);
 
   useEffect(() => {
     if (!motionEnabled) return;
@@ -132,51 +161,105 @@ export function ServicesClient() {
         className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10"
       >
         <div className="mx-auto max-w-7xl px-6 space-y-8 lg:space-y-10">
-          <Reveal className="max-w-3xl flex flex-col gap-4">
-            <SectionHeading
-              eyebrow="CLIENT ENGAGEMENT"
-              title="Custom Project"
-              accentWord="Development"
-              subtitle="Share your problem statement to commission working software, hardware, or prototypes."
-            />
+          <div
+            ref={customSectionRef}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 lg:items-center"
+          >
+            {/* Block A: Eyebrow, Heading, Intro & CTA Buttons */}
+            <div className="order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end flex flex-col gap-4">
+              <SectionHeading
+                eyebrow="CLIENT ENGAGEMENT"
+                title="Custom Project"
+                accentWord="Development"
+                subtitle="Share your problem statement to commission working software, hardware, or prototypes."
+              />
 
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                loading={pendingModal === "quote"}
-                onClick={() => openWithDelay("quote")}
-              >
-                <span>Build a Project</span>
-                <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
-              </Button>
-              <Button href="/projects" variant="outline-dark" size="lg">
-                <span>Browse Ready Projects</span>
-              </Button>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  loading={pendingModal === "quote"}
+                  onClick={() => openWithDelay("quote")}
+                >
+                  <span>Build a Project</span>
+                  <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
+                </Button>
+                <Button href="/projects" variant="outline-dark" size="lg">
+                  <span>Browse Ready Projects</span>
+                </Button>
+              </div>
             </div>
 
-            <ul
-              className="flex flex-col gap-2.5 pt-1"
-              aria-label="Deliverable outputs"
+            {/* Block B: Three Deliverable Bullets (after visual on phone, before visual on tablet) */}
+            <div className="order-3 md:order-2 lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:self-start">
+              <ul
+                className="flex flex-col gap-2.5 pt-1"
+                aria-label="Deliverable outputs"
+              >
+                {customDeliverables.map((item, idx) => {
+                  const isActive =
+                    motionEnabled && activeDeliverableIdx === idx;
+                  return (
+                    <li
+                      key={item.label}
+                      onMouseEnter={() => {
+                        setIsWorkbenchPaused(true);
+                        setActiveDeliverableIdx(idx);
+                      }}
+                      onMouseLeave={() => setIsWorkbenchPaused(false)}
+                      onTouchStart={() => {
+                        setIsWorkbenchPaused(true);
+                        setActiveDeliverableIdx(idx);
+                      }}
+                      onTouchEnd={() => setIsWorkbenchPaused(false)}
+                      onClick={() => setActiveDeliverableIdx(idx)}
+                      className={`flex items-start gap-3 rounded-[6px] px-2 py-1 -mx-2 transition-colors duration-200 ${
+                        isActive ? "bg-[#EDE3D3]/60" : ""
+                      }`}
+                    >
+                      <CheckCircle2
+                        className={`h-5 w-5 shrink-0 mt-1 transition-colors duration-200 ${
+                          isActive ? "text-[#A8692B]" : "text-[#5C3A21]"
+                        }`}
+                        strokeWidth={isActive ? 2.1 : 1.75}
+                        aria-hidden="true"
+                      />
+                      <span className="text-base leading-6 text-[#6B5848]">
+                        <strong
+                          className={`transition-colors duration-200 ${
+                            isActive
+                              ? "font-bold text-[#2B1A12]"
+                              : "font-semibold text-[#2B1A12]/85"
+                          }`}
+                        >
+                          {item.label}
+                        </strong>{" "}
+                        — {item.detail}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* Block C: Project Workbench Visual
+                Phone (<768px): compact 200px under buttons;
+                Tablet (768px): 70% size under bullets;
+                Desktop (1024px+): right column max-w 480px vertically centered */}
+            <div
+              data-workbench-wrapper
+              className="order-2 md:order-3 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 flex justify-center lg:justify-end"
             >
-              {customDeliverables.map((item) => (
-                <li key={item.label} className="flex items-start gap-3">
-                  <CheckCircle2
-                    className="h-5 w-5 text-[#5C3A21] shrink-0 mt-1"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <span className="text-base leading-6 text-[#6B5848]">
-                    <strong className="font-semibold text-[#2B1A12]">
-                      {item.label}
-                    </strong>{" "}
-                    — {item.detail}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
+              <div className="w-full md:w-[70%] md:max-w-[336px] lg:w-full lg:max-w-[460px]">
+                <ProjectWorkbench
+                  activeIndex={activeDeliverableIdx}
+                  onSelectSheet={setActiveDeliverableIdx}
+                  onPauseChange={setIsWorkbenchPaused}
+                />
+              </div>
+            </div>
+          </div>
 
           {/* 5-Step Horizontal Desktop / Vertical Mobile Process */}
           <div ref={processRef}>
@@ -191,16 +274,23 @@ export function ServicesClient() {
                         stepRefs.current[idx] = el;
                       }}
                     >
-                      <Reveal
-                        delay={idx * 150}
-                        duration={420}
+                      <div
+                        style={
+                          motionEnabled && processInView
+                            ? ({
+                                "--rev-x": "0px",
+                                "--rev-y": "12px",
+                                animation: `reveal-slide 420ms cubic-bezier(0, 0, 0.2, 1) ${idx * 150}ms both`,
+                              } as React.CSSProperties)
+                            : undefined
+                        }
                         className="h-full"
                       >
                         <div
                           className={`relative flex lg:flex-col items-start gap-4 lg:gap-3 h-full rounded-[8px] border p-3.5 transition-all duration-300 ease-out ${
                             isFocused
                               ? "border-[#D9A05B] bg-[#FFFBF5] -translate-y-1 motion-reduce:translate-y-0 shadow-[0_6px_18px_rgba(43,26,18,0.08)]"
-                              : "border-[#DDD0BC]/60 bg-[#F7F1E8]/55 opacity-80"
+                              : "border-[#DDD0BC] bg-[#F7F1E8]/90"
                           }`}
                         >
                           <div className="flex lg:w-full items-center gap-3">
@@ -208,7 +298,7 @@ export function ServicesClient() {
                               className={`font-display text-[32px] leading-[36px] font-semibold shrink-0 transition-colors duration-300 ${
                                 isFocused
                                   ? "text-[#A8692B]"
-                                  : "text-[#8C7D70]"
+                                  : "text-[#6B5848]"
                               }`}
                             >
                               {row.step}
@@ -232,7 +322,7 @@ export function ServicesClient() {
                             </p>
                           </div>
                         </div>
-                      </Reveal>
+                      </div>
                     </div>
                   );
                 })}
@@ -276,12 +366,16 @@ export function ServicesClient() {
         </div>
       </section>
 
-      {/* Modals */}
-      <QuoteFormModal open={quoteOpen} onClose={() => setQuoteOpen(false)} />
-      <EarlyAccessModal
-        open={earlyAccessOpen}
-        onClose={() => setEarlyAccessOpen(false)}
-      />
+      {/* Modals (lazy-loaded on demand) */}
+      {quoteOpen && (
+        <QuoteFormModal open={quoteOpen} onClose={() => setQuoteOpen(false)} />
+      )}
+      {earlyAccessOpen && (
+        <EarlyAccessModal
+          open={earlyAccessOpen}
+          onClose={() => setEarlyAccessOpen(false)}
+        />
+      )}
     </>
   );
 }
