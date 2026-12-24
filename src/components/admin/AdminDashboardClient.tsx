@@ -26,7 +26,7 @@ import type {
 } from "@/types/database";
 import { BrandWordmark, LogoMark } from "@/components/layout/LogoMark";
 import { Button } from "@/components/ui/Button";
-import { AccordionItem } from "@/components/ui/MotionPrimitives";
+import { AccordionItem } from "@/components/ui/AccordionItem";
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
 import { WorkshopsManager } from "@/components/admin/WorkshopsManager";
 import { CareersManager } from "@/components/admin/CareersManager";

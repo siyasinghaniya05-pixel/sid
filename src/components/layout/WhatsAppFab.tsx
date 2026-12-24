@@ -2,20 +2,17 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
-import { siteConfig } from "@/config/site";
 
 export function WhatsAppFab({
   whatsappNumber,
-  companyName = siteConfig.name,
+  companyName = "EterNova",
 }: {
   whatsappNumber?: string;
   companyName?: string;
 }) {
   const pathname = usePathname();
   const [hovered, setHovered] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
 
   if (pathname?.startsWith("/admin")) return null;
 
@@ -31,39 +28,24 @@ export function WhatsAppFab({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <AnimatePresence>
-        {hovered && (
-          <motion.span
-            initial={
-              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 6 }
-            }
-            animate={
-              shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }
-            }
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 6 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className="hidden sm:inline-flex items-center rounded-[4px] border border-[#DDD0BC] bg-[#2B1A12] px-3 py-1.5 text-xs font-medium text-[#F7F1E8] shadow-md whitespace-nowrap pointer-events-none"
-          >
-            Chat with us
-          </motion.span>
-        )}
-      </AnimatePresence>
+      {hovered && (
+        <span className="hidden sm:inline-flex items-center rounded-[4px] border border-[#DDD0BC] bg-[#2B1A12] px-3 py-1.5 text-xs font-medium text-[#F7F1E8] shadow-md whitespace-nowrap pointer-events-none transition-opacity duration-150">
+          Chat with us
+        </span>
+      )}
 
-      <motion.a
+      <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
         title="Chat with us"
-        whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
-        whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3A6B4C] text-[#FFFBF5] shadow-[0_6px_18px_rgba(43,26,18,0.22)] hover:bg-[#2B1A12] transition-colors"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3A6B4C] text-[#FFFBF5] shadow-[0_6px_18px_rgba(43,26,18,0.22)] hover:bg-[#2B1A12] hover:scale-[1.08] active:scale-[0.96] transition-all duration-200"
       >
         <MessageCircle className="h-[22px] w-[22px]" aria-hidden="true" />
-      </motion.a>
+      </a>
     </div>
   );
 }

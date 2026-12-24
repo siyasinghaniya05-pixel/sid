@@ -2,16 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
-  Cpu,
   GraduationCap,
   Layers,
   Wrench,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { Button } from "@/components/ui/Button";
-import { BrandVisualBlock } from "@/components/ui/BrandVisualBlock";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
+import { HomeHeroInteractive } from "@/components/sections/HomeHeroInteractive";
 import { HomePlatformSection } from "@/components/sections/HomePlatformSection";
 import { WhatWeDoGrid } from "@/components/sections/WhatWeDoGrid";
 import { HomeDomainsGrid } from "@/components/sections/HomeDomainsGrid";
@@ -52,93 +50,79 @@ const processSteps = [
 export default function HomePage() {
   return (
     <div className="flex flex-col">
-      {/* 1. HERO BANNER (Two columns on Cream #F7F1E8) */}
-      <section className="bg-[#F7F1E8] py-10 lg:py-14">
-        <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          <div className="lg:col-span-6 flex flex-col gap-6">
-            <span className="text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18]">
-              {siteConfig.homeHero.eyebrow}
-            </span>
+      {/* 1. COMPACT INTERACTIVE HERO BANNER */}
+      <HomeHeroInteractive />
 
-            <h1 className="font-display text-[34px] leading-[42px] md:text-[54px] md:leading-[62px] font-bold tracking-[-0.8px] text-[#2B1A12] text-balance">
-              {siteConfig.homeHero.headlineLead}{" "}
-              <span className="text-[#A8692B]">
-                {siteConfig.homeHero.headlineAccent}
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-lg leading-7 text-[#2B1A12]/85 max-w-xl text-pretty">
-              {siteConfig.homeHero.subheading}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Button href="/projects" variant="primary" size="lg">
-                {siteConfig.homeHero.primaryCta}
-              </Button>
-              <Button href="/workshops" variant="outline-dark" size="lg">
-                {siteConfig.homeHero.secondaryCta}
-              </Button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <BrandVisualBlock
-              icon={Cpu}
-              label="Applied Engineering & AI"
-              offsetFrame
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 2. CREDIBILITY ROW */}
+      {/* 2. COMPACT CREDIBILITY ROW + VISITOR QUICK PATHS */}
       <section
-        aria-label="Key Highlights"
+        aria-label="Key Highlights and Quick Paths"
         className="bg-[#F7F1E8] border-y border-[#DDD0BC]"
       >
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#DDD0BC]">
             <Link
               href="/workshops"
-              className="py-5 md:pr-8 flex items-center justify-center md:justify-start gap-3 hover:text-[#5C3A21] transition-colors"
+              className="py-3.5 min-h-[44px] md:pr-8 flex items-center justify-center md:justify-start gap-2.5 hover:text-[#5C3A21] transition-colors"
             >
               <GraduationCap
-                className="h-5 w-5 text-[#5C3A21]"
+                className="h-[18px] w-[18px] text-[#5C3A21]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span className="text-[15px] font-semibold text-[#2B1A12]">
+              <span className="text-sm font-semibold text-[#2B1A12]">
                 Workshops
               </span>
             </Link>
 
             <Link
               href="/projects"
-              className="py-5 md:px-8 flex items-center justify-center gap-3 hover:text-[#5C3A21] transition-colors"
+              className="py-3.5 min-h-[44px] md:px-8 flex items-center justify-center gap-2.5 hover:text-[#5C3A21] transition-colors"
             >
               <Wrench
-                className="h-5 w-5 text-[#5C3A21]"
+                className="h-[18px] w-[18px] text-[#5C3A21]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span className="text-[15px] font-semibold text-[#2B1A12]">
+              <span className="text-sm font-semibold text-[#2B1A12]">
                 Real-Time Projects
               </span>
             </Link>
 
             <Link
               href="/services#eternova-platform"
-              className="py-5 md:pl-8 flex items-center justify-center md:justify-end gap-3 hover:text-[#5C3A21] transition-colors"
+              className="py-3.5 min-h-[44px] md:pl-8 flex items-center justify-center md:justify-end gap-2.5 hover:text-[#5C3A21] transition-colors"
             >
               <Layers
-                className="h-5 w-5 text-[#5C3A21]"
+                className="h-[18px] w-[18px] text-[#5C3A21]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span className="text-[15px] font-semibold text-[#2B1A12]">
+              <span className="text-sm font-semibold text-[#2B1A12]">
                 {siteConfig.platform.name}
               </span>
             </Link>
+          </div>
+
+          <div className="border-t border-[#DDD0BC]/80 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#DDD0BC]">
+            {siteConfig.homeHero.quickPaths.map((item, idx) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`group py-3 min-h-[44px] flex items-center justify-between md:justify-center gap-2 text-sm font-medium text-[#5C3A21] hover:underline decoration-[#A8692B] underline-offset-4 transition-colors ${
+                  idx === 0
+                    ? "md:justify-start md:pr-8"
+                    : idx === 1
+                      ? "md:px-8"
+                      : "md:justify-end md:pl-8"
+                }`}
+              >
+                <span>{item.label}</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 text-[#A8692B] group-hover:translate-x-0.5 transition-transform shrink-0"
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -160,7 +144,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. OUR DOMAINS (Cream #F7F1E8 domain tiles with expandable tool chips) */}
-      <section className="bg-[#F7F1E8] py-10 lg:py-14">
+      <section id="our-domains" className="bg-[#F7F1E8] py-10 lg:py-14">
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
           <FadeIn>
             <SectionHeading

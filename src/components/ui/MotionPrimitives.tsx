@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 interface FadeInProps {
   children: ReactNode;
@@ -17,78 +15,44 @@ export function FadeIn({
   className = "",
   yOffset = 12,
 }: FadeInProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <motion.div
-      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: yOffset }}
-      whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.22, delay, ease: "easeOut" }}
+    <div
+      ref={ref}
+      style={{
+        transitionProperty: "opacity, transform",
+        transitionDuration: "220ms",
+        transitionTimingFunction: "ease-out",
+        transitionDelay: `${Math.round(delay * 1000)}ms`,
+        opacity: visible ? 1 : 0.99,
+        transform: visible
+          ? "translateY(0)"
+          : `translateY(${Math.min(yOffset, 6)}px)`,
+      }}
       className={className}
     >
       {children}
-    </motion.div>
-  );
-}
-
-interface AccordionItemProps {
-  title: string;
-  children: ReactNode;
-  defaultOpen?: boolean;
-}
-
-export function AccordionItem({
-  title,
-  children,
-  defaultOpen = false,
-}: AccordionItemProps) {
-  const [open, setOpen] = useState(defaultOpen);
-  const shouldReduceMotion = useReducedMotion();
-
-  return (
-    <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] overflow-hidden">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-        className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-heading text-base font-semibold text-[#2B1A12] hover:bg-[#EDE3D3]/50 transition-colors cursor-pointer"
-      >
-        <span>{title}</span>
-        <motion.span
-          animate={{ rotate: open ? 180 : 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: "easeOut" }}
-          className="shrink-0 text-[#5C3A21]"
-        >
-          <ChevronDown className="h-4 w-4" aria-hidden="true" />
-        </motion.span>
-      </button>
-
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={
-              shouldReduceMotion
-                ? { opacity: 0 }
-                : { height: 0, opacity: 0 }
-            }
-            animate={
-              shouldReduceMotion
-                ? { opacity: 1 }
-                : { height: "auto", opacity: 1 }
-            }
-            exit={
-              shouldReduceMotion
-                ? { opacity: 0 }
-                : { height: 0, opacity: 0 }
-            }
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="overflow-hidden border-t border-[#DDD0BC]"
-          >
-            <div className="px-5 py-4 text-sm text-[#6B5848]">{children}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

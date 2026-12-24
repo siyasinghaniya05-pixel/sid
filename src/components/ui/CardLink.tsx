@@ -41,7 +41,7 @@ export function CardLink({
     <Link
       href={href}
       onClick={handleClick}
-      className={`group inline-flex items-center gap-2 text-sm font-medium text-[#5C3A21] hover:text-[#2B1A12] transition-colors ${className}`}
+      className={`group inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[#5C3A21] hover:text-[#2B1A12] transition-colors ${className}`}
     >
       <span>{children}</span>
       <ArrowRight

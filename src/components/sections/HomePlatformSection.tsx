@@ -1,11 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowRight, Layers } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 import { BrandVisualBlock } from "@/components/ui/BrandVisualBlock";
-import { EarlyAccessModal } from "@/components/forms/EarlyAccessModal";
+
+const EarlyAccessModal = dynamic(
+  () =>
+    import("@/components/forms/EarlyAccessModal").then(
+      (mod) => mod.EarlyAccessModal
+    ),
+  { ssr: false }
+);
 
 export function HomePlatformSection() {
   const [earlyAccessOpen, setEarlyAccessOpen] = useState(false);
@@ -70,10 +78,12 @@ export function HomePlatformSection() {
         </div>
       </section>
 
-      <EarlyAccessModal
-        open={earlyAccessOpen}
-        onClose={() => setEarlyAccessOpen(false)}
-      />
+      {earlyAccessOpen && (
+        <EarlyAccessModal
+          open={earlyAccessOpen}
+          onClose={() => setEarlyAccessOpen(false)}
+        />
+      )}
     </>
   );
 }

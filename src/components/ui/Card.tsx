@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 
 interface CardProps {
   children: ReactNode;
@@ -26,41 +25,28 @@ export function Card({
   fadeOut = false,
   className = "",
 }: CardProps) {
-  const shouldReduceMotion = useReducedMotion();
   const [flashing, setFlashing] = useState(false);
 
-  const handleTapStart = () => {
-    if (!hover || shouldReduceMotion) return;
+  const handlePointerDown = () => {
+    if (!hover) return;
     setFlashing(true);
     window.setTimeout(() => setFlashing(false), 180);
   };
 
   return (
-    <motion.div
-      animate={{ opacity: fadeOut ? 0.9 : 1 }}
-      whileHover={
-        hover && !shouldReduceMotion
-          ? { y: -4 }
-          : undefined
-      }
-      whileTap={
-        hover && !shouldReduceMotion
-          ? { y: 2 }
-          : undefined
-      }
-      onTapStart={handleTapStart}
-      transition={{ duration: 0.18, ease: "easeOut" }}
-      className={`rounded-[10px] p-7 sm:p-8 transition-[border-color,box-shadow] duration-200 ease-out ${
-        cardVariants[variant]
-      } ${
+    <div
+      onPointerDown={handlePointerDown}
+      className={`rounded-[10px] p-7 sm:p-8 transition-all duration-200 ease-out ${
+        fadeOut ? "opacity-90" : "opacity-100"
+      } ${cardVariants[variant]} ${
         hover
           ? variant === "light"
-            ? "hover:border-[#A8692B] hover:shadow-[0_10px_24px_rgba(43,26,18,0.1)]"
-            : "hover:border-[#D9A05B]"
+            ? "hover:-translate-y-1 active:translate-y-0.5 motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0 hover:border-[#A8692B] hover:shadow-[0_10px_24px_rgba(43,26,18,0.1)]"
+            : "hover:-translate-y-1 active:translate-y-0.5 motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0 hover:border-[#D9A05B]"
           : ""
-      } ${flashing ? "border-[#D9A05B]!" : ""} ${className}`}
+      } ${flashing ? "!border-[#A8692B] ring-2 ring-[#D9A05B]/30" : ""} ${className}`}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
