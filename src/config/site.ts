@@ -51,14 +51,6 @@ export interface SiteContentConfig {
     subheading: string;
     primaryCta: string;
     secondaryCta: string;
-    buildCardHeader: string;
-    buildDomains: {
-      id: string;
-      domainId: string;
-      name: string;
-      shortLine: string;
-      href: string;
-    }[];
     quickPaths: {
       label: string;
       href: string;
@@ -167,51 +159,6 @@ export const siteConfig: SiteContentConfig = {
       "Custom engineering and AI solutions, ready-to-use projects, and hands-on workshops for institutions and organizations.",
     primaryCta: "Explore Projects",
     secondaryCta: "Book a Workshop",
-    buildCardHeader: "WHAT WE BUILD",
-    buildDomains: [
-      {
-        id: "ai-ml",
-        domainId: "ai-ml",
-        name: "AI & ML",
-        shortLine: "Models, vision, and intelligent software",
-        href: "/projects?branch=CS%2FAI",
-      },
-      {
-        id: "cad-3d",
-        domainId: "cad-3d",
-        name: "CAD & 3D Design",
-        shortLine: "Enclosures, mechanisms, and assemblies",
-        href: "/projects?branch=Mechanical%2FCAD",
-      },
-      {
-        id: "matlab",
-        domainId: "simulation",
-        name: "MATLAB/Simulink",
-        shortLine: "Control models and system analysis",
-        href: "/#our-domains",
-      },
-      {
-        id: "embedded",
-        domainId: "embedded",
-        name: "Embedded Systems",
-        shortLine: "Firmware, sensors, and edge controllers",
-        href: "/projects?branch=ENTC%2FElectronics",
-      },
-      {
-        id: "electronics",
-        domainId: "electronics",
-        name: "Electronics",
-        shortLine: "PCB layouts, circuits, and FPGA logic",
-        href: "/projects?branch=ENTC%2FElectronics",
-      },
-      {
-        id: "software",
-        domainId: "software",
-        name: "Software",
-        shortLine: "Web apps, APIs, and mobile platforms",
-        href: "/projects?branch=CS%2FAI",
-      },
-    ],
     quickPaths: [
       { label: "Need a project built?", href: "/services" },
       { label: "Want a workshop for your institution?", href: "/workshops" },

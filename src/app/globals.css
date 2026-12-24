@@ -151,11 +151,28 @@ h4,
   .word-enter,
   .page-enter,
   .marquee-rtl,
-  .blueprint-draw,
-  .blueprint-pulse,
+  .bp11-grid,
+  .bp11-draw,
+  .bp11-ring-pulse,
+  .bp11-traveler,
+  .bp11-node-0,
+  .bp11-node-1,
+  .bp11-node-2,
+  .bp11-node-3,
   .domain-icon-draw {
     animation: none !important;
     stroke-dashoffset: 0 !important;
+  }
+  .bp11-grid {
+    opacity: 1 !important;
+  }
+  .bp11-traveler,
+  .bp11-ring-pulse,
+  .bp11-node-0,
+  .bp11-node-1,
+  .bp11-node-2,
+  .bp11-node-3 {
+    opacity: 0 !important;
   }
 }
 
@@ -172,37 +189,205 @@ h4,
   animation: marquee-rtl linear infinite;
 }
 
-@keyframes blueprint-draw {
+@keyframes bp11-grid {
   from {
-    stroke-dashoffset: var(--dash-len, 300);
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.bp11-grid {
+  opacity: 0;
+  animation: bp11-grid 400ms ease-out forwards;
+}
+
+@keyframes bp11-draw {
+  from {
+    stroke-dashoffset: var(--dash-len, 240);
   }
   to {
     stroke-dashoffset: 0;
   }
 }
 
-.blueprint-draw {
-  stroke-dasharray: var(--dash-len, 300);
-  stroke-dashoffset: var(--dash-len, 300);
-  animation: blueprint-draw var(--draw-dur, 1200ms) ease-out var(--draw-delay, 0ms) forwards;
+.bp11-draw {
+  stroke-dasharray: var(--dash-len, 240);
+  stroke-dashoffset: var(--dash-len, 240);
+  animation: bp11-draw var(--draw-dur, 450ms) ease-out var(--draw-delay, 0ms) forwards;
 }
 
-@keyframes blueprint-pulse {
-  0%,
+@keyframes bp11-ring-pulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.06);
+    opacity: 0.7;
+  }
   100% {
-    transform: scale(1);
-    opacity: 0.75;
-  }
-  50% {
-    transform: scale(1.25);
-    opacity: 1;
+    transform: scale(1.38);
+    opacity: 0;
   }
 }
 
-.blueprint-pulse {
+.bp11-ring-pulse {
   transform-box: fill-box;
   transform-origin: center;
-  animation: blueprint-pulse 3s ease-in-out var(--pulse-delay, 2500ms) infinite;
+  opacity: 0;
+  animation: bp11-ring-pulse 650ms ease-out 3950ms forwards;
+}
+
+@keyframes bp11-dot-travel {
+  0% {
+    transform: translate3d(82px, 195px, 0);
+    opacity: 0;
+  }
+  4% {
+    transform: translate3d(82px, 195px, 0);
+    opacity: 1;
+  }
+  12.5% {
+    transform: translate3d(113.6px, 187.2px, 0);
+    opacity: 1;
+  }
+  21% {
+    transform: translate3d(140px, 170px, 0);
+    opacity: 1;
+  }
+  29% {
+    transform: translate3d(166.4px, 152.8px, 0);
+    opacity: 1;
+  }
+  35% {
+    transform: translate3d(198px, 145px, 0);
+    opacity: 1;
+  }
+  43.5% {
+    transform: translate3d(230.9px, 152.8px, 0);
+    opacity: 1;
+  }
+  51.5% {
+    transform: translate3d(260px, 170px, 0);
+    opacity: 1;
+  }
+  60% {
+    transform: translate3d(289.1px, 187.2px, 0);
+    opacity: 1;
+  }
+  67% {
+    transform: translate3d(322px, 195px, 0);
+    opacity: 1;
+  }
+  75% {
+    transform: translate3d(353.6px, 187.2px, 0);
+    opacity: 1;
+  }
+  83% {
+    transform: translate3d(380px, 170px, 0);
+    opacity: 1;
+  }
+  91% {
+    transform: translate3d(406.4px, 152.8px, 0);
+    opacity: 1;
+  }
+  96% {
+    transform: translate3d(438px, 145px, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(438px, 145px, 0);
+    opacity: 0;
+  }
+}
+
+.bp11-traveler {
+  opacity: 0;
+  animation: bp11-dot-travel 8s ease-in-out 4400ms infinite;
+  animation-play-state: var(--bp-play, running);
+}
+
+@keyframes bp11-node-0 {
+  0%,
+  11%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  4% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes bp11-node-1 {
+  0%,
+  29%,
+  42%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes bp11-node-2 {
+  0%,
+  61%,
+  74%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  67% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes bp11-node-3 {
+  0%,
+  90%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  96% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
+}
+
+.bp11-node-0,
+.bp11-node-1,
+.bp11-node-2,
+.bp11-node-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation-duration: 8s;
+  animation-timing-function: ease-in-out;
+  animation-delay: 4400ms;
+  animation-iteration-count: infinite;
+  animation-play-state: var(--bp-play, running);
+}
+
+.bp11-node-0 {
+  animation-name: bp11-node-0;
+}
+.bp11-node-1 {
+  animation-name: bp11-node-1;
+}
+.bp11-node-2 {
+  animation-name: bp11-node-2;
+}
+.bp11-node-3 {
+  animation-name: bp11-node-3;
 }
 
 @keyframes domain-icon-draw {
@@ -250,15 +435,6 @@ h4,
   .btn-light-sweep::after {
     display: none;
   }
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
 }
 
 .domain-chip {
