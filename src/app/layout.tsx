@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
@@ -6,7 +7,6 @@ import { getSiteSettings } from "@/lib/supabase/public";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
-import { BackToTop } from "@/components/layout/BackToTop";
 import { ClientProviders } from "@/components/ui/ClientProviders";
 
 const inter = Inter({
@@ -93,18 +93,19 @@ export default async function RootLayout({
           <main id="main-content" className="flex-1">
             {children}
           </main>
-          <Footer
-            companyName={brandName}
-            settings={{
-              email: settings.contact_email,
-              phone: settings.contact_phone,
-              address: settings.address,
-              linkedin: settings.linkedin_url,
-              instagram: settings.instagram_url,
-              youtube: settings.youtube_url,
-            }}
-          />
-          <BackToTop />
+          <Suspense fallback={null}>
+            <Footer
+              companyName={brandName}
+              settings={{
+                email: settings.contact_email,
+                phone: settings.contact_phone,
+                address: settings.address,
+                linkedin: settings.linkedin_url,
+                instagram: settings.instagram_url,
+                youtube: settings.youtube_url,
+              }}
+            />
+          </Suspense>
           <WhatsAppFab
             whatsappNumber={settings.whatsapp_number}
             companyName={brandName}

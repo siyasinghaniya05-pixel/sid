@@ -135,11 +135,120 @@ h4,
   animation: page-enter 220ms ease-out both;
 }
 
+@keyframes reveal-slide {
+  from {
+    opacity: 0.2;
+    transform: translate3d(var(--rev-x, 0px), var(--rev-y, 12px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-reveal,
   .word-enter,
-  .page-enter {
-    animation: none;
+  .page-enter,
+  .marquee-rtl,
+  .blueprint-draw,
+  .blueprint-pulse,
+  .domain-icon-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+@keyframes marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-rtl {
+  animation: marquee-rtl linear infinite;
+}
+
+@keyframes blueprint-draw {
+  from {
+    stroke-dashoffset: var(--dash-len, 300);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.blueprint-draw {
+  stroke-dasharray: var(--dash-len, 300);
+  stroke-dashoffset: var(--dash-len, 300);
+  animation: blueprint-draw var(--draw-dur, 1200ms) ease-out var(--draw-delay, 0ms) forwards;
+}
+
+@keyframes blueprint-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+.blueprint-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blueprint-pulse 3s ease-in-out var(--pulse-delay, 2500ms) infinite;
+}
+
+@keyframes domain-icon-draw {
+  from {
+    stroke-dashoffset: 80;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.domain-icon-draw path,
+.domain-icon-draw rect,
+.domain-icon-draw circle,
+.domain-icon-draw polyline,
+.domain-icon-draw polygon,
+.domain-icon-draw line {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: domain-icon-draw 600ms ease-out var(--icon-delay, 0ms) forwards;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-light-sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 251, 245, 0.24) 50%,
+      transparent 80%
+    );
+    transform: translateX(-140%);
+    pointer-events: none;
+  }
+
+  .btn-light-sweep:hover::after {
+    transform: translateX(140%);
+    transition: transform 500ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-light-sweep::after {
+    display: none;
   }
 }
 
@@ -150,4 +259,17 @@ h4,
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+.domain-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  border: 1px solid #ddd0bc;
+  background-color: #f7f1e8;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #2b1a12;
+  white-space: nowrap;
 }

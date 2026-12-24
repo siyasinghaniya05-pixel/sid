@@ -120,14 +120,18 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
                   className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
                 >
                   <AnimatePresence mode="popLayout">
-                    {filteredOpenings.map((opening) => (
+                    {filteredOpenings.map((opening, idx) => (
                       <motion.div
                         key={opening.id}
                         layout={!shouldReduceMotion}
-                        initial={{ opacity: 0, scale: 0.98 }}
-                        animate={{ opacity: 1, scale: 1 }}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.98 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        transition={{
+                          duration: 0.35,
+                          delay: shouldReduceMotion ? 0 : idx * 0.08,
+                          ease: "easeOut",
+                        }}
                         className="h-full"
                       >
                         <Card

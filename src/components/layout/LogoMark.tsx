@@ -1,4 +1,10 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Box } from "lucide-react";
+import { useMotionPreferences } from "@/lib/motion";
+
+let hasAnimatedHeaderWordmark = false;
 
 interface LogoMarkProps {
   className?: string;
@@ -29,17 +35,40 @@ export function LogoMark({
 interface BrandWordmarkProps {
   name?: string;
   darkSurface?: boolean;
+  animateOnFirstLoad?: boolean;
   className?: string;
 }
 
 export function BrandWordmark({
   name = "EterNova",
   darkSurface = false,
+  animateOnFirstLoad = false,
   className = "",
 }: BrandWordmarkProps) {
+  const { motionEnabled } = useMotionPreferences();
+  const [novaHighlighted, setNovaHighlighted] = useState(() => {
+    if (!animateOnFirstLoad || !motionEnabled) return true;
+    return hasAnimatedHeaderWordmark;
+  });
+
+  useEffect(() => {
+    if (!animateOnFirstLoad || !motionEnabled || hasAnimatedHeaderWordmark) {
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => {
+      hasAnimatedHeaderWordmark = true;
+      setNovaHighlighted(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [animateOnFirstLoad, motionEnabled]);
+
   const trimmed = name.trim() || "EterNova";
   const primaryColor = darkSurface ? "text-[#F7F1E8]" : "text-[#2B1A12]";
-  const accentColor = darkSurface ? "text-[#D9A05B]" : "text-[#A8692B]";
+  const accentColor = darkSurface
+    ? "text-[#D9A05B]"
+    : novaHighlighted || !motionEnabled
+      ? "text-[#A8692B]"
+      : "text-[#2B1A12]";
 
   if (trimmed === "EterNova") {
     return (
@@ -47,7 +76,11 @@ export function BrandWordmark({
         className={`font-display text-[22px] leading-none font-bold tracking-[-0.4px] ${className}`}
       >
         <span className={primaryColor}>Eter</span>
-        <span className={accentColor}>Nova</span>
+        <span
+          className={`transition-colors duration-[800ms] ease-out ${accentColor}`}
+        >
+          Nova
+        </span>
       </span>
     );
   }

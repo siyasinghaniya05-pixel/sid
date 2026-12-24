@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -10,9 +12,26 @@ import { siteConfig } from "@/config/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 import { HomeHeroInteractive } from "@/components/sections/HomeHeroInteractive";
-import { HomePlatformSection } from "@/components/sections/HomePlatformSection";
-import { WhatWeDoGrid } from "@/components/sections/WhatWeDoGrid";
-import { HomeDomainsGrid } from "@/components/sections/HomeDomainsGrid";
+
+const WhatWeDoGrid = dynamic(
+  () =>
+    import("@/components/sections/WhatWeDoGrid").then((m) => m.WhatWeDoGrid),
+  { ssr: true }
+);
+const HomeDomainsGrid = dynamic(
+  () =>
+    import("@/components/sections/HomeDomainsGrid").then(
+      (m) => m.HomeDomainsGrid
+    ),
+  { ssr: true }
+);
+const HomePlatformSection = dynamic(
+  () =>
+    import("@/components/sections/HomePlatformSection").then(
+      (m) => m.HomePlatformSection
+    ),
+  { ssr: true }
+);
 
 export const metadata: Metadata = {
   title: {
@@ -62,6 +81,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#DDD0BC]">
             <Link
               href="/workshops"
+              prefetch={false}
               className="py-3.5 min-h-[44px] md:pr-8 flex items-center justify-center md:justify-start gap-2.5 hover:text-[#5C3A21] transition-colors"
             >
               <GraduationCap
@@ -76,6 +96,7 @@ export default function HomePage() {
 
             <Link
               href="/projects"
+              prefetch={false}
               className="py-3.5 min-h-[44px] md:px-8 flex items-center justify-center gap-2.5 hover:text-[#5C3A21] transition-colors"
             >
               <Wrench
@@ -90,6 +111,7 @@ export default function HomePage() {
 
             <Link
               href="/services#eternova-platform"
+              prefetch={false}
               className="py-3.5 min-h-[44px] md:pl-8 flex items-center justify-center md:justify-end gap-2.5 hover:text-[#5C3A21] transition-colors"
             >
               <Layers
@@ -108,6 +130,7 @@ export default function HomePage() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className={`group py-3 min-h-[44px] flex items-center justify-between md:justify-center gap-2 text-sm font-medium text-[#5C3A21] hover:underline decoration-[#A8692B] underline-offset-4 transition-colors ${
                   idx === 0
                     ? "md:justify-start md:pr-8"
@@ -139,7 +162,9 @@ export default function HomePage() {
             />
           </FadeIn>
 
-          <WhatWeDoGrid />
+          <Suspense fallback={null}>
+            <WhatWeDoGrid />
+          </Suspense>
         </div>
       </section>
 
@@ -155,12 +180,16 @@ export default function HomePage() {
             />
           </FadeIn>
 
-          <HomeDomainsGrid />
+          <Suspense fallback={null}>
+            <HomeDomainsGrid />
+          </Suspense>
         </div>
       </section>
 
       {/* 5. DARK ESPRESSO SECTION: EterNova Platform */}
-      <HomePlatformSection />
+      <Suspense fallback={null}>
+        <HomePlatformSection />
+      </Suspense>
 
       {/* 6. HOW WE WORK (Cream #F7F1E8 with 01, 02, 03 Playfair numerals) */}
       <section className="bg-[#F7F1E8] py-10 lg:py-14">

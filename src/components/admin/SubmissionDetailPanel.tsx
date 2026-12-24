@@ -179,6 +179,9 @@ export function SubmissionDetailPanel({
   const [contactMenuOpen, setContactMenuOpen] = useState(initialOpenContact);
   const [statusBusy, setStatusBusy] = useState(false);
   const [unreadBusy, setUnreadBusy] = useState(false);
+  const [copiedField, setCopiedField] = useState<"Phone" | "Email" | null>(
+    null
+  );
   const seenAttemptedIdRef = useRef<string | null>(null);
 
   const displayedStatus = getDisplayedStatus(submission);
@@ -279,9 +282,13 @@ export function SubmissionDetailPanel({
     }
   };
 
-  const handleCopy = async (value: string, label: string) => {
+  const handleCopy = async (value: string, label: "Phone" | "Email") => {
     try {
       await navigator.clipboard.writeText(value);
+      setCopiedField(label);
+      window.setTimeout(() => {
+        setCopiedField((prev) => (prev === label ? null : prev));
+      }, 1500);
       showToast(`${label} copied`);
       triggerContactFollowUpToast();
     } catch {
@@ -516,8 +523,20 @@ export function SubmissionDetailPanel({
                       onClick={() => handleCopy(phone, "Phone")}
                       className="flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-left text-xs font-medium text-[#6B5848] hover:bg-[#EDE3D3] hover:text-[#2B1A12] cursor-pointer"
                     >
-                      <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Copy phone</span>
+                      {copiedField === "Phone" ? (
+                        <Check
+                          className="h-3.5 w-3.5 shrink-0 text-[#3A6B4C]"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Copy
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>
+                        {copiedField === "Phone" ? "Copied" : "Copy phone"}
+                      </span>
                     </button>
                   )}
 
@@ -527,8 +546,20 @@ export function SubmissionDetailPanel({
                       onClick={() => handleCopy(email, "Email")}
                       className="flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-left text-xs font-medium text-[#6B5848] hover:bg-[#EDE3D3] hover:text-[#2B1A12] cursor-pointer"
                     >
-                      <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Copy email</span>
+                      {copiedField === "Email" ? (
+                        <Check
+                          className="h-3.5 w-3.5 shrink-0 text-[#3A6B4C]"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Copy
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>
+                        {copiedField === "Email" ? "Copied" : "Copy email"}
+                      </span>
                     </button>
                   )}
                 </>

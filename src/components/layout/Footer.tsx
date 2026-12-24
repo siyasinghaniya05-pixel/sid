@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Lock, Mail, Phone, MapPin } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { Reveal } from "@/components/ui/MotionPrimitives";
 import { BrandWordmark, LogoMark } from "./LogoMark";
 
 function LinkedInIcon() {
@@ -90,7 +91,7 @@ export function Footer({
     <footer className="w-full bg-[#2B1A12] text-[#F7F1E8]">
       <div className="mx-auto max-w-7xl px-6 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* Column 1: Company */}
-        <div className="flex flex-col gap-4">
+        <Reveal delay={0} y={12} className="flex flex-col gap-4">
           <Link href="/" className="flex min-h-[44px] items-center gap-2.5">
             <LogoMark darkSurface />
             <BrandWordmark name={brandName} darkSurface />
@@ -101,10 +102,10 @@ export function Footer({
           <p className="text-base text-[#F7F1E8]/80 leading-relaxed">
             {siteConfig.footerSummary}
           </p>
-        </div>
+        </Reveal>
 
         {/* Column 2: Quick Links */}
-        <div className="flex flex-col gap-0.5 items-start">
+        <Reveal delay={80} y={12} className="flex flex-col gap-0.5 items-start">
           <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
             Quick Links
           </h3>
@@ -112,16 +113,17 @@ export function Footer({
             <Link
               key={link.href}
               href={link.href}
+              prefetch={false}
               className="inline-flex min-h-[44px] items-center text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
             >
               {link.label}
             </Link>
           ))}
-        </div>
+        </Reveal>
 
         {/* Column 3: Contact (only rendered when configured) */}
         {hasContactInfo && (
-          <div className="flex flex-col gap-1">
+          <Reveal delay={160} y={12} className="flex flex-col gap-1">
             <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
               Contact
             </h3>
@@ -161,12 +163,12 @@ export function Footer({
                 <span className="text-sm leading-relaxed">{address}</span>
               </div>
             )}
-          </div>
+          </Reveal>
         )}
 
         {/* Column 4: Social (only rendered when configured) */}
         {hasSocialLinks && (
-          <div className="flex flex-col gap-0.5 items-start">
+          <Reveal delay={240} y={12} className="flex flex-col gap-0.5 items-start">
             <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
               Social
             </h3>
@@ -176,7 +178,7 @@ export function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] hover:-translate-y-[3px] motion-reduce:hover:translate-y-0 transition-all duration-200"
               >
                 <LinkedInIcon />
                 <span>LinkedIn</span>
@@ -188,7 +190,7 @@ export function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] hover:-translate-y-[3px] motion-reduce:hover:translate-y-0 transition-all duration-200"
               >
                 <InstagramIcon />
                 <span>Instagram</span>
@@ -200,13 +202,13 @@ export function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
-                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] hover:-translate-y-[3px] motion-reduce:hover:translate-y-0 transition-all duration-200"
               >
                 <YouTubeIcon />
                 <span>YouTube</span>
               </a>
             )}
-          </div>
+          </Reveal>
         )}
       </div>
 

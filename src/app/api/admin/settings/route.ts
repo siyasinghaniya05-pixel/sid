@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAuthenticatedAdmin } from "@/lib/supabase/server";
 import { getDefaultSiteSettings } from "@/lib/supabase/public";
 import { siteSettingsSchema } from "@/lib/validation";
@@ -65,6 +65,7 @@ export async function PUT(request: Request) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
+  revalidateTag("site-settings", "max");
   revalidatePath("/", "layout");
   revalidatePath("/contact");
   revalidatePath("/admin");

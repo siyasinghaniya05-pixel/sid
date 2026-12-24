@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Layers, Search, X } from "lucide-react";
+import { ArrowRight, Layers, Loader2, Search, X } from "lucide-react";
 import type { Project, ProjectBranch } from "@/types/database";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { BrandVisualBlock } from "@/components/ui/BrandVisualBlock";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { useMotionPreferences } from "@/lib/motion";
 import { ProjectInquiryModal } from "@/components/forms/ProjectInquiryModal";
 
 type FilterOption = "All" | ProjectBranch;
@@ -37,7 +38,28 @@ function normalizeBranchParam(raw: string | null): FilterOption {
   return match ?? "All";
 }
 
+function ProjectCardImage({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const { motionEnabled } = useMotionPreferences();
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+      onLoad={() => setLoaded(true)}
+      className={`object-cover transition-[opacity,transform] duration-500 ease-out ${
+        !motionEnabled || loaded
+          ? "opacity-100 scale-100"
+          : "opacity-0 scale-[1.04]"
+      }`}
+    />
+  );
+}
+
 export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
+  const { motionEnabled } = useMotionPreferences();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -48,6 +70,7 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
 
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery.trim());
+  const isSearchPending = searchInput !== debouncedQuery && searchInput.trim() !== debouncedQuery;
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
 
@@ -168,8 +191,14 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search projects or keywords"
-                className="w-full min-h-[44px] rounded-[6px] border border-[#DDD0BC] bg-[#FFFBF5] pl-10 pr-11 py-2.5 text-base text-[#2B1A12] placeholder:text-[#6B5848]/60 transition-all duration-200 focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35"
+                className="w-full min-h-[44px] rounded-[6px] border border-[#DDD0BC] bg-[#FFFBF5] pl-10 pr-16 py-2.5 text-base text-[#2B1A12] placeholder:text-[#6B5848]/60 transition-all duration-200 focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35"
               />
+              {isSearchPending && motionEnabled && (
+                <Loader2
+                  className="pointer-events-none absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-[#8B521C]"
+                  aria-hidden="true"
+                />
+              )}
               {searchInput && (
                 <button
                   type="button"
@@ -260,26 +289,26 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch"
               >
                 <AnimatePresence mode="popLayout">
-                  {filteredProjects.map((project) => (
+                  {filteredProjects.map((project, idx) => (
                     <motion.div
                       key={project.id}
                       layout={!shouldReduceMotion}
                       initial={
-                        shouldReduceMotion
-                          ? { opacity: 0 }
-                          : { opacity: 0, scale: 0.98 }
-                      }
-                      animate={
-                        shouldReduceMotion
+                        shouldReduceMotion || !motionEnabled
                           ? { opacity: 1 }
-                          : { opacity: 1, scale: 1 }
+                          : { opacity: 0, y: 12 }
                       }
+                      animate={{ opacity: 1, y: 0 }}
                       exit={
                         shouldReduceMotion
                           ? { opacity: 0 }
                           : { opacity: 0, scale: 0.98 }
                       }
-                      transition={{ duration: 0.2, ease: "easeOut" }}
+                      transition={{
+                        duration: 0.35,
+                        delay: !motionEnabled ? 0 : idx * 0.08,
+                        ease: "easeOut",
+                      }}
                       className="h-full"
                     >
                       <Card
@@ -304,12 +333,9 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <Image
+                              <ProjectCardImage
                                 src={project.media_url}
                                 alt={project.title}
-                                fill
-                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                className="object-cover"
                               />
                             )}
                           </div>

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/config/site";
 import type {
@@ -108,7 +109,7 @@ export async function getOpenCareers(): Promise<CareerOpening[]> {
   }
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+const fetchSiteSettingsUncached = async (): Promise<SiteSettings> => {
   const fallback = getDefaultSiteSettings();
   const client = createSupabaseAnonClient();
   if (!client) return fallback;
@@ -130,4 +131,10 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   } catch {
     return fallback;
   }
-}
+};
+
+export const getSiteSettings = unstable_cache(
+  fetchSiteSettingsUncached,
+  ["site-settings"],
+  { revalidate: 60, tags: ["site-settings"] }
+);

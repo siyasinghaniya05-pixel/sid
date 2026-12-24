@@ -1,29 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Layers } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FadeIn } from "@/components/ui/MotionPrimitives";
+import { DrawLine, Reveal } from "@/components/ui/MotionPrimitives";
+import { useInViewOnce } from "@/lib/motion";
 import { QuoteFormModal } from "@/components/forms/QuoteFormModal";
 import { EarlyAccessModal } from "@/components/forms/EarlyAccessModal";
-
-const customDeliverables = [
-  {
-    label: "Software",
-    detail: "Applied AI tools, backends, and control dashboards",
-  },
-  {
-    label: "Hardware",
-    detail: "Circuit assemblies, sensor integration, and embedded controllers",
-  },
-  {
-    label: "Prototypes",
-    detail: "Tested mechanical enclosures and integrated working units",
-  },
-];
 
 const buildProcessSteps = [
   {
@@ -53,12 +39,72 @@ const buildProcessSteps = [
   },
 ];
 
+const customDeliverables = [
+  {
+    label: "Working Software Systems",
+    detail: "Full-stack web apps, AI pipelines, dashboards, and APIs.",
+  },
+  {
+    label: "Hardware & Embedded Units",
+    detail: "PCB prototypes, STM32/ESP32 firmware, and sensor assemblies.",
+  },
+  {
+    label: "CAD & Simulation Packages",
+    detail: "Verified mechanical models, MATLAB/ANSYS runs, and build docs.",
+  },
+];
+
 export function ServicesClient() {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [earlyAccessOpen, setEarlyAccessOpen] = useState(false);
   const [pendingModal, setPendingModal] = useState<"quote" | "early" | null>(
     null
   );
+
+  const {
+    ref: processRef,
+    inView: processInView,
+    motionEnabled,
+  } = useInViewOnce({ threshold: 0.15 });
+  const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
+
+  useEffect(() => {
+    if (!motionEnabled) return;
+    let rafId: number | null = null;
+
+    const findCenterStep = () => {
+      const targetY = window.innerHeight / 2;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+
+      stepRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + rect.height / 2;
+        const dist = Math.abs(center - targetY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+
+      setActiveStepIdx(bestIdx);
+      rafId = null;
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(findCenterStep);
+    };
+
+    findCenterStep();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [motionEnabled]);
 
   const openWithDelay = (which: "quote" | "early") => {
     if (pendingModal) return;
@@ -81,9 +127,12 @@ export function ServicesClient() {
   return (
     <>
       {/* 1. Custom Project Development + 5-Step Process (Cream #F7F1E8) */}
-      <section id="custom-projects" className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+      <section
+        id="custom-projects"
+        className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10"
+      >
         <div className="mx-auto max-w-7xl px-6 space-y-8 lg:space-y-10">
-          <FadeIn className="max-w-3xl flex flex-col gap-4">
+          <Reveal className="max-w-3xl flex flex-col gap-4">
             <SectionHeading
               eyebrow="CLIENT ENGAGEMENT"
               title="Custom Project"
@@ -127,41 +176,69 @@ export function ServicesClient() {
                 </li>
               ))}
             </ul>
-          </FadeIn>
+          </Reveal>
 
           {/* 5-Step Horizontal Desktop / Vertical Mobile Process */}
-          <FadeIn delay={0.08}>
+          <div ref={processRef}>
             <Card variant="light" hover={false} className="p-6 sm:p-8 lg:p-10">
-              <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-5">
-                {buildProcessSteps.map((row, idx) => (
-                  <div
-                    key={row.step}
-                    className="relative flex lg:flex-col items-start gap-4 lg:gap-3"
-                  >
-                    <div className="flex lg:w-full items-center gap-3">
-                      <span className="font-display text-[32px] leading-[36px] font-semibold text-[#A8692B] shrink-0">
-                        {row.step}
-                      </span>
-                      {idx < buildProcessSteps.length - 1 && (
-                        <span
-                          className="hidden lg:block h-px flex-1 bg-[#DDD0BC]"
-                          aria-hidden="true"
-                        />
-                      )}
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-4">
+                {buildProcessSteps.map((row, idx) => {
+                  const isFocused = !motionEnabled || activeStepIdx === idx;
+                  return (
+                    <div
+                      key={row.step}
+                      ref={(el) => {
+                        stepRefs.current[idx] = el;
+                      }}
+                    >
+                      <Reveal
+                        delay={idx * 150}
+                        duration={420}
+                        className="h-full"
+                      >
+                        <div
+                          className={`relative flex lg:flex-col items-start gap-4 lg:gap-3 h-full rounded-[8px] border p-3.5 transition-all duration-300 ease-out ${
+                            isFocused
+                              ? "border-[#D9A05B] bg-[#FFFBF5] -translate-y-1 motion-reduce:translate-y-0 shadow-[0_6px_18px_rgba(43,26,18,0.08)]"
+                              : "border-[#DDD0BC]/60 bg-[#F7F1E8]/55 opacity-80"
+                          }`}
+                        >
+                          <div className="flex lg:w-full items-center gap-3">
+                            <span
+                              className={`font-display text-[32px] leading-[36px] font-semibold shrink-0 transition-colors duration-300 ${
+                                isFocused
+                                  ? "text-[#A8692B]"
+                                  : "text-[#8C7D70]"
+                              }`}
+                            >
+                              {row.step}
+                            </span>
+                            {idx < buildProcessSteps.length - 1 && (
+                              <DrawLine
+                                active={processInView}
+                                delay={idx * 150 + 120}
+                                duration={450}
+                                colorClass="bg-[#D9A05B]"
+                                className="hidden lg:block h-px flex-1"
+                              />
+                            )}
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <h3 className="font-heading text-lg font-semibold text-[#2B1A12]">
+                              {row.title}
+                            </h3>
+                            <p className="text-base leading-6 text-[#6B5848]">
+                              {row.desc}
+                            </p>
+                          </div>
+                        </div>
+                      </Reveal>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <h3 className="font-heading text-lg font-semibold text-[#2B1A12]">
-                        {row.title}
-                      </h3>
-                      <p className="text-base leading-6 text-[#6B5848]">
-                        {row.desc}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </Card>
-          </FadeIn>
+          </div>
         </div>
       </section>
 

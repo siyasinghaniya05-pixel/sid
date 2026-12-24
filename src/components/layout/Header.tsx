@@ -56,7 +56,7 @@ export function Header({ companyName = siteConfig.name }: { companyName?: string
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 w-full bg-[#F7F1E8]/95 backdrop-blur-xs border-b border-[#DDD0BC]"
+      className="sticky top-0 z-50 w-full bg-[#F7F1E8]/98 md:bg-[#F7F1E8]/95 md:backdrop-blur-xs border-b border-[#DDD0BC]"
     >
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-6">
         {/* Logo & Company Name */}
@@ -66,7 +66,7 @@ export function Header({ companyName = siteConfig.name }: { companyName?: string
           className="inline-flex min-h-[44px] items-center gap-2.5 shrink-0 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C3A21]"
         >
           <LogoMark />
-          <BrandWordmark name={companyName} />
+          <BrandWordmark name={companyName} animateOnFirstLoad />
         </Link>
 
         {/* Desktop Navigation */}

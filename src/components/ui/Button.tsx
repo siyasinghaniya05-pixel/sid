@@ -22,7 +22,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#5C3A21] text-[#F7F1E8] border border-transparent hover:bg-[#462B17] disabled:hover:bg-[#5C3A21]",
+    "btn-light-sweep bg-[#5C3A21] text-[#F7F1E8] border border-transparent hover:bg-[#462B17] disabled:hover:bg-[#5C3A21]",
   teal: "bg-[#D9A05B] text-[#2B1A12] font-semibold border border-transparent hover:bg-[#C68B45] disabled:hover:bg-[#D9A05B]",
   navy: "bg-[#2B1A12] text-[#F7F1E8] border border-transparent hover:bg-[#1D110C] disabled:hover:bg-[#2B1A12]",
   "outline-light":

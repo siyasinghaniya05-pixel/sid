@@ -17,7 +17,7 @@ export function WhatWeDoGrid() {
       {siteConfig.whatWeDo.map((item, idx) => {
         const Icon = CARD_ICONS[idx % CARD_ICONS.length];
         return (
-          <FadeIn key={item.title} delay={idx * 0.06}>
+          <FadeIn key={item.title} delay={idx * 0.08}>
             <Card
               variant="light"
               fadeOut={fadingIndex === idx}

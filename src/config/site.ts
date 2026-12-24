@@ -28,6 +28,10 @@ export interface DomainConfigItem {
 }
 
 export interface SiteContentConfig {
+  /** Master animation toggle & performance fallback */
+  animations: {
+    enabled: boolean;
+  };
   /** Default company name (overridable from Admin Site Settings) */
   name: string;
   footerTagline: string;
@@ -104,6 +108,9 @@ export interface SiteContentConfig {
 }
 
 export const siteConfig: SiteContentConfig = {
+  animations: {
+    enabled: true,
+  },
   name: "EterNova",
   footerTagline: "Technology & Engineering Innovation",
   footerSummary:

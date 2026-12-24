@@ -1,5 +1,15 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+
+let hasCompletedInitialRender = false;
 
 export default function Template({ children }: { children: ReactNode }) {
-  return <div className="page-enter">{children}</div>;
+  const [animateEntry] = useState(() => hasCompletedInitialRender);
+
+  useEffect(() => {
+    hasCompletedInitialRender = true;
+  }, []);
+
+  return <div className={animateEntry ? "page-enter" : undefined}>{children}</div>;
 }
