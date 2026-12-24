@@ -69,15 +69,29 @@ export interface SiteContentConfig {
   whatWeDo: WhatWeDoConfigItem[];
   domains: DomainConfigItem[];
   companyCopy: {
+    bannerLabel: string;
+    bannerTitle: string;
+    bannerAccent: string;
+    bannerIntro: string;
+    metaDescription: string;
+    storyHeadingLead: string;
+    storyHeadingAccent: string;
     aboutStory: string[];
-    mission: string;
-    vision: string;
+    storyClosingLead: string;
+    storyClosingAccent: string;
+    mission: string[];
+    vision: string[];
+    coreValues: {
+      id: string;
+      title: string;
+      description: string;
+    }[];
   };
 }
 
 export const siteConfig: SiteContentConfig = {
   name: "Engineering & AI Studio",
-  footerTagline: "Engineering. AI. Human Interaction.",
+  footerTagline: "Technology & Engineering Innovation",
   footerSummary:
     "Custom engineering and AI solutions, ready-to-use projects, hands-on workshops for colleges, and careers.",
   description:
@@ -251,12 +265,65 @@ export const siteConfig: SiteContentConfig = {
   ],
 
   companyCopy: {
+    bannerLabel: "ABOUT US",
+    bannerTitle: "About",
+    bannerAccent: "Us",
+    bannerIntro: "Technology & Engineering Innovation",
+    metaDescription:
+      "A technology and engineering innovation company working at the intersection of Artificial Intelligence, Engineering and Software.",
+    storyHeadingLead: "Our",
+    storyHeadingAccent: "Story",
     aboutStory: [
-      "We are an engineering and AI startup that turns ideas into working solutions. Our team combines software, electronics, mechanical design, and intelligent systems to build custom projects for clients, ready-to-use projects for learners and professionals, and practical workshops for colleges. We believe good engineering begins with understanding the problem and ends with something that works.",
+      "We are a technology and engineering innovation company focused on developing intelligent solutions at the intersection of Artificial Intelligence, Engineering and Software Technology.",
+      "Our work spans AI and Machine Learning, CAD and 3D Design, MATLAB and Simulink, Embedded Systems, Electronics and Software Development. We combine engineering expertise with emerging technologies to solve practical challenges and create meaningful innovations.",
+      "At the heart of our journey is the development of our own AI-integrated engineering platform, designed to transform traditional engineering workflows.",
+      "Alongside our product research and development, we undertake independent and customer-driven technology projects. From intelligent software applications and machine learning models to embedded systems, electronic solutions and engineering designs, we turn concepts and problem statements into practical, working solutions.",
+      "We believe innovation is not limited to ideas. It is about researching, designing, building, testing and bringing technology into the real world.",
     ],
-    mission:
-      "To make practical engineering accessible by building reliable, innovative solutions for our clients and by equipping the next generation of engineers with real-world skills.",
-    vision:
-      "To be a trusted engineering and AI company, recognized for solutions that combine technical depth, intelligent design, and a human-centered approach.",
+    storyClosingLead:
+      "We are building more than solutions. We are creating technology for",
+    storyClosingAccent: "what comes next",
+    mission: [
+      "Our mission is to bridge the gap between engineering, artificial intelligence and human interaction by developing intelligent technologies that make complex engineering processes simpler, faster and more accessible.",
+      "We aim to build innovative AI-powered tools, intelligent software and practical engineering solutions that empower individuals, businesses and industries to transform ideas into reality.",
+      "Through continuous research, creativity and technological excellence, we strive to make innovation more accessible and engineering more efficient.",
+    ],
+    vision: [
+      "To become a globally recognized technology and engineering innovation company, shaping the future of how humans interact with technology.",
+      "We envision a world where artificial intelligence and intelligent automation redefine engineering, design and problem-solving.",
+      "Our vision is to create an ecosystem where ideas move seamlessly from imagination to design, development and real-world implementation.",
+    ],
+    coreValues: [
+      {
+        id: "innovation",
+        title: "Innovation",
+        description: "Exploring new ideas and technologies",
+      },
+      {
+        id: "excellence",
+        title: "Engineering Excellence",
+        description: "Building reliable and practical solutions",
+      },
+      {
+        id: "intelligent-thinking",
+        title: "Intelligent Thinking",
+        description: "Using AI to solve complex problems",
+      },
+      {
+        id: "creativity",
+        title: "Creativity",
+        description: "Turning imagination into meaningful products",
+      },
+      {
+        id: "collaboration",
+        title: "Collaboration",
+        description: "Bringing diverse engineering minds together",
+      },
+      {
+        id: "continuous-learning",
+        title: "Continuous Learning",
+        description: "Improving through research and experimentation",
+      },
+    ],
   },
 };

@@ -2,91 +2,80 @@ import type { Metadata } from "next";
 import {
   BookOpen,
   Brain,
-  Compass,
   Eye,
   Flag,
   Lightbulb,
   PenTool,
   Users,
   Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { PageBanner } from "@/components/ui/PageBanner";
-import { BrandVisualBlock } from "@/components/ui/BrandVisualBlock";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: `${siteConfig.name} builds custom engineering and AI solutions, ready-to-use projects, and practical workshops for colleges.`,
+  description: siteConfig.companyCopy.metaDescription,
   openGraph: {
     title: `About Us | ${siteConfig.name}`,
-    description: `${siteConfig.name} builds custom engineering and AI solutions, ready-to-use projects, and practical workshops for colleges.`,
+    description: siteConfig.companyCopy.metaDescription,
     url: "/about",
   },
 };
 
-const coreValues = [
-  {
-    title: "Innovation",
-    icon: Lightbulb,
-    description:
-      "Exploring practical combinations of AI, hardware, and human-centered interfaces to solve real engineering problems.",
-  },
-  {
-    title: "Engineering Excellence",
-    icon: Wrench,
-    description:
-      "Building reliable, tested, and clearly documented software, electronics, and mechanical systems.",
-  },
-  {
-    title: "Intelligent Thinking",
-    icon: Brain,
-    description:
-      "Applying analytical engineering principles alongside machine intelligence where it adds real clarity.",
-  },
-  {
-    title: "Creativity",
-    icon: PenTool,
-    description:
-      "Designing intuitive interactions and fresh engineering prototypes without unnecessary complexity.",
-  },
-  {
-    title: "Collaboration",
-    icon: Users,
-    description:
-      "Working closely with clients, educators, and student teams to turn ideas into working systems.",
-  },
-  {
-    title: "Continuous Learning",
-    icon: BookOpen,
-    description:
-      "Sharing practical knowledge through campus workshops, team mentorship, and ongoing research.",
-  },
-];
+const VALUE_ICONS: Record<string, LucideIcon> = {
+  innovation: Lightbulb,
+  excellence: Wrench,
+  "intelligent-thinking": Brain,
+  creativity: PenTool,
+  collaboration: Users,
+  "continuous-learning": BookOpen,
+};
 
 export default function AboutPage() {
+  const {
+    bannerLabel,
+    bannerTitle,
+    bannerAccent,
+    bannerIntro,
+    storyHeadingLead,
+    storyHeadingAccent,
+    aboutStory,
+    storyClosingLead,
+    storyClosingAccent,
+    mission,
+    vision,
+    coreValues,
+  } = siteConfig.companyCopy;
+
+  const leftStoryParagraphs = aboutStory.slice(0, 3);
+  const rightStoryParagraphs = aboutStory.slice(3);
+
   return (
     <div className="flex flex-col">
       <PageBanner
-        label="ABOUT US"
-        title="About"
-        accentWord="Us"
-        intro="Turning ideas into working software, electronics, CAD, and workshops."
+        label={bannerLabel}
+        title={bannerTitle}
+        accentWord={bannerAccent}
+        intro={bannerIntro}
       />
 
-      {/* Company Story (Cream #F7F1E8 with clean brand line-icon block) */}
+      {/* Company Story (Cream #F7F1E8 — two balanced columns on desktop, single column on phone) */}
       <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
-        <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <FadeIn className="lg:col-span-6 flex flex-col gap-5">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-6">
+          <FadeIn>
             <SectionHeading
-              eyebrow="OUR STORY"
-              title="Applied"
-              accentWord="Engineering & AI"
+              title={storyHeadingLead}
+              accentWord={storyHeadingAccent}
             />
-            <div className="space-y-4">
-              {siteConfig.companyCopy.aboutStory.map((paragraph, index) => (
+          </FadeIn>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+            <FadeIn className="space-y-4">
+              {leftStoryParagraphs.map((paragraph, index) => (
                 <p
                   key={index}
                   className="text-base leading-6 text-[#2B1A12]/85 text-pretty"
@@ -94,39 +83,56 @@ export default function AboutPage() {
                   {paragraph}
                 </p>
               ))}
-            </div>
-          </FadeIn>
+            </FadeIn>
 
-          <FadeIn delay={0.08} className="lg:col-span-6">
-            <BrandVisualBlock
-              icon={Compass}
-              label="Applied Engineering & AI"
-              offsetFrame
-            />
+            <FadeIn delay={0.05} className="space-y-4">
+              {rightStoryParagraphs.map((paragraph, index) => (
+                <p
+                  key={index}
+                  className="text-base leading-6 text-[#2B1A12]/85 text-pretty"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </FadeIn>
+          </div>
+
+          <FadeIn delay={0.08}>
+            <p className="font-display text-[22px] leading-[1.3] md:text-[28px] md:leading-[1.3] font-semibold tracking-[-0.3px] text-[#2B1A12] pt-2 border-t border-[#DDD0BC] max-w-4xl text-balance">
+              {storyClosingLead}{" "}
+              <span className="text-[#A8692B]">{storyClosingAccent}</span>.
+            </p>
           </FadeIn>
         </div>
       </section>
 
-      {/* Mission & Vision (Sand #EDE3D3 with two equal Ivory cards) */}
+      {/* Mission & Vision (Sand #EDE3D3 — two equal side-by-side Ivory cards) */}
       <section className="bg-[#EDE3D3] py-8 lg:py-10">
-        <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+        <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
           <FadeIn>
             <Card
               variant="light"
               hover={false}
-              className="h-full p-8 lg:p-10 flex flex-col gap-5"
+              className="h-full p-6 sm:p-8 flex flex-col gap-4"
             >
               <Flag
-                className="h-7 w-7 text-[#5C3A21]"
-                strokeWidth={1.75}
+                className="h-6 w-6 text-[#5C3A21]"
+                strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <h2 className="font-heading text-[28px] leading-[36px] font-semibold text-[#2B1A12]">
+              <h2 className="font-heading text-[26px] leading-[34px] font-semibold text-[#2B1A12]">
                 Our <span className="text-[#A8692B]">Mission</span>
               </h2>
-              <p className="text-base leading-6 text-[#2B1A12]/85 text-pretty">
-                {siteConfig.companyCopy.mission}
-              </p>
+              <div className="space-y-3">
+                {mission.map((paragraph, index) => (
+                  <p
+                    key={index}
+                    className="text-base leading-6 text-[#2B1A12]/85 text-pretty"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
             </Card>
           </FadeIn>
 
@@ -134,51 +140,53 @@ export default function AboutPage() {
             <Card
               variant="light"
               hover={false}
-              className="h-full p-8 lg:p-10 flex flex-col gap-5"
+              className="h-full p-6 sm:p-8 flex flex-col gap-4"
             >
               <Eye
-                className="h-7 w-7 text-[#5C3A21]"
-                strokeWidth={1.75}
+                className="h-6 w-6 text-[#5C3A21]"
+                strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <h2 className="font-heading text-[28px] leading-[36px] font-semibold text-[#2B1A12]">
+              <h2 className="font-heading text-[26px] leading-[34px] font-semibold text-[#2B1A12]">
                 Our <span className="text-[#A8692B]">Vision</span>
               </h2>
-              <p className="text-base leading-6 text-[#2B1A12]/85 text-pretty">
-                {siteConfig.companyCopy.vision}
-              </p>
+              <div className="space-y-3">
+                {vision.map((paragraph, index) => (
+                  <p
+                    key={index}
+                    className="text-base leading-6 text-[#2B1A12]/85 text-pretty"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
             </Card>
           </FadeIn>
         </div>
       </section>
 
-      {/* Core Values (Cream #F7F1E8 3x2 grid of Ivory cards) */}
+      {/* Core Values (Cream #F7F1E8 — 3x2 desktop, 2-col tablet, 1-col phone) */}
       <section className="bg-[#F7F1E8] py-8 lg:py-10">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-6">
           <FadeIn>
-            <SectionHeading
-              eyebrow="PRINCIPLES"
-              title="Our Core"
-              accentWord="Values"
-              subtitle="Six principles guiding our engineering practice and workshops."
-            />
+            <SectionHeading title="Core" accentWord="Values" />
           </FadeIn>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch">
             {coreValues.map((value, idx) => {
-              const Icon = value.icon;
+              const Icon = VALUE_ICONS[value.id] ?? Lightbulb;
               return (
-                <FadeIn key={value.title} delay={idx * 0.04}>
+                <FadeIn key={value.id} delay={idx * 0.04}>
                   <Card
                     variant="light"
-                    className="h-full p-7 flex flex-col gap-3.5"
+                    className="h-full p-6 flex flex-col gap-3"
                   >
                     <Icon
-                      className="h-[26px] w-[26px] text-[#5C3A21]"
-                      strokeWidth={1.75}
+                      className="h-6 w-6 text-[#5C3A21]"
+                      strokeWidth={1.5}
                       aria-hidden="true"
                     />
-                    <h3 className="font-heading text-[22px] leading-[30px] font-semibold text-[#2B1A12]">
+                    <h3 className="font-heading text-[20px] leading-[28px] font-semibold text-[#2B1A12]">
                       {value.title}
                     </h3>
                     <p className="text-base leading-6 text-[#6B5848] text-pretty">
