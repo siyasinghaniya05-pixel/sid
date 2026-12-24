@@ -134,6 +134,7 @@ async function persistSubmission(payload: SubmissionPayload): Promise<PersistRes
       const { error } = await supabase.from("workshop_bookings").insert({
         id: submissionId,
         college_name: payload.college_name,
+        organization_type: payload.organization_type || null,
         contact_person: payload.contact_person,
         contact_phone: payload.contact_phone || "",
         contact_email: payload.contact_email || "",

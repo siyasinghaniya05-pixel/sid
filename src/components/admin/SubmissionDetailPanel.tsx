@@ -99,7 +99,7 @@ export function getSubmissionContactInfo(
   if (type === "project_inquiry" && row.project_name) {
     context = `project "${String(row.project_name)}"`;
   } else if (type === "workshop_booking" && row.college_name) {
-    context = `campus workshop for ${String(row.college_name)}`;
+    context = `workshop request for ${String(row.college_name)}`;
   } else if (type === "career_application") {
     context = `career application (${String(row.opening_title || "General Application")})`;
   } else if (type === "quote") {
@@ -121,7 +121,13 @@ function buildPrefilledMessages(
   const greetingName = name || "there";
   const digits = phone.replace(/\D/g, "");
 
-  const waText = `Hi ${greetingName}, this is ${siteConfig.name} following up on your ${context} inquiry.`;
+  const orgName = String(
+    row.college_name || "your institution or organization"
+  ).trim();
+  const waText =
+    type === "workshop_booking"
+      ? `Hello ${greetingName}, thank you for your workshop request for ${orgName}.`
+      : `Hi ${greetingName}, this is ${siteConfig.name} following up on your ${context} inquiry.`;
   const waUrl =
     digits.length >= 7
       ? `https://wa.me/${digits}?text=${encodeURIComponent(waText)}`
@@ -130,7 +136,10 @@ function buildPrefilledMessages(
   const telUrl = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : null;
 
   const emailSubject = `[${siteConfig.name}] Re: Your ${TYPE_TITLES[type]}`;
-  const emailBody = `Hi ${greetingName},\n\nThank you for reaching out to ${siteConfig.name} regarding ${context}.\n\nBest regards,\n${siteConfig.name}\n`;
+  const emailBody =
+    type === "workshop_booking"
+      ? `Hello ${greetingName},\n\nThank you for your workshop request for ${orgName}.\n\nBest regards,\n${siteConfig.name}\n`
+      : `Hi ${greetingName},\n\nThank you for reaching out to ${siteConfig.name} regarding ${context}.\n\nBest regards,\n${siteConfig.name}\n`;
   const mailtoUrl = email
     ? `mailto:${email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`
     : null;
@@ -781,8 +790,12 @@ export function SubmissionDetailPanel({
               {submissionType === "workshop_booking" && (
                 <>
                   <FieldItem
-                    label="College / School"
+                    label="Institution / Organization"
                     value={submission.college_name}
+                  />
+                  <FieldItem
+                    label="Type"
+                    value={submission.organization_type || "—"}
                   />
                   <FieldItem
                     label="Contact Person"
@@ -805,7 +818,7 @@ export function SubmissionDetailPanel({
                     value={submission.alternate_date || "—"}
                   />
                   <FieldItem
-                    label="Student Count"
+                    label="Participants"
                     value={submission.student_count}
                   />
                   <FieldItem

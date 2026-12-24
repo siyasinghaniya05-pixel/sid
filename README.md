@@ -4,7 +4,7 @@
 
 A production-ready Next.js (App Router) + TypeScript + Tailwind CSS + Supabase + Resend website built for three visitor groups:
 1. **Clients & Buyers**: Submit custom project requests or inquire/purchase ready-made projects.
-2. **Schools & Colleges**: Explore workshop highlights and schedule campus workshops.
+2. **Institutions & Organizations**: Explore workshop highlights and request hands-on workshops.
 3. **Builders & Engineers**: Explore open roles and apply via the Careers portal (`/careers`).
 
 ---
@@ -100,7 +100,7 @@ Company defaults, navigation labels, and About Us / Mission / Vision text live i
    - Use the **↑ / ↓ arrows** to reorder projects, the sliding switch to publish/hide, or the **trash icon** to delete.
 4. **Workshop Gallery**:
    - Upload a workshop photo (JPG/PNG/WebP), enter **Accessible Alt Text** (describing what is in the photo) and a **Caption**, then click **Add Photo**.
-   - Scroll down to add, edit, or delete student and faculty feedback quotes (10–300 characters + college name).
+   - Scroll down to add, edit, or delete participant and coordinator feedback quotes (10–300 characters + institution or organization name).
 5. **Careers**:
    - Click **Add Opening** to post a new role (`Internship`, `Full-time`, `Part-time`, or `Project-based`, with mode and future **Application Deadline**).
    - Toggle **Open / Closed** anytime to pause applications for a role without deleting it.

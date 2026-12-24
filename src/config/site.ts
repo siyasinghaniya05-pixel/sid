@@ -73,10 +73,28 @@ export interface SiteContentConfig {
     heroTitle: string;
     heroAccent: string;
     heroSubtitle: string;
+    metaDescription: string;
+    programEyebrow: string;
+    programHeadingLead: string;
+    programHeadingAccent: string;
     programSubtitle: string;
+    programItems: {
+      title: string;
+      desc: string;
+    }[];
+    pastSessionsHeadingLead: string;
+    pastSessionsHeadingAccent: string;
+    processSteps: {
+      num: string;
+      title: string;
+      desc: string;
+    }[];
+    bookingEyebrow: string;
     bookingHeadingLead: string;
     bookingHeadingAccent: string;
     bookingSubtitle: string;
+    bookingSuccessTitle: string;
+    bookingSuccessMessage: string;
   };
   platform: {
     name: string;
@@ -114,9 +132,9 @@ export const siteConfig: SiteContentConfig = {
   name: "EterNova",
   footerTagline: "Technology & Engineering Innovation",
   footerSummary:
-    "Custom engineering and AI solutions, ready-to-use projects, hands-on workshops for colleges, and careers.",
+    "Custom engineering and AI solutions, ready-to-use projects, hands-on workshops for institutions and organizations, and careers.",
   description:
-    "Custom engineering and AI solutions, ready-to-use projects, and hands-on workshops for colleges.",
+    "Custom engineering and AI solutions, ready-to-use projects, and hands-on workshops for institutions and organizations.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 
   navLinks: [
@@ -146,7 +164,7 @@ export const siteConfig: SiteContentConfig = {
       "intelligent systems",
     ],
     subheading:
-      "Custom engineering and AI solutions, ready-to-use projects, and hands-on workshops for colleges.",
+      "Custom engineering and AI solutions, ready-to-use projects, and hands-on workshops for institutions and organizations.",
     primaryCta: "Explore Projects",
     secondaryCta: "Book a Workshop",
     buildCardHeader: "WHAT WE BUILD",
@@ -196,29 +214,71 @@ export const siteConfig: SiteContentConfig = {
     ],
     quickPaths: [
       { label: "Need a project built?", href: "/services" },
-      { label: "Want a workshop at your college?", href: "/workshops" },
+      { label: "Want a workshop for your institution?", href: "/workshops" },
       { label: "Looking to join us?", href: "/careers" },
     ],
   },
 
   homeCta: {
     headline:
-      "Have a project in mind or want a workshop at your college?",
+      "Have a project in mind or want a workshop for your institution or organization?",
     primaryCta: "Contact Us",
     primaryHref: "/contact",
   },
 
   workshopsCopy: {
-    heroTitle: "Workshops for your",
-    heroAccent: "college",
+    heroTitle: "Hands-on workshops for",
+    heroAccent: "everyone",
     heroSubtitle:
-      "Practical, hands-on workshops for schools and colleges, featuring live project demonstrations and career guidance.",
+      "Practical, hands-on workshops for schools, colleges, companies, and communities, featuring live project demonstrations and career guidance.",
+    metaDescription:
+      "Hands-on workshops with live project demonstrations and career guidance for schools, colleges, companies, and communities.",
+    programEyebrow: "WORKSHOP PROGRAM",
+    programHeadingLead: "Practical",
+    programHeadingAccent: "hands-on sessions",
     programSubtitle:
-      "We deliver practical sessions in schools and colleges with live demonstrations and technical mentorship.",
-    bookingHeadingLead: "Schedule a",
+      "We deliver practical sessions for institutions and organizations with live demonstrations and technical mentorship.",
+    programItems: [
+      {
+        title: "Live Project Demonstrations",
+        desc: "Participants observe working embedded controllers, vision models, and mechanical assemblies in live sessions.",
+      },
+      {
+        title: "Hands-On Practice",
+        desc: "Participants wire sensors, test firmware, and run guided exercises during the session.",
+      },
+      {
+        title: "Career Guidance",
+        desc: "Practical roadmaps covering project architecture, R&D workflows, and engineering careers.",
+      },
+    ],
+    pastSessionsHeadingLead: "Past",
+    pastSessionsHeadingAccent: "Sessions",
+    processSteps: [
+      {
+        num: "01",
+        title: "Request",
+        desc: "Submit your institution or organization details, preferred dates, and number of participants below.",
+      },
+      {
+        num: "02",
+        title: "Confirm",
+        desc: "Our coordinators align on the topic track, venue setup, and session schedule.",
+      },
+      {
+        num: "03",
+        title: "Deliver",
+        desc: "Our engineering team conducts the workshop for your institution or organization with live working systems.",
+      },
+    ],
+    bookingEyebrow: "WORKSHOP REQUEST",
+    bookingHeadingLead: "Request a",
     bookingHeadingAccent: "Workshop",
     bookingSubtitle:
-      "Submit your college details and preferred dates to schedule a campus session.",
+      "Submit your institution or organization details and preferred dates to request a workshop.",
+    bookingSuccessTitle: "Workshop Request Received",
+    bookingSuccessMessage:
+      "Thank you. We will contact you shortly to confirm your workshop.",
   },
 
   platform: {

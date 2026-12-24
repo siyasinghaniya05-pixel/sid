@@ -54,16 +54,17 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
       };
     case "workshop_booking":
       return {
-        subject: `[${siteConfig.name}] Workshop Booking: ${payload.college_name} (${payload.student_count} students)`,
+        subject: `[${siteConfig.name}] Workshop Request: ${payload.college_name} (${payload.student_count} participants)`,
         rows: [
-          ["Type", "Workshop Booking"],
-          ["College / School", payload.college_name],
+          ["Submission Type", "Workshop Booking"],
+          ["Institution / Organization", payload.college_name],
+          ["Type", payload.organization_type || "—"],
           ["Contact Person", payload.contact_person],
           ["Phone", payload.contact_phone || "—"],
           ["Email", payload.contact_email || "—"],
           ["Preferred Date", payload.preferred_date],
           ["Alternate Date", payload.alternate_date || "—"],
-          ["Student Count", String(payload.student_count)],
+          ["Participants", String(payload.student_count)],
           ["Notes", payload.notes || "—"],
         ],
       };

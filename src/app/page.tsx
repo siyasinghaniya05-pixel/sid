@@ -52,7 +52,7 @@ const processSteps = [
   {
     num: "01",
     title: "Share your need",
-    desc: "Outline your project requirements or campus workshop goals with our team.",
+    desc: "Outline your project requirements or workshop goals with our team.",
   },
   {
     num: "02",

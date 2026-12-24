@@ -76,3 +76,15 @@ export const CAREER_YEAR_VALUES = [
 export const CAREER_YEAR_OPTIONS: ReadonlyArray<
   SelectOptionItem<(typeof CAREER_YEAR_VALUES)[number]>
 > = CAREER_YEAR_VALUES.map((v) => ({ value: v, label: v }));
+
+export const WORKSHOP_ORGANIZATION_TYPE_VALUES = [
+  "School",
+  "College / University",
+  "Company",
+  "Training Institute",
+  "Community / Other",
+] as const;
+
+export const WORKSHOP_ORGANIZATION_TYPE_OPTIONS: ReadonlyArray<
+  SelectOptionItem<(typeof WORKSHOP_ORGANIZATION_TYPE_VALUES)[number]>
+> = WORKSHOP_ORGANIZATION_TYPE_VALUES.map((v) => ({ value: v, label: v }));

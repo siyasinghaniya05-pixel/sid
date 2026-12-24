@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WORKSHOP_ORGANIZATION_TYPE_VALUES } from "@/config/form-options";
 import {
   emailSchema,
   isDateNotPastWithin12Months,
@@ -16,9 +17,13 @@ export const workshopBookingFormSchema = z
     college_name: sanitizedString(
       3,
       150,
-      "Enter school or college name (3 to 150 characters)",
-      "College name cannot exceed 150 characters"
+      "Enter institution or organization name (3 to 150 characters)",
+      "Institution or organization name cannot exceed 150 characters"
     ),
+    organization_type: z
+      .union([z.literal(""), z.enum(WORKSHOP_ORGANIZATION_TYPE_VALUES)])
+      .optional()
+      .default(""),
     contact_person: nameSchema,
     contact_phone: z.string().optional().default("").transform(sanitizeText),
     contact_email: z
@@ -41,10 +46,10 @@ export const workshopBookingFormSchema = z
         message: "Alternate date must be today or within the next 12 months",
       }),
     student_count: z.coerce
-      .number({ error: "Enter expected student count (1 to 2000)" })
-      .int("Student count must be a whole number")
-      .min(1, "Enter at least 1 student")
-      .max(2000, "Student count cannot exceed 2000"),
+      .number({ error: "Enter number of participants (1 to 2000)" })
+      .int("Number of participants must be a whole number")
+      .min(1, "Enter at least 1 participant")
+      .max(2000, "Number of participants cannot exceed 2000"),
     notes: optionalSanitizedMessage(10, 1000),
     ...spamFields,
   })

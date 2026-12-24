@@ -156,6 +156,7 @@ describe("workshopBookingFormSchema", () => {
   const valid = {
     type: "workshop_booking" as const,
     college_name: "Pune Institute of Engineering",
+    organization_type: "College / University" as const,
     contact_person: "Prof. Kulkarni",
     contact_phone: "9876543210",
     contact_email: "",
@@ -167,18 +168,31 @@ describe("workshopBookingFormSchema", () => {
     loaded_at: 1000,
   };
 
-  it("accepts phone-only, email-only, or both", () => {
+  it("accepts phone-only, email-only, or both, with or without organization type", () => {
     expect(workshopBookingFormSchema.safeParse(valid).success).toBe(true);
     expect(
       workshopBookingFormSchema.safeParse({
         ...valid,
+        organization_type: "",
         contact_phone: "",
-        contact_email: "hod@college.edu",
+        contact_email: "contact@organization.org",
+      }).success
+    ).toBe(true);
+    expect(
+      workshopBookingFormSchema.safeParse({
+        ...valid,
+        organization_type: "Company",
       }).success
     ).toBe(true);
   });
 
-  it("rejects both phone & email empty, invalid filled contact, past dates, >12 months, and out-of-range student count", () => {
+  it("rejects both phone & email empty, invalid type, past dates, >12 months, and out-of-range participants", () => {
+    expect(
+      workshopBookingFormSchema.safeParse({
+        ...valid,
+        organization_type: "InvalidOrgType",
+      }).success
+    ).toBe(false);
     expect(
       workshopBookingFormSchema.safeParse({
         ...valid,
@@ -360,7 +374,7 @@ describe("Admin Schemas", () => {
 
     expect(
       workshopQuoteInputSchema.safeParse({
-        quote: "Great practical demo for students.",
+        quote: "Great practical demo for participants.",
         author_label: "Prof. Rao",
         institution_label: "COEP",
       }).success

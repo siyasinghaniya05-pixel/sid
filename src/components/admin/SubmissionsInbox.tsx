@@ -78,14 +78,15 @@ const SUBMISSION_TABS: Array<{
     type: "workshop_booking",
     label: "Workshop Bookings",
     columns: [
-      { key: "college_name", label: "College / School" },
+      { key: "college_name", label: "Institution / Organization" },
+      { key: "organization_type", label: "Type" },
       { key: "contact_person", label: "Contact Person" },
       { key: "contact_phone", label: "Phone" },
       { key: "contact_email", label: "Email" },
       { key: "preferred_date", label: "Preferred Date" },
       { key: "alternate_date", label: "Alternate Date" },
       { key: "confirmed_date", label: "Confirmed Date" },
-      { key: "student_count", label: "Students" },
+      { key: "student_count", label: "Participants" },
       { key: "notes", label: "Notes" },
     ],
   },
@@ -148,7 +149,9 @@ function getRowSubtitle(type: SubmissionType, row: SubmissionRow): string {
     return `${String(row.inquiry_intent || "")} · ${String(row.email || "")} · ${String(row.phone || "")}`;
   }
   if (type === "workshop_booking") {
-    return `${String(row.contact_person || "")} · ${String(row.student_count || 0)} students · Pref: ${String(row.preferred_date || "")}`;
+    return `${String(row.contact_person || "")}${
+      row.organization_type ? ` · ${String(row.organization_type)}` : ""
+    } · ${String(row.student_count || 0)} participants · Pref: ${String(row.preferred_date || "")}`;
   }
   if (type === "career_application") {
     return `${String(row.opening_title || "General Application")} · ${String(row.college || "")} · ${String(row.branch || "")}${

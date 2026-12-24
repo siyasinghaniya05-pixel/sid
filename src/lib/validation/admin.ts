@@ -72,7 +72,7 @@ export const workshopQuoteInputSchema = z.object({
   institution_label: sanitizedString(
     3,
     150,
-    "College / Institution name is required"
+    "Institution or organization name is required"
   ),
   display_order: z.coerce.number().int().min(0).default(0),
 });

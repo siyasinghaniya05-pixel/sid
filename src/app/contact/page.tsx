@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: `Contact ${siteConfig.name} regarding custom projects, ready-to-use projects, campus workshops, or careers.`,
+  description: `Contact ${siteConfig.name} regarding custom projects, ready-to-use projects, workshops for institutions and organizations, or careers.`,
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -103,7 +103,7 @@ export default async function ContactPage() {
             {
               icon: GraduationCap,
               title: "Book a Workshop",
-              desc: "Hands-on campus sessions",
+              desc: "Hands-on practical sessions",
               href: "/workshops#book-workshop",
             },
             {

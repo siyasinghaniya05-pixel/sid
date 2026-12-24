@@ -415,7 +415,7 @@ export function WorkshopsManager({
       <div className="space-y-5 border-t border-[#DDD0BC] pt-8">
         <div>
           <h2 className="font-heading text-xl font-bold text-[#2B1A12]">
-            Student &amp; Faculty Feedback Quotes ({quotes.length})
+            Participant &amp; Coordinator Feedback Quotes ({quotes.length})
           </h2>
           <p className="text-sm text-[#6B5848]">
             Add or update verified quotes (10–300 characters) displayed under
@@ -444,7 +444,7 @@ export function WorkshopsManager({
               value={quoteText}
               hasError={!!quoteErrors.quote}
               onChange={(e) => setQuoteText(e.target.value)}
-              placeholder="Write verified student or faculty feedback"
+              placeholder="Write verified participant or coordinator feedback"
             />
           </FormField>
 
@@ -466,7 +466,7 @@ export function WorkshopsManager({
             </FormField>
 
             <FormField
-              label="College / School Name"
+              label="Institution / Organization"
               htmlFor="adm-q-inst"
               required
               error={quoteErrors.institution_label}
@@ -477,7 +477,7 @@ export function WorkshopsManager({
                 value={institutionLabel}
                 hasError={!!quoteErrors.institution_label}
                 onChange={(e) => setInstitutionLabel(e.target.value)}
-                placeholder="School or college name"
+                placeholder="School, college, company, or community name"
               />
             </FormField>
           </div>

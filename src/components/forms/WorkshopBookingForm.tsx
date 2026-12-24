@@ -5,13 +5,15 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarCheck2, CheckCircle2 } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { WORKSHOP_ORGANIZATION_TYPE_OPTIONS } from "@/config/form-options";
 import {
   workshopBookingFormSchema,
   type WorkshopBookingFormValues,
 } from "@/lib/validation";
 import { submitPublicForm } from "@/lib/submit-form";
 import { Button } from "@/components/ui/Button";
-import { FormField, Input, Textarea } from "@/components/ui/FormField";
+import { FormField, Input, Select, Textarea } from "@/components/ui/FormField";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -51,6 +53,7 @@ export function WorkshopBookingForm() {
     defaultValues: {
       type: "workshop_booking",
       college_name: "",
+      organization_type: "",
       contact_person: "",
       contact_phone: "",
       contact_email: "",
@@ -76,7 +79,7 @@ export function WorkshopBookingForm() {
     try {
       await submitPublicForm(values);
       setSentPhase(true);
-      showToast("Workshop booking request submitted.");
+      showToast(siteConfig.workshopsCopy.bookingSuccessMessage);
       window.setTimeout(() => {
         setSentPhase(false);
         setSubmitted(true);
@@ -84,7 +87,7 @@ export function WorkshopBookingForm() {
       }, 450);
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Failed to book workshop.";
+        err instanceof Error ? err.message : "Failed to submit workshop request.";
       setServerError(msg);
       showToast(msg, "error");
     }
@@ -105,11 +108,10 @@ export function WorkshopBookingForm() {
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <h3 className="font-heading text-xl font-bold text-[#2B1A12]">
-            Workshop Booking Request Submitted
+            {siteConfig.workshopsCopy.bookingSuccessTitle}
           </h3>
           <p className="text-sm sm:text-base text-[#6B5848] max-w-md mx-auto">
-            Your workshop request has been received. Our team will contact your
-            coordinator to finalize dates, lab setup, and topics.
+            {siteConfig.workshopsCopy.bookingSuccessMessage}
           </p>
           <Button
             type="button"
@@ -144,24 +146,47 @@ export function WorkshopBookingForm() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
-              label="School / College Name"
-              htmlFor="ws-college"
+              label="Institution / Organization Name"
+              htmlFor="ws-org"
               required
               error={errors.college_name?.message}
               shakeKey={submitCount}
             >
               <Input
-                id="ws-college"
+                id="ws-org"
                 type="text"
                 autoComplete="organization"
-                placeholder="Your school or college name"
+                placeholder="School, college, company, or group"
                 hasError={!!errors.college_name}
                 {...register("college_name")}
               />
             </FormField>
 
             <FormField
-              label="Contact Person Name"
+              label="Type"
+              htmlFor="ws-org-type"
+              optional
+              error={errors.organization_type?.message}
+              shakeKey={submitCount}
+            >
+              <Select
+                id="ws-org-type"
+                hasError={!!errors.organization_type}
+                {...register("organization_type")}
+              >
+                <option value="">Select type</option>
+                {WORKSHOP_ORGANIZATION_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <FormField
+              label="Contact Person"
               htmlFor="ws-contact"
               required
               error={errors.contact_person?.message}
@@ -171,14 +196,12 @@ export function WorkshopBookingForm() {
                 id="ws-contact"
                 type="text"
                 autoComplete="name"
-                placeholder="Faculty coordinator or student lead"
+                placeholder="Coordinator or team lead"
                 hasError={!!errors.contact_person}
                 {...register("contact_person")}
               />
             </FormField>
-          </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               label="Contact Phone"
               htmlFor="ws-phone"
@@ -207,7 +230,7 @@ export function WorkshopBookingForm() {
                 id="ws-email"
                 type="email"
                 autoComplete="email"
-                placeholder="coordinator@college.edu"
+                placeholder="contact@organization.org"
                 hasError={!!errors.contact_email}
                 {...register("contact_email")}
               />
@@ -250,7 +273,7 @@ export function WorkshopBookingForm() {
             </FormField>
 
             <FormField
-              label="Estimated Student Count"
+              label="Number of Participants"
               htmlFor="ws-count"
               required
               error={errors.student_count?.message}
@@ -269,7 +292,7 @@ export function WorkshopBookingForm() {
           </div>
 
           <FormField
-            label="Topics / Department Focus"
+            label="Topics / Audience Focus"
             htmlFor="ws-notes"
             optional
             hint="10 to 1000 characters"
@@ -281,7 +304,7 @@ export function WorkshopBookingForm() {
               id="ws-notes"
               rows={3}
               maxLength={1000}
-              placeholder="Topics or department audience"
+              placeholder="Topics or audience focus"
               hasError={!!errors.notes}
               {...register("notes")}
             />
@@ -299,7 +322,7 @@ export function WorkshopBookingForm() {
           <SubmitButton
             isSubmitting={isSubmitting}
             isSent={sentPhase}
-            idleLabel="Book Campus Workshop"
+            idleLabel="Request a Workshop"
             submittingLabel="Submitting Request..."
             idleIcon={<CalendarCheck2 className="h-4 w-4" aria-hidden="true" />}
             className="w-full sm:w-auto"
