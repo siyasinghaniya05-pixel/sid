@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getAuthenticatedAdmin } from "@/lib/supabase/server";
-import { internshipOpeningInputSchema } from "@/lib/validation";
+import { careerOpeningInputSchema } from "@/lib/validation";
 
 export async function GET() {
   const { supabase, user, isAdmin } = await getAuthenticatedAdmin();
@@ -10,7 +10,7 @@ export async function GET() {
   }
 
   const { data, error } = await supabase
-    .from("internship_openings")
+    .from("career_openings")
     .select("*")
     .order("display_order", { ascending: true })
     .order("created_at", { ascending: false });
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const parsed = internshipOpeningInputSchema.safeParse(body);
+  const parsed = careerOpeningInputSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed", issues: parsed.error.flatten().fieldErrors },
@@ -35,13 +35,13 @@ export async function POST(request: Request) {
   }
 
   const { data, error } = await supabase
-    .from("internship_openings")
+    .from("career_openings")
     .insert(parsed.data)
     .select()
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  revalidatePath("/internships");
+  revalidatePath("/careers");
   return NextResponse.json({ opening: data }, { status: 201 });
 }
 
@@ -55,7 +55,7 @@ export async function PATCH(request: Request) {
   const id = String(body.id || "");
   if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
 
-  const parsed = internshipOpeningInputSchema.partial().safeParse(body);
+  const parsed = careerOpeningInputSchema.partial().safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed", issues: parsed.error.flatten().fieldErrors },
@@ -64,14 +64,14 @@ export async function PATCH(request: Request) {
   }
 
   const { data, error } = await supabase
-    .from("internship_openings")
+    .from("career_openings")
     .update(parsed.data)
     .eq("id", id)
     .select()
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  revalidatePath("/internships");
+  revalidatePath("/careers");
   return NextResponse.json({ opening: data });
 }
 
@@ -86,11 +86,11 @@ export async function DELETE(request: Request) {
   if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
 
   const { error } = await supabase
-    .from("internship_openings")
+    .from("career_openings")
     .delete()
     .eq("id", id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  revalidatePath("/internships");
+  revalidatePath("/careers");
   return NextResponse.json({ ok: true });
 }

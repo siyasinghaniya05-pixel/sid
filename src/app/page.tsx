@@ -2,14 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
-  Award,
-  Box,
-  BrainCircuit,
-  CircuitBoard,
-  Code2,
   Cpu,
   GraduationCap,
-  LineChart,
+  Layers,
   Wrench,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
@@ -19,74 +14,33 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 import { HomePlatformSection } from "@/components/sections/HomePlatformSection";
 import { WhatWeDoGrid } from "@/components/sections/WhatWeDoGrid";
+import { HomeDomainsGrid } from "@/components/sections/HomeDomainsGrid";
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} | Engineering, AI & Human Interaction`,
+  title: `${siteConfig.name} | Applied Engineering & AI`,
   description: siteConfig.description,
   openGraph: {
-    title: `${siteConfig.name} | Engineering, AI & Human Interaction`,
+    title: `${siteConfig.name} | Applied Engineering & AI`,
     description: siteConfig.description,
     url: "/",
   },
 };
 
-const domainsRow1 = [
-  {
-    name: "AI & ML",
-    icon: BrainCircuit,
-    summary:
-      "Computer vision, predictive diagnostics, and quantized edge neural inference.",
-  },
-  {
-    name: "CAD & 3D Design",
-    icon: Box,
-    summary:
-      "Parametric enclosures, mechanical assemblies, and tolerance-verified prototypes.",
-  },
-  {
-    name: "MATLAB/Simulink",
-    icon: LineChart,
-    summary:
-      "Control systems modeling, signal analysis, and hardware-in-the-loop simulation.",
-  },
-];
-
-const domainsRow2 = [
-  {
-    name: "Embedded Systems",
-    icon: Cpu,
-    summary:
-      "Deterministic firmware for ARM Cortex, ESP32, and NVIDIA Jetson targets.",
-  },
-  {
-    name: "Electronics",
-    icon: CircuitBoard,
-    summary:
-      "Schematic capture, multi-layer PCB layout, and precision sensor conditioning.",
-  },
-  {
-    name: "Software",
-    icon: Code2,
-    summary:
-      "Cloud telemetry backends, operator dashboards, and cross-platform tools.",
-  },
-];
-
 const processSteps = [
   {
     num: "01",
     title: "Share your need",
-    desc: "Outline your hardware constraints, AI objectives, or campus workshop requirements with our engineering leads.",
+    desc: "Outline your requirements, deliverables, or campus workshop goals with our engineering team.",
   },
   {
     num: "02",
     title: "We build",
-    desc: "We architect, prototype, and benchmark the complete system in structured weekly engineering sprints.",
+    desc: "We design, prototype, and test the software, hardware, or complete system in clear milestones.",
   },
   {
     num: "03",
     title: "You launch",
-    desc: "Receive verified documentation, source repositories, and direct engineer-to-engineer handover.",
+    desc: "Receive verified files, source repositories, and direct engineer-to-engineer handover.",
   },
 ];
 
@@ -102,14 +56,14 @@ export default function HomePage() {
             </span>
 
             <h1 className="font-display text-[34px] leading-[42px] md:text-[54px] md:leading-[62px] font-bold tracking-[-0.8px] text-[#2B1A12] text-balance">
-              Engineering.{" "}
-              <span className="text-[#A8692B]">AI. Human Interaction.</span>
+              Applied Engineering.{" "}
+              <span className="text-[#A8692B]">Intelligent Systems.</span>
             </h1>
 
             <p className="text-base sm:text-lg leading-7 text-[#2B1A12]/85 max-w-xl text-pretty">
-              {siteConfig.name} partners with industry teams, colleges, and
-              student builders to deliver custom embedded systems, ready-to-use
-              projects, free campus workshops, and 6-month hands-on internships.
+              {siteConfig.name} partners with clients, colleges, and builders to
+              deliver custom projects, ready-to-use systems, free campus
+              workshops, and engineering careers.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -125,7 +79,7 @@ export default function HomePage() {
           <div className="lg:col-span-6">
             <BrandVisualBlock
               icon={Cpu}
-              label="Engineering · AI · Human Interaction"
+              label="Applied Engineering & AI"
               offsetFrame
             />
           </div>
@@ -149,7 +103,7 @@ export default function HomePage() {
                 aria-hidden="true"
               />
               <span className="text-[15px] font-semibold text-[#2B1A12]">
-                Free College Workshops
+                Workshops
               </span>
             </Link>
 
@@ -163,21 +117,21 @@ export default function HomePage() {
                 aria-hidden="true"
               />
               <span className="text-[15px] font-semibold text-[#2B1A12]">
-                Real Engineering Projects
+                Real-Time Projects
               </span>
             </Link>
 
             <Link
-              href="/internships"
+              href="/services#eternal-platform"
               className="py-5 md:pl-8 flex items-center justify-center md:justify-end gap-3 hover:text-[#5C3A21] transition-colors"
             >
-              <Award
+              <Layers
                 className="h-5 w-5 text-[#5C3A21]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
               <span className="text-[15px] font-semibold text-[#2B1A12]">
-                6-Month Internship
+                Eternal Platform
               </span>
             </Link>
           </div>
@@ -189,10 +143,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-12">
           <FadeIn>
             <SectionHeading
-              eyebrow="Capabilities"
-              title="What We"
-              accentWord="Do"
-              subtitle="Structured engineering services, validated hardware-software kits, and our upcoming design platform."
+              eyebrow="WHAT WE DO"
+              title="From idea to"
+              accentWord="working solution"
+              subtitle="Structured client builds, ready-to-use engineering projects, and Eternal Platform."
             />
           </FadeIn>
 
@@ -200,69 +154,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. OUR DOMAINS (Cream #F7F1E8 3x2 grid with hairline row divider) */}
+      {/* 4. OUR DOMAINS (Cream #F7F1E8 domain tiles with expandable tool chips) */}
       <section className="bg-[#F7F1E8] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-12">
           <FadeIn>
             <SectionHeading
-              eyebrow="Expertise"
+              eyebrow="EXPERTISE"
               title="Our"
               accentWord="Domains"
-              subtitle="Six core engineering disciplines bridging physical hardware design with applied artificial intelligence."
+              subtitle="Core engineering disciplines and toolchains bridging software, hardware, and simulation."
             />
           </FadeIn>
 
-          <div className="flex flex-col">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10 border-b border-[#DDD0BC]">
-              {domainsRow1.map((domain) => {
-                const Icon = domain.icon;
-                return (
-                  <div key={domain.name} className="flex items-start gap-4">
-                    <Icon
-                      className="h-6 w-6 text-[#5C3A21] shrink-0 mt-0.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <div className="flex flex-col gap-1.5">
-                      <h3 className="font-heading text-lg font-semibold text-[#2B1A12]">
-                        {domain.name}
-                      </h3>
-                      <p className="text-sm leading-5 text-[#6B5848]">
-                        {domain.summary}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10">
-              {domainsRow2.map((domain) => {
-                const Icon = domain.icon;
-                return (
-                  <div key={domain.name} className="flex items-start gap-4">
-                    <Icon
-                      className="h-6 w-6 text-[#5C3A21] shrink-0 mt-0.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <div className="flex flex-col gap-1.5">
-                      <h3 className="font-heading text-lg font-semibold text-[#2B1A12]">
-                        {domain.name}
-                      </h3>
-                      <p className="text-sm leading-5 text-[#6B5848]">
-                        {domain.summary}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <HomeDomainsGrid />
         </div>
       </section>
 
-      {/* 5. DARK ESPRESSO SECTION: AI Engineering Platform */}
+      {/* 5. DARK ESPRESSO SECTION: Eternal Platform */}
       <HomePlatformSection />
 
       {/* 6. HOW WE WORK (Cream #F7F1E8 with 01, 02, 03 Playfair numerals) */}
@@ -270,7 +178,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-12">
           <FadeIn>
             <SectionHeading
-              eyebrow="Process"
+              eyebrow="PROCESS"
               title="How We"
               accentWord="Work"
               subtitle="A clear, milestone-driven engagement from initial scoping to production handoff."

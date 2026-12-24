@@ -11,6 +11,7 @@ export interface Project {
   title: string;
   branch: ProjectBranch;
   description: string;
+  keywords?: string[];
   media_url: string;
   media_type: MediaType;
   display_order: number;
@@ -36,15 +37,24 @@ export interface WorkshopQuote {
   created_at?: string;
 }
 
-export interface InternshipOpening {
+export type CareerRoleType =
+  | "Internship"
+  | "Full-time"
+  | "Part-time"
+  | "Project-based";
+
+export type CareerWorkMode = "On-site" | "Remote" | "Hybrid";
+
+export interface CareerOpening {
   id: string;
   title: string;
-  domain: string;
-  duration: string;
-  mode: string;
+  type: CareerRoleType;
+  mode: CareerWorkMode;
+  domain?: string;
+  duration?: string;
   description: string;
   deadline: string;
-  skills_required: string[];
+  skills_required?: string[];
   is_open: boolean;
   created_at?: string;
 }
@@ -54,12 +64,12 @@ export type SubmissionType =
   | "quote"
   | "project_inquiry"
   | "workshop_booking"
-  | "internship_application"
+  | "career_application"
   | "early_access";
 
 export type SubmissionStatus = "New" | "Contacted" | "Closed";
 
-export type InternshipOutcome = "" | "Selected" | "Not selected" | "On hold";
+export type CareerOutcome = "" | "Selected" | "Not selected" | "On hold";
 
 export interface SubmissionNote {
   id: string;
@@ -74,7 +84,7 @@ export type ContactHelpTopic =
   | "Build a Custom Project"
   | "Buy a Ready Project"
   | "Book a Workshop"
-  | "Apply for Internship"
+  | "Careers / Join Us"
   | "Other";
 
 export interface SiteSettings {

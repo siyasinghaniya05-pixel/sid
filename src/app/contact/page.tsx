@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: `Get in touch with ${siteConfig.name} for custom projects, ready-to-use engineering kits, free campus workshops, or 6-month internships.`,
+  description: `Get in touch with ${siteConfig.name} for custom projects, ready-to-use engineering projects, free campus workshops, or careers.`,
   openGraph: {
     title: `Contact Us | ${siteConfig.name}`,
     description: `Contact ${siteConfig.name} via inquiry form, email, or WhatsApp.`,
@@ -47,7 +47,7 @@ export default async function ContactPage() {
         eyebrow="CONTACT"
         title="Let’s build something"
         accentWord="together"
-        subtitle="Reach out to scope a custom engineering build, order a validated lab kit, schedule a campus workshop, or join our studio cohort."
+        subtitle="Reach out to scope a custom project, inquire about ready-made projects, schedule a campus workshop, or explore careers."
       />
 
       {/* 1. Form & Studio Details (Cream #F7F1E8) */}
@@ -193,7 +193,7 @@ export default async function ContactPage() {
           {[
             {
               icon: Wrench,
-              title: "Request a Quote",
+              title: "Build a Project",
               desc: "Custom hardware & AI builds",
               href: "/services#custom-projects",
             },
@@ -205,9 +205,9 @@ export default async function ContactPage() {
             },
             {
               icon: Award,
-              title: "Apply for Internship",
-              desc: "6-month hands-on cohort",
-              href: "/internships#apply",
+              title: "Careers / Join Us",
+              desc: "Explore open engineering roles",
+              href: "/careers",
             },
           ].map((item) => {
             const Icon = item.icon;

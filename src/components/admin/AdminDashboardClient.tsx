@@ -16,7 +16,7 @@ import {
 import { siteConfig } from "@/config/site";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type {
-  InternshipOpening,
+  CareerOpening,
   Project,
   SiteSettings,
   SubmissionType,
@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/Button";
 import { AccordionItem } from "@/components/ui/MotionPrimitives";
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
 import { WorkshopsManager } from "@/components/admin/WorkshopsManager";
-import { InternshipsManager } from "@/components/admin/InternshipsManager";
+import { CareersManager } from "@/components/admin/CareersManager";
 import {
   SubmissionsInbox,
   type SubmissionsByType,
@@ -39,7 +39,7 @@ type AdminSection =
   | "inbox"
   | "projects"
   | "workshops"
-  | "internships"
+  | "careers"
   | "settings";
 
 interface AdminDashboardClientProps {
@@ -47,7 +47,7 @@ interface AdminDashboardClientProps {
   projects: Project[];
   workshopPhotos: WorkshopPhoto[];
   workshopQuotes: WorkshopQuote[];
-  internshipOpenings: InternshipOpening[];
+  careerOpenings: CareerOpening[];
   submissions: SubmissionsByType;
   siteSettings: SiteSettings;
   initialSubmissionType?: SubmissionType;
@@ -62,7 +62,7 @@ const NAV_ITEMS: Array<{
   { id: "inbox", label: "Submissions", icon: Inbox },
   { id: "projects", label: "Projects", icon: Boxes },
   { id: "workshops", label: "Workshop Gallery", icon: GraduationCap },
-  { id: "internships", label: "Internships", icon: Briefcase },
+  { id: "careers", label: "Careers", icon: Briefcase },
   { id: "settings", label: "Site Settings", icon: Settings },
 ];
 
@@ -71,7 +71,7 @@ export function AdminDashboardClient({
   projects,
   workshopPhotos,
   workshopQuotes,
-  internshipOpenings,
+  careerOpenings,
   submissions: initialSubmissions,
   siteSettings,
   initialSubmissionType,
@@ -234,8 +234,8 @@ export function AdminDashboardClient({
                   initialQuotes={workshopQuotes}
                 />
               )}
-              {activeTab === "internships" && (
-                <InternshipsManager initialOpenings={internshipOpenings} />
+              {activeTab === "careers" && (
+                <CareersManager initialOpenings={careerOpenings} />
               )}
               {activeTab === "settings" && (
                 <SettingsManager initialSettings={siteSettings} />
@@ -250,8 +250,8 @@ export function AdminDashboardClient({
                   export CSV reports.
                 </li>
                 <li>
-                  Toggle project visibility or internship availability anytime
-                  with the green/tan sliding switches.
+                  Toggle project visibility or career opening availability
+                  anytime with the green/tan sliding switches.
                 </li>
                 <li>
                   Uploaded photos are automatically resized to 1600px wide;

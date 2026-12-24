@@ -1,9 +1,11 @@
 # Engineering & AI Studio Website
 
+> **Important:** Do not publish details of Eternal Platform.
+
 A production-ready Next.js (App Router) + TypeScript + Tailwind CSS + Supabase + Resend website built for three visitor groups:
-1. **Clients & Buyers**: Request custom engineering builds or inquire/purchase ready-made projects.
+1. **Clients & Buyers**: Submit custom project requests or inquire/purchase ready-made projects.
 2. **Schools & Colleges**: Explore past workshop highlights and book free technical workshops.
-3. **Engineering Students**: Apply for the 6-month hands-on practical internship program.
+3. **Builders & Engineers**: Explore open roles and apply via the Careers portal (`/careers`).
 
 ---
 
@@ -38,7 +40,8 @@ Company name, navigation labels, and neutral About Us / Mission / Vision text li
    1. `supabase/migrations/001_initial_schema.sql` (tables, enums, `CHECK` constraints, length limits)
    2. `supabase/migrations/002_rls_and_storage.sql` (Row Level Security policies + `project-media` and `workshop-media` buckets)
    3. `supabase/migrations/003_submission_workflow.sql` (submission status enum, audit timestamps, per-type extras, and admin-only `submission_notes` table with RLS)
-   4. `supabase/seed.sql` (initializes an empty `site_settings` row and includes commented SQL to register your admin user; no demo projects, photos, quotes, or openings are seeded)
+   4. `supabase/migrations/004_careers_projects_requests.sql` (renames internship tables to `career_openings` & `career_applications`, makes project request budget/timeline nullable, adds project `keywords[]`, updates contact topic check)
+   5. `supabase/seed.sql` (initializes an empty `site_settings` row and includes commented SQL to register your admin user; no demo projects, photos, quotes, or openings are seeded)
 3. **Create your Admin Account**:
    - In Supabase Dashboard → **Authentication → Users → Add user**, create an email + password user (password must be at least 8 characters).
    - Copy that user's **UUID** (`id`) and insert it into `public.admin_users`:
@@ -89,17 +92,16 @@ Company name, navigation labels, and neutral About Us / Mission / Vision text li
 
 1. **Sign In**: Go to `yourwebsite.com/admin/login` and enter your Admin email and password.
 2. **Submissions Inbox** (first tab):
-   - Switch between the 6 tabs (**Contact Inquiries**, **Quote Requests**, **Project Inquiries**, **Workshop Bookings**, **Internship Applications**, **Early-Access Signups**).
-   - Use the **Status** dropdown on any card to mark inquiries as **New**, **Contacted**, or **Closed**.
-   - Click **Export CSV** to download a spreadsheet of the current list.
+   - Switch between the 6 tabs (**Contact Inquiries**, **Project Requests**, **Project Inquiries**, **Workshop Bookings**, **Career Applications**, **Eternal Platform Updates**).
+   - Use **Contact**, **Close**, **Reopen**, internal notes, and **Export CSV** inside any submission.
 3. **Projects**:
-   - Click **Add New Project**, upload an image (JPG/PNG/WebP, auto-resized to 1600px) or short demo video (MP4/WebM), pick the engineering branch, write a short description (10–200 characters), and click **Create Project**.
-   - Use the **↑ / ↓ arrows** to reorder projects, the **eye icon** to show/hide a project, or the **trash icon** to delete.
+   - Click **Add New Project**, upload an image (JPG/PNG/WebP, auto-resized to 1600px) or short demo video (MP4/WebM), pick the engineering branch, write a short description (10–200 characters), add optional search keywords, and click **Create Project**.
+   - Use the **↑ / ↓ arrows** to reorder projects, the sliding switch to publish/hide, or the **trash icon** to delete.
 4. **Workshop Gallery**:
    - Upload a workshop photo (JPG/PNG/WebP), enter **Accessible Alt Text** (describing what is in the photo) and a **Caption**, then click **Add Photo**.
    - Scroll down to add, edit, or delete student and faculty feedback quotes (10–300 characters + college name).
-5. **Internships**:
-   - Click **Add Opening** to post a new internship track (include a future **Application Deadline**).
-   - Click **Close / Reopen** to pause applications for a track without deleting it.
+5. **Careers**:
+   - Click **Add Opening** to post a new role (`Internship`, `Full-time`, `Part-time`, or `Project-based`, with mode and future **Application Deadline**).
+   - Toggle **Open / Closed** anytime to pause applications for a role without deleting it.
 6. **Site Settings**:
    - Update your company email, display phone, WhatsApp digits, office address, and LinkedIn/Instagram/YouTube `https://` links, then click **Save Site Settings**. Changes appear immediately in the website Footer and Contact page.

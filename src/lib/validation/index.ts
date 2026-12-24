@@ -3,7 +3,7 @@ import { contactFormSchema } from "./contact";
 import { quoteFormSchema } from "./quote";
 import { projectInquiryFormSchema } from "./project-inquiry";
 import { workshopBookingFormSchema } from "./workshop-booking";
-import { internshipApplicationFormSchema } from "./internship-application";
+import { careerApplicationFormSchema } from "./internship-application";
 import { earlyAccessFormSchema } from "./early-access";
 
 export * from "./helpers";
@@ -20,7 +20,7 @@ export const submissionSchema = z.discriminatedUnion("type", [
   quoteFormSchema,
   projectInquiryFormSchema,
   workshopBookingFormSchema,
-  internshipApplicationFormSchema,
+  careerApplicationFormSchema,
   earlyAccessFormSchema,
 ]);
 

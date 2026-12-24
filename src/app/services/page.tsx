@@ -4,11 +4,11 @@ import { PageHero } from "@/components/ui/PageHero";
 import { ServicesClient } from "@/components/sections/ServicesClient";
 
 export const metadata: Metadata = {
-  title: "Services & AI Platform",
-  description: `Commission custom software and hardware engineering projects or get early access to ${siteConfig.name}'s upcoming voice-and-gesture AI Engineering Platform.`,
+  title: `Services & ${siteConfig.eternalPlatform.name}`,
+  description: `Commission custom software, hardware, and prototype projects with ${siteConfig.name}, or follow updates on ${siteConfig.eternalPlatform.name}.`,
   openGraph: {
-    title: `Services & AI Platform | ${siteConfig.name}`,
-    description: `Custom engineering project development and our upcoming voice-and-gesture AI Engineering Platform.`,
+    title: `Services & ${siteConfig.eternalPlatform.name} | ${siteConfig.name}`,
+    description: `Custom engineering project development and ${siteConfig.eternalPlatform.name} (${siteConfig.eternalPlatform.tag}).`,
     url: "/services",
   },
 };
@@ -20,7 +20,7 @@ export default function ServicesPage() {
         eyebrow="SERVICES"
         title="What we"
         accentWord="build for you"
-        subtitle="From bespoke embedded hardware and applied AI software to our upcoming voice-and-gesture engineering platform."
+        subtitle={`Custom software, hardware, and prototype development alongside ${siteConfig.eternalPlatform.name}.`}
       />
       <ServicesClient />
     </div>

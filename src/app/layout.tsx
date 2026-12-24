@@ -26,7 +26,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} | Engineering, AI & Human Interaction`,
+    default: `${siteConfig.name} | Applied Engineering & AI`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -35,12 +35,12 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} | Engineering, AI & Human Interaction`,
+    title: `${siteConfig.name} | Applied Engineering & AI`,
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} | Engineering, AI & Human Interaction`,
+    title: `${siteConfig.name} | Applied Engineering & AI`,
     description: siteConfig.description,
   },
 };

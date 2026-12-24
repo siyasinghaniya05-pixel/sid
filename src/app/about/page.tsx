@@ -75,7 +75,7 @@ export default function AboutPage() {
         eyebrow="ABOUT US"
         title="Where Engineering meets"
         accentWord="Intelligence"
-        subtitle="Building custom engineering solutions, ready-to-use systems, campus workshops, student internships, and human-centered AI tools."
+        subtitle="Building custom engineering solutions, ready-to-use systems, campus workshops, and technical careers."
       />
 
       {/* Company Story (Cream #F7F1E8 with clean brand line-icon block) */}

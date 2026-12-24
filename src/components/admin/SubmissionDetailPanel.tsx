@@ -22,12 +22,13 @@ import {
   X,
 } from "lucide-react";
 import type {
-  InternshipOutcome,
+  CareerOutcome,
   ProjectBranch,
   SubmissionNote,
   SubmissionStatus,
   SubmissionType,
 } from "@/types/database";
+import { siteConfig } from "@/config/site";
 import { sanitizeText } from "@/lib/validation";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { BrandVisualBlock } from "@/components/ui/BrandVisualBlock";
@@ -54,7 +55,7 @@ export type SubmissionRow = Record<string, unknown> & {
   closing_note?: string | null;
   confirmed_date?: string | null;
   status_note?: string | null;
-  outcome_tag?: InternshipOutcome | null;
+  outcome_tag?: CareerOutcome | null;
   project?: SubmissionProjectPreview | null;
 };
 
@@ -66,11 +67,11 @@ export const STATUS_BADGE_VARIANT: Record<SubmissionStatus, BadgeVariant> = {
 
 const TYPE_TITLES: Record<SubmissionType, string> = {
   contact: "Contact Inquiry",
-  quote: "Quote Request",
+  quote: "Project Request",
   project_inquiry: "Project Inquiry",
   workshop_booking: "Workshop Booking",
-  internship_application: "Internship Application",
-  early_access: "Early-Access Signup",
+  career_application: "Career Application",
+  early_access: `${siteConfig.eternalPlatform.name} Updates`,
 };
 
 export function getSubmissionContactInfo(
@@ -89,14 +90,14 @@ export function getSubmissionContactInfo(
     context = `project "${String(row.project_name)}"`;
   } else if (type === "workshop_booking" && row.college_name) {
     context = `campus workshop for ${String(row.college_name)}`;
-  } else if (type === "internship_application") {
-    context = `6-month internship (${String(row.opening_title || "General Track")})`;
+  } else if (type === "career_application") {
+    context = `career application (${String(row.opening_title || "General Application")})`;
   } else if (type === "quote") {
-    context = "custom project quote request";
+    context = "project build request";
   } else if (type === "contact" && row.help_topic) {
     context = String(row.help_topic);
   } else if (type === "early_access") {
-    context = "AI Engineering Platform early access";
+    context = `${siteConfig.eternalPlatform.name} updates`;
   }
 
   return { name, phone, email, context };
@@ -142,7 +143,7 @@ interface SubmissionDetailPanelProps {
     payload: {
       confirmed_date?: string;
       status_note?: string;
-      outcome_tag?: InternshipOutcome;
+      outcome_tag?: CareerOutcome;
     }
   ) => Promise<boolean>;
 }
@@ -169,8 +170,8 @@ export function SubmissionDetailPanel({
   const [statusNote, setStatusNote] = useState(
     String(submission.status_note ?? "")
   );
-  const [outcomeTag, setOutcomeTag] = useState<InternshipOutcome>(
-    (submission.outcome_tag as InternshipOutcome) ?? ""
+  const [outcomeTag, setOutcomeTag] = useState<CareerOutcome>(
+    (submission.outcome_tag as CareerOutcome) ?? ""
   );
   const [savingExtras, setSavingExtras] = useState(false);
 
@@ -308,9 +309,9 @@ export function SubmissionDetailPanel({
       confirmed_date:
         submissionType === "workshop_booking" ? confirmedDate : undefined,
       status_note:
-        submissionType === "internship_application" ? cleanNote : undefined,
+        submissionType === "career_application" ? cleanNote : undefined,
       outcome_tag:
-        submissionType === "internship_application" ? outcomeTag : undefined,
+        submissionType === "career_application" ? outcomeTag : undefined,
     });
     setSavingExtras(false);
   };
@@ -637,11 +638,6 @@ export function SubmissionDetailPanel({
                   <FieldItem label="Email" value={submission.email} />
                   <FieldItem label="Phone" value={submission.phone} />
                   <FieldItem
-                    label="Budget Range"
-                    value={submission.budget_range}
-                  />
-                  <FieldItem label="Timeline" value={submission.timeline} />
-                  <FieldItem
                     label="Problem Statement"
                     value={submission.problem_statement}
                     fullWidth
@@ -708,21 +704,33 @@ export function SubmissionDetailPanel({
                 </>
               )}
 
-              {submissionType === "internship_application" && (
+              {submissionType === "career_application" && (
                 <>
                   <FieldItem label="Name" value={submission.name} />
                   <FieldItem label="Email" value={submission.email} />
                   <FieldItem label="Phone" value={submission.phone} />
-                  <FieldItem label="College" value={submission.college} />
-                  <FieldItem label="Branch" value={submission.branch} />
-                  <FieldItem label="Year" value={submission.year} />
                   <FieldItem
-                    label="Track / Opening"
-                    value={submission.opening_title || "General Track"}
+                    label="College / Company"
+                    value={submission.college}
+                  />
+                  <FieldItem label="Branch" value={submission.branch} />
+                  <FieldItem
+                    label="Year"
+                    value={submission.year ? submission.year : "—"}
+                  />
+                  <FieldItem
+                    label="Role / Opening"
+                    value={submission.opening_title || "General Application"}
                   />
                   <FieldItem
                     label="Weekly Hours"
-                    value={`${submission.weekly_hours ?? ""} hrs/week`}
+                    value={
+                      submission.weekly_hours !== null &&
+                      submission.weekly_hours !== undefined &&
+                      submission.weekly_hours !== ""
+                        ? `${submission.weekly_hours} hrs/week`
+                        : "—"
+                    }
                   />
                   {Boolean(submission.outcome_tag) && (
                     <FieldItem
@@ -805,8 +813,8 @@ export function SubmissionDetailPanel({
             </div>
           )}
 
-          {/* Internship Extras Editor */}
-          {submissionType === "internship_application" && (
+          {/* Career Extras Editor */}
+          {submissionType === "career_application" && (
             <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-4 space-y-4">
               <h4 className="text-sm font-bold text-[#2B1A12]">
                 Evaluation &amp; Status Note
@@ -821,7 +829,7 @@ export function SubmissionDetailPanel({
                     id="detail-outcome-tag"
                     value={outcomeTag}
                     onChange={(e) =>
-                      setOutcomeTag(e.target.value as InternshipOutcome)
+                      setOutcomeTag(e.target.value as CareerOutcome)
                     }
                   >
                     <option value="">Not set</option>

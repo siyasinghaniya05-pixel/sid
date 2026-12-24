@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/services",
     "/projects",
     "/workshops",
-    "/internships",
+    "/careers",
     "/contact",
   ];
 

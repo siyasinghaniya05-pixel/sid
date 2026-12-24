@@ -10,7 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type {
-  InternshipOutcome,
+  CareerOutcome,
   SubmissionStatus,
   SubmissionType,
 } from "@/types/database";
@@ -45,13 +45,11 @@ const SUBMISSION_TABS: Array<{
   },
   {
     type: "quote",
-    label: "Quote Requests",
+    label: "Project Requests",
     columns: [
       { key: "name", label: "Name" },
       { key: "email", label: "Email" },
       { key: "phone", label: "Phone" },
-      { key: "budget_range", label: "Budget" },
-      { key: "timeline", label: "Timeline" },
       { key: "problem_statement", label: "Problem Statement" },
     ],
   },
@@ -83,18 +81,18 @@ const SUBMISSION_TABS: Array<{
     ],
   },
   {
-    type: "internship_application",
-    label: "Internship Applications",
+    type: "career_application",
+    label: "Career Applications",
     columns: [
+      { key: "opening_title", label: "Role / Opening" },
       { key: "name", label: "Name" },
       { key: "email", label: "Email" },
       { key: "phone", label: "Phone" },
-      { key: "college", label: "College" },
+      { key: "college", label: "College / Company" },
       { key: "branch", label: "Branch" },
       { key: "year", label: "Year" },
       { key: "weekly_hours", label: "Hrs/Wk" },
       { key: "resume_url", label: "Resume Link" },
-      { key: "opening_title", label: "Track" },
       { key: "skills", label: "Skills" },
       { key: "outcome_tag", label: "Outcome" },
       { key: "status_note", label: "Status Note" },
@@ -102,7 +100,7 @@ const SUBMISSION_TABS: Array<{
   },
   {
     type: "early_access",
-    label: "Early-Access Signups",
+    label: "Eternal Platform Updates",
     columns: [{ key: "email", label: "Email" }],
   },
 ];
@@ -135,7 +133,7 @@ function getRowSubtitle(type: SubmissionType, row: SubmissionRow): string {
     }`;
   }
   if (type === "quote") {
-    return `${String(row.budget_range || "")} · ${String(row.timeline || "")} · ${String(row.email || "")}`;
+    return `${String(row.email || "")}${row.phone ? ` · ${String(row.phone)}` : ""}`;
   }
   if (type === "project_inquiry") {
     return `${String(row.inquiry_intent || "")} · ${String(row.email || "")} · ${String(row.phone || "")}`;
@@ -143,12 +141,12 @@ function getRowSubtitle(type: SubmissionType, row: SubmissionRow): string {
   if (type === "workshop_booking") {
     return `${String(row.contact_person || "")} · ${String(row.student_count || 0)} students · Pref: ${String(row.preferred_date || "")}`;
   }
-  if (type === "internship_application") {
-    return `${String(row.college || "")} · ${String(row.branch || "")} · ${String(row.year || "")}${
+  if (type === "career_application") {
+    return `${String(row.opening_title || "General Application")} · ${String(row.college || "")} · ${String(row.branch || "")}${
       row.outcome_tag ? ` · ${String(row.outcome_tag)}` : ""
     }`;
   }
-  return "AI Engineering Platform early-access list";
+  return "Eternal Platform updates list";
 }
 
 interface SubmissionsInboxProps {
@@ -238,7 +236,7 @@ export function SubmissionsInbox({
     extras?: {
       closing_note?: string;
       confirmed_date?: string;
-      outcome_tag?: InternshipOutcome;
+      outcome_tag?: CareerOutcome;
     }
   ): Promise<boolean> => {
     const previousList = data[activeType] ?? [];
@@ -311,7 +309,7 @@ export function SubmissionsInbox({
   const handleConfirmCloseModal = async (payload: {
     closing_note: string;
     confirmed_date?: string;
-    outcome_tag?: InternshipOutcome;
+    outcome_tag?: CareerOutcome;
   }) => {
     if (!closeModalRow || closingBusy) return;
     setClosingBusy(true);
@@ -327,7 +325,7 @@ export function SubmissionsInbox({
     payload: {
       confirmed_date?: string;
       status_note?: string;
-      outcome_tag?: InternshipOutcome;
+      outcome_tag?: CareerOutcome;
     }
   ): Promise<boolean> => {
     const previousList = data[activeType] ?? [];
@@ -693,7 +691,7 @@ export function SubmissionsInbox({
         }
         defaultConfirmedDate={String(closeModalRow?.confirmed_date ?? "")}
         defaultOutcomeTag={
-          (closeModalRow?.outcome_tag as InternshipOutcome) ?? ""
+          (closeModalRow?.outcome_tag as CareerOutcome) ?? ""
         }
         submitting={closingBusy}
         onConfirm={handleConfirmCloseModal}

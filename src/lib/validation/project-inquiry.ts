@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PROJECT_INQUIRY_INTENT_VALUES } from "@/config/form-options";
 import {
   emailSchema,
   nameSchema,
@@ -8,11 +9,7 @@ import {
   spamFields,
 } from "./helpers";
 
-export const PROJECT_INQUIRY_INTENTS = [
-  "Buy Ready Project",
-  "Customize This Project",
-  "Demo / Pricing Info",
-] as const;
+export const PROJECT_INQUIRY_INTENTS = PROJECT_INQUIRY_INTENT_VALUES;
 
 export const projectInquiryFormSchema = z.object({
   type: z.literal("project_inquiry"),

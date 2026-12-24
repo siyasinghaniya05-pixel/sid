@@ -1,5 +1,9 @@
 import { z } from "zod";
 import {
+  CAREER_ROLE_TYPE_VALUES,
+  CAREER_WORK_MODE_VALUES,
+} from "@/config/form-options";
+import {
   emailSchema,
   httpsUrlSchema,
   isDateNotPast,
@@ -27,6 +31,13 @@ export const projectInputSchema = z.object({
     "Description must be 10 to 200 characters",
     "Description cannot exceed 200 characters"
   ),
+  keywords: z
+    .array(sanitizedString(1, 50))
+    .optional()
+    .default([])
+    .refine((arr) => arr.join(", ").length <= 200, {
+      message: "Keywords total length cannot exceed 200 characters",
+    }),
   media_url: sanitizedString(1, 1000, "Project media is required"),
   media_type: z.enum(["image", "video"]).default("image"),
   display_order: z.coerce.number().int().min(0).default(0),
@@ -66,15 +77,20 @@ export const workshopQuoteInputSchema = z.object({
   display_order: z.coerce.number().int().min(0).default(0),
 });
 
-export const internshipOpeningInputSchema = z.object({
+export const careerOpeningInputSchema = z.object({
   title: sanitizedString(
     3,
     160,
     "Opening title is required (3 to 160 characters)"
   ),
-  domain: sanitizedString(2, 100, "Domain is required"),
-  duration: sanitizedString(2, 60).default("6 Months"),
-  mode: sanitizedString(2, 80).default("Hybrid / Remote"),
+  type: z.enum(CAREER_ROLE_TYPE_VALUES, {
+    error: "Please select a role type",
+  }),
+  mode: z.enum(CAREER_WORK_MODE_VALUES, {
+    error: "Please select a work mode",
+  }),
+  domain: sanitizedString(1, 100).optional().default("Engineering"),
+  duration: sanitizedString(1, 60).optional().default("Flexible"),
   description: sanitizedString(
     10,
     1000,
@@ -86,7 +102,7 @@ export const internshipOpeningInputSchema = z.object({
     .refine(isDateNotPast, {
       message: "Deadline must be today or a future date",
     }),
-  skills_required: z.array(sanitizedString(1, 60)).default([]),
+  skills_required: z.array(sanitizedString(1, 60)).optional().default([]),
   is_open: z.boolean().default(true),
   display_order: z.coerce.number().int().min(0).default(0),
 });
@@ -96,11 +112,11 @@ export const SUBMISSION_TYPES = [
   "quote",
   "project_inquiry",
   "workshop_booking",
-  "internship_application",
+  "career_application",
   "early_access",
 ] as const;
 
-export const INTERNSHIP_OUTCOMES = [
+export const CAREER_OUTCOMES = [
   "",
   "Selected",
   "Not selected",
@@ -148,7 +164,7 @@ export const submissionStatusSchema = z.object({
   status: z.enum(["New", "Contacted", "Closed"]),
   closing_note: optionalShortNoteSchema,
   confirmed_date: optionalDateSchema,
-  outcome_tag: z.enum(INTERNSHIP_OUTCOMES).optional().default(""),
+  outcome_tag: z.enum(CAREER_OUTCOMES).optional().default(""),
   status_note: optionalShortNoteSchema,
 });
 
@@ -158,7 +174,7 @@ export const submissionExtrasSchema = z.object({
   action: z.literal("update_extras"),
   confirmed_date: optionalDateSchema,
   status_note: optionalShortNoteSchema,
-  outcome_tag: z.enum(INTERNSHIP_OUTCOMES).optional(),
+  outcome_tag: z.enum(CAREER_OUTCOMES).optional(),
 });
 
 export const submissionNoteInputSchema = z.object({

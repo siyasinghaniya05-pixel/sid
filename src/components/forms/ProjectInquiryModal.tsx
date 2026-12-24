@@ -6,8 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Send } from "lucide-react";
 import type { Project } from "@/types/database";
+import { PROJECT_INQUIRY_INTENT_OPTIONS } from "@/config/form-options";
 import {
-  PROJECT_INQUIRY_INTENTS,
   projectInquiryFormSchema,
   type ProjectInquiryFormValues,
 } from "@/lib/validation";
@@ -24,10 +24,7 @@ interface ProjectInquiryModalProps {
   onClose: () => void;
 }
 
-const INTENT_OPTIONS = PROJECT_INQUIRY_INTENTS.map((i) => ({
-  value: i,
-  label: i,
-}));
+const INTENT_OPTIONS = [...PROJECT_INQUIRY_INTENT_OPTIONS];
 
 export function ProjectInquiryModal({
   project,

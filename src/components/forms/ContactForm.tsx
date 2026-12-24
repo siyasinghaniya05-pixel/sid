@@ -7,11 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Send } from "lucide-react";
 import type { ContactHelpTopic } from "@/types/database";
-import {
-  HELP_TOPICS,
-  contactFormSchema,
-  type ContactFormValues,
-} from "@/lib/validation";
+import { CONTACT_HELP_TOPIC_OPTIONS } from "@/config/form-options";
+import { contactFormSchema, type ContactFormValues } from "@/lib/validation";
 import { submitPublicForm } from "@/lib/submit-form";
 import { Button } from "@/components/ui/Button";
 import { FormField, Input, Textarea } from "@/components/ui/FormField";
@@ -23,11 +20,12 @@ const TOPIC_MAP: Record<string, ContactHelpTopic> = {
   "custom-project": "Build a Custom Project",
   "ready-project": "Buy a Ready Project",
   workshop: "Book a Workshop",
-  internship: "Apply for Internship",
+  careers: "Careers / Join Us",
+  internship: "Careers / Join Us",
   other: "Other",
 };
 
-const HELP_OPTIONS = HELP_TOPICS.map((t) => ({ value: t, label: t }));
+const HELP_OPTIONS = [...CONTACT_HELP_TOPIC_OPTIONS];
 
 export function ContactForm() {
   const searchParams = useSearchParams();
@@ -259,7 +257,7 @@ export function ContactForm() {
               id="contact-message"
               rows={4}
               maxLength={1000}
-              placeholder="Tell us about your project"
+              placeholder="Tell us about your project, workshop request, or career question"
               hasError={!!errors.message}
               {...register("message")}
             />

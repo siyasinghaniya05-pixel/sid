@@ -5,7 +5,7 @@ import { ShieldAlert } from "lucide-react";
 import { getAuthenticatedAdmin } from "@/lib/supabase/server";
 import { getDefaultSiteSettings } from "@/lib/supabase/public";
 import type {
-  InternshipOpening,
+  CareerOpening,
   Project,
   SiteSettings,
   SubmissionType,
@@ -102,7 +102,7 @@ export default async function AdminPage({
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false }),
     supabase
-      .from("internship_openings")
+      .from("career_openings")
       .select("*")
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false }),
@@ -124,7 +124,7 @@ export default async function AdminPage({
       .select("*")
       .order("created_at", { ascending: false }),
     supabase
-      .from("internship_applications")
+      .from("career_applications")
       .select("*")
       .order("created_at", { ascending: false }),
     supabase
@@ -138,7 +138,7 @@ export default async function AdminPage({
     quote: (quoteReqRes.data ?? []) as SubmissionRow[],
     project_inquiry: (projectInqRes.data ?? []) as SubmissionRow[],
     workshop_booking: (workshopBookRes.data ?? []) as SubmissionRow[],
-    internship_application: (internAppRes.data ?? []) as SubmissionRow[],
+    career_application: (internAppRes.data ?? []) as SubmissionRow[],
     early_access: (earlyAccessRes.data ?? []) as SubmissionRow[],
   };
 
@@ -148,7 +148,7 @@ export default async function AdminPage({
       projects={(projectsRes.data ?? []) as Project[]}
       workshopPhotos={(photosRes.data ?? []) as WorkshopPhoto[]}
       workshopQuotes={(quotesRes.data ?? []) as WorkshopQuote[]}
-      internshipOpenings={(openingsRes.data ?? []) as InternshipOpening[]}
+      careerOpenings={(openingsRes.data ?? []) as CareerOpening[]}
       submissions={submissions}
       siteSettings={
         (settingsRes.data as SiteSettings | null) ?? getDefaultSiteSettings()

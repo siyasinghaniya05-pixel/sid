@@ -33,7 +33,7 @@ const campusProgramItems = [
   {
     icon: Compass,
     title: "Career Guidance",
-    desc: "Clear roadmaps for capstone projects, R&D portfolios, and six-month engineering studio internships.",
+    desc: "Clear roadmaps for capstone projects, R&D portfolios, and hands-on engineering careers.",
   },
 ];
 

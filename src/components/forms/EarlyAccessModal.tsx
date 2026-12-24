@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Sparkles } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import {
   earlyAccessFormSchema,
   type EarlyAccessFormValues,
@@ -67,7 +68,7 @@ export function EarlyAccessModal({ open, onClose }: EarlyAccessModalProps) {
       const res = await submitPublicForm(values);
       const msg = res.duplicate
         ? "You're already on the list"
-        : "You're on the Early Access List!";
+        : "You're on the updates list!";
       setSentPhase(true);
       showToast(msg, res.duplicate ? "info" : "success");
       window.setTimeout(() => {
@@ -77,7 +78,7 @@ export function EarlyAccessModal({ open, onClose }: EarlyAccessModalProps) {
       }, 450);
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Failed to join early access.";
+        err instanceof Error ? err.message : "Failed to join updates list.";
       setServerError(msg);
       showToast(msg, "error");
     }
@@ -87,8 +88,8 @@ export function EarlyAccessModal({ open, onClose }: EarlyAccessModalProps) {
     <Modal
       open={open}
       onClose={handleClose}
-      title="AI Engineering Platform — Early Access"
-      subtitle="Leave your email to get product milestones, demo invites, and early-access updates."
+      title={`${siteConfig.eternalPlatform.name} — ${siteConfig.eternalPlatform.ctaLabel}`}
+      subtitle={`${siteConfig.eternalPlatform.line} Leave your email to receive updates.`}
     >
       <AnimatePresence mode="wait">
         {successMessage ? (
@@ -107,8 +108,8 @@ export function EarlyAccessModal({ open, onClose }: EarlyAccessModalProps) {
               {successMessage}
             </h4>
             <p className="text-sm text-[#6B5848] max-w-sm mx-auto">
-              We’ll notify you when early previews of our voice-and-gesture AI
-              engineering workspace open up.
+              We’ll notify you when updates for{" "}
+              {siteConfig.eternalPlatform.name} are ready.
             </p>
             <Button onClick={handleClose} variant="navy">
               Close

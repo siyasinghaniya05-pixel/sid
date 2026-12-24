@@ -12,7 +12,7 @@ const TABLE_MAP: Record<SubmissionType, string> = {
   quote: "quote_requests",
   project_inquiry: "project_inquiries",
   workshop_booking: "workshop_bookings",
-  internship_application: "internship_applications",
+  career_application: "career_applications",
   early_access: "early_access_signups",
 };
 
@@ -64,7 +64,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
   }
 
-  // Handle per-type metadata updates (workshop confirmed_date, internship status_note / outcome_tag)
+  // Handle per-type metadata updates (workshop confirmed_date, career status_note / outcome_tag)
   if (body?.action === "update_extras") {
     const parsedExtras = submissionExtrasSchema.safeParse(body);
     if (!parsedExtras.success) {
@@ -81,7 +81,7 @@ export async function PATCH(request: Request) {
 
     if (type === "workshop_booking") {
       updates.confirmed_date = confirmed_date || null;
-    } else if (type === "internship_application") {
+    } else if (type === "career_application") {
       updates.status_note = status_note;
       if (outcome_tag !== undefined) {
         updates.outcome_tag = outcome_tag;
@@ -157,7 +157,7 @@ export async function PATCH(request: Request) {
     if (type === "workshop_booking" && confirmed_date) {
       updates.confirmed_date = confirmed_date;
     }
-    if (type === "internship_application" && outcome_tag !== undefined) {
+    if (type === "career_application" && outcome_tag !== undefined) {
       updates.outcome_tag = outcome_tag;
     }
   }

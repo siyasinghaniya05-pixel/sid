@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CONTACT_HELP_TOPIC_VALUES } from "@/config/form-options";
 import {
   emailSchema,
   nameSchema,
@@ -7,13 +8,7 @@ import {
   spamFields,
 } from "./helpers";
 
-export const HELP_TOPICS = [
-  "Build a Custom Project",
-  "Buy a Ready Project",
-  "Book a Workshop",
-  "Apply for Internship",
-  "Other",
-] as const;
+export const HELP_TOPICS = CONTACT_HELP_TOPIC_VALUES;
 
 export const contactFormSchema = z.object({
   type: z.literal("contact"),

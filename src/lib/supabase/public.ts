@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type {
-  InternshipOpening,
+  CareerOpening,
   Project,
   SiteSettings,
   WorkshopPhoto,
@@ -87,20 +87,20 @@ export async function getWorkshopContent(): Promise<{
   }
 }
 
-export async function getOpenInternships(): Promise<InternshipOpening[]> {
+export async function getOpenCareers(): Promise<CareerOpening[]> {
   const client = createSupabaseAnonClient();
   if (!client) return [];
 
   try {
     const { data, error } = await client
-      .from("internship_openings")
+      .from("career_openings")
       .select("*")
       .eq("is_open", true)
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false });
 
     if (error || !data) return [];
-    return data as InternshipOpening[];
+    return data as CareerOpening[];
   } catch {
     return [];
   }

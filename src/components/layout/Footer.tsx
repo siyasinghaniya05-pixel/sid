@@ -93,7 +93,7 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
           <p className="text-sm text-[#F7F1E8]/80 leading-relaxed">
             Applied engineering and AI studio delivering custom hardware and
             software builds, ready-to-use projects, free campus workshops, and
-            6-month internships.
+            careers.
           </p>
         </div>
 

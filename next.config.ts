@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/internships",
+        destination: "/careers",
+        statusCode: 301,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

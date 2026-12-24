@@ -56,6 +56,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
   const [title, setTitle] = useState("");
   const [branch, setBranch] = useState<ProjectBranch>("CS/AI");
   const [description, setDescription] = useState("");
+  const [keywordsText, setKeywordsText] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
   const [mediaType, setMediaType] = useState<MediaType>("image");
   const [isPublished, setIsPublished] = useState(true);
@@ -74,6 +75,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
     setTitle("");
     setBranch("CS/AI");
     setDescription("");
+    setKeywordsText("");
     setMediaUrl("");
     setMediaType("image");
     setIsPublished(true);
@@ -87,6 +89,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
     setTitle(p.title);
     setBranch(p.branch);
     setDescription(p.description);
+    setKeywordsText((p.keywords ?? []).join(", "));
     setMediaUrl(p.media_url);
     setMediaType(p.media_type);
     setIsPublished(p.is_published);
@@ -134,10 +137,16 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
     setFeedback(null);
     setFieldErrors({});
 
+    const parsedKeywords = keywordsText
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean);
+
     const candidate = {
       title,
       branch,
       description,
+      keywords: parsedKeywords,
       media_url: mediaUrl,
       media_type: mediaType,
       is_published: isPublished,
@@ -153,6 +162,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
         title: errs.title?.[0] ?? "",
         branch: errs.branch?.[0] ?? "",
         description: errs.description?.[0] ?? "",
+        keywords: errs.keywords?.[0] ?? "",
         media_url: errs.media_url?.[0] ?? "",
       });
       return;
@@ -352,6 +362,24 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
               hasError={!!fieldErrors.description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Concise overview of what this project delivers"
+            />
+          </FormField>
+
+          <FormField
+            label="Keywords"
+            htmlFor="adm-proj-keywords"
+            optional
+            hint="Comma-separated keywords for search"
+            counter={`${keywordsText.trim().length} / 200`}
+            error={fieldErrors.keywords}
+          >
+            <Input
+              id="adm-proj-keywords"
+              maxLength={200}
+              value={keywordsText}
+              hasError={!!fieldErrors.keywords}
+              onChange={(e) => setKeywordsText(e.target.value)}
+              placeholder="esp32, mqtt, iot, robotics"
             />
           </FormField>
 

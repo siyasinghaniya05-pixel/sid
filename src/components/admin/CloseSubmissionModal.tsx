@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
-import type { InternshipOutcome, SubmissionType } from "@/types/database";
+import type { CareerOutcome, SubmissionType } from "@/types/database";
 import { sanitizeText } from "@/lib/validation";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
@@ -13,12 +13,12 @@ interface CloseSubmissionModalProps {
   submissionType: SubmissionType;
   submissionLabel: string;
   defaultConfirmedDate?: string;
-  defaultOutcomeTag?: InternshipOutcome;
+  defaultOutcomeTag?: CareerOutcome;
   submitting: boolean;
   onConfirm: (payload: {
     closing_note: string;
     confirmed_date?: string;
-    outcome_tag?: InternshipOutcome;
+    outcome_tag?: CareerOutcome;
   }) => void;
   onCancel: () => void;
 }
@@ -36,7 +36,7 @@ export function CloseSubmissionModal({
   const [closingNote, setClosingNote] = useState("");
   const [confirmedDate, setConfirmedDate] = useState(defaultConfirmedDate);
   const [outcomeTag, setOutcomeTag] =
-    useState<InternshipOutcome>(defaultOutcomeTag);
+    useState<CareerOutcome>(defaultOutcomeTag);
   const [noteError, setNoteError] = useState("");
 
   const handleSubmit = (e: FormEvent) => {
@@ -53,7 +53,7 @@ export function CloseSubmissionModal({
       confirmed_date:
         submissionType === "workshop_booking" ? confirmedDate : undefined,
       outcome_tag:
-        submissionType === "internship_application" ? outcomeTag : undefined,
+        submissionType === "career_application" ? outcomeTag : undefined,
     });
   };
 
@@ -82,7 +82,7 @@ export function CloseSubmissionModal({
           </FormField>
         )}
 
-        {submissionType === "internship_application" && (
+        {submissionType === "career_application" && (
           <FormField
             label="Outcome Tag"
             htmlFor="close-outcome-tag"
@@ -92,7 +92,7 @@ export function CloseSubmissionModal({
               id="close-outcome-tag"
               value={outcomeTag}
               onChange={(e) =>
-                setOutcomeTag(e.target.value as InternshipOutcome)
+                setOutcomeTag(e.target.value as CareerOutcome)
               }
             >
               <option value="">No outcome tag</option>

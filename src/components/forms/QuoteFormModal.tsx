@@ -1,21 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Send } from "lucide-react";
-import {
-  BUDGET_RANGES,
-  QUOTE_TIMELINES,
-  quoteFormSchema,
-  type QuoteFormValues,
-} from "@/lib/validation";
+import { quoteFormSchema, type QuoteFormValues } from "@/lib/validation";
 import { submitPublicForm } from "@/lib/submit-form";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { FormField, Input, Textarea } from "@/components/ui/FormField";
-import { AnimatedSelect } from "@/components/ui/AnimatedSelect";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -23,9 +17,6 @@ interface QuoteFormModalProps {
   open: boolean;
   onClose: () => void;
 }
-
-const BUDGET_OPTIONS = BUDGET_RANGES.map((b) => ({ value: b, label: b }));
-const TIMELINE_OPTIONS = QUOTE_TIMELINES.map((t) => ({ value: t, label: t }));
 
 export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
   const shouldReduceMotion = useReducedMotion();
@@ -52,8 +43,6 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
       email: "",
       phone: "",
       problem_statement: "",
-      budget_range: undefined,
-      timeline: undefined,
       website: "",
       loaded_at: 0,
     },
@@ -81,7 +70,7 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
     try {
       await submitPublicForm(values);
       setSentPhase(true);
-      showToast("Quote request sent!");
+      showToast("Project request submitted!");
       window.setTimeout(() => {
         setSentPhase(false);
         setSubmitted(true);
@@ -89,7 +78,7 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
       }, 450);
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Failed to submit quote request.";
+        err instanceof Error ? err.message : "Failed to submit project request.";
       setServerError(msg);
       showToast(msg, "error");
     }
@@ -99,8 +88,8 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
     <Modal
       open={open}
       onClose={handleClose}
-      title="Request a Custom Project Quote"
-      subtitle="Tell us about your problem statement and goals. We’ll respond with scope and timeline options."
+      title="Build a Project"
+      subtitle="Submit your details and problem statement. We will connect over a call or Zoom."
       maxWidthClass="max-w-xl"
     >
       <AnimatePresence mode="wait">
@@ -117,11 +106,11 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
               <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
             </div>
             <h4 className="font-heading text-xl font-bold text-[#2B1A12]">
-              Quote Request Received
+              Project Request Received
             </h4>
             <p className="text-sm text-[#6B5848] max-w-md mx-auto">
-              Thank you for sharing your problem statement. Our engineering team
-              will review your requirements and get back to you shortly.
+              Thanks. We will contact you shortly to connect over a call or
+              Zoom.
             </p>
             <Button onClick={handleClose} variant="navy">
               Done
@@ -222,58 +211,6 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
               />
             </FormField>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField
-                label="Estimated Budget Range"
-                htmlFor="quote-budget"
-                required
-                error={errors.budget_range?.message}
-                shakeKey={submitCount}
-              >
-                <Controller
-                  control={control}
-                  name="budget_range"
-                  render={({ field }) => (
-                    <AnimatedSelect
-                      id="quote-budget"
-                      ref={field.ref}
-                      value={field.value ?? ""}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      options={BUDGET_OPTIONS}
-                      placeholder="Select budget range"
-                      hasError={!!errors.budget_range}
-                    />
-                  )}
-                />
-              </FormField>
-
-              <FormField
-                label="Target Timeline"
-                htmlFor="quote-timeline"
-                required
-                error={errors.timeline?.message}
-                shakeKey={submitCount}
-              >
-                <Controller
-                  control={control}
-                  name="timeline"
-                  render={({ field }) => (
-                    <AnimatedSelect
-                      id="quote-timeline"
-                      ref={field.ref}
-                      value={field.value ?? ""}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      options={TIMELINE_OPTIONS}
-                      placeholder="Select timeline"
-                      hasError={!!errors.timeline}
-                    />
-                  )}
-                />
-              </FormField>
-            </div>
-
             {serverError && (
               <p
                 role="alert"
@@ -290,7 +227,7 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
               <SubmitButton
                 isSubmitting={isSubmitting}
                 isSent={sentPhase}
-                idleLabel="Submit Quote Request"
+                idleLabel="Submit Project Request"
                 submittingLabel="Submitting..."
                 size="md"
                 idleIcon={<Send className="h-4 w-4" aria-hidden="true" />}

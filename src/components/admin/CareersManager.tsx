@@ -3,34 +3,43 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Edit2, Loader2, Plus, Trash2 } from "lucide-react";
-import type { InternshipOpening } from "@/types/database";
-import { internshipOpeningInputSchema } from "@/lib/validation";
+import type {
+  CareerOpening,
+  CareerRoleType,
+  CareerWorkMode,
+} from "@/types/database";
+import {
+  CAREER_ROLE_TYPE_VALUES,
+  CAREER_WORK_MODE_VALUES,
+} from "@/config/form-options";
+import { careerOpeningInputSchema } from "@/lib/validation";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { AnimatedCheckbox } from "@/components/ui/AnimatedCheckbox";
 import { useToast } from "@/components/ui/ToastProvider";
-import { FormField, Input, Textarea } from "@/components/ui/FormField";
+import {
+  FormField,
+  Input,
+  Select,
+  Textarea,
+} from "@/components/ui/FormField";
 
-export function InternshipsManager({
+export function CareersManager({
   initialOpenings,
 }: {
-  initialOpenings: InternshipOpening[];
+  initialOpenings: CareerOpening[];
 }) {
   const shouldReduceMotion = useReducedMotion();
   const { showToast } = useToast();
 
-  const [openings, setOpenings] =
-    useState<InternshipOpening[]>(initialOpenings);
+  const [openings, setOpenings] = useState<CareerOpening[]>(initialOpenings);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
-  const [domain, setDomain] = useState("");
-  const [duration, setDuration] = useState("6 Months");
-  const [mode, setMode] = useState("Hybrid / Remote");
+  const [roleType, setRoleType] = useState<CareerRoleType>("Internship");
+  const [mode, setMode] = useState<CareerWorkMode>("Hybrid");
   const [deadline, setDeadline] = useState("");
   const [description, setDescription] = useState("");
-  const [skillsText, setSkillsText] = useState("");
   const [isOpen, setIsOpen] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -45,26 +54,26 @@ export function InternshipsManager({
   const resetForm = () => {
     setEditingId(null);
     setTitle("");
-    setDomain("");
-    setDuration("6 Months");
-    setMode("Hybrid / Remote");
+    setRoleType("Internship");
+    setMode("Hybrid");
     setDeadline("");
     setDescription("");
-    setSkillsText("");
     setIsOpen(true);
     setFieldErrors({});
     setShowForm(false);
   };
 
-  const startEdit = (item: InternshipOpening) => {
+  const startEdit = (item: CareerOpening) => {
     setEditingId(item.id);
     setTitle(item.title);
-    setDomain(item.domain);
-    setDuration(item.duration);
-    setMode(item.mode);
+    setRoleType(item.type || "Internship");
+    setMode(
+      (CAREER_WORK_MODE_VALUES as readonly string[]).includes(item.mode)
+        ? item.mode
+        : "Hybrid"
+    );
     setDeadline(item.deadline || "");
     setDescription(item.description);
-    setSkillsText(item.skills_required.join(", "));
     setIsOpen(item.is_open);
     setFieldErrors({});
     setShowForm(true);
@@ -77,19 +86,12 @@ export function InternshipsManager({
     setFeedback(null);
     setFieldErrors({});
 
-    const skills = skillsText
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const parsed = internshipOpeningInputSchema.safeParse({
+    const parsed = careerOpeningInputSchema.safeParse({
       title,
-      domain,
-      duration,
+      type: roleType,
       mode,
       deadline,
       description,
-      skills_required: skills,
       is_open: isOpen,
       display_order: editingId ? undefined : openings.length + 1,
     });
@@ -98,7 +100,8 @@ export function InternshipsManager({
       const errs = parsed.error.flatten().fieldErrors;
       setFieldErrors({
         title: errs.title?.[0] ?? "",
-        domain: errs.domain?.[0] ?? "",
+        type: errs.type?.[0] ?? "",
+        mode: errs.mode?.[0] ?? "",
         deadline: errs.deadline?.[0] ?? "",
         description: errs.description?.[0] ?? "",
       });
@@ -107,7 +110,7 @@ export function InternshipsManager({
 
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/internships", {
+      const res = await fetch("/api/admin/careers", {
         method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -122,11 +125,11 @@ export function InternshipsManager({
         setOpenings((prev) =>
           prev.map((o) => (o.id === editingId ? data.opening : o))
         );
-        setFeedback({ type: "success", text: "Internship opening updated." });
+        setFeedback({ type: "success", text: "Career opening updated." });
         showToast("Opening updated!");
       } else {
         setOpenings((prev) => [...prev, data.opening]);
-        setFeedback({ type: "success", text: "Internship opening created." });
+        setFeedback({ type: "success", text: "Career opening created." });
         showToast("Opening created!");
       }
       resetForm();
@@ -139,8 +142,8 @@ export function InternshipsManager({
     }
   };
 
-  const handleToggleOpen = async (item: InternshipOpening) => {
-    const res = await fetch("/api/admin/internships", {
+  const handleToggleOpen = async (item: CareerOpening) => {
+    const res = await fetch("/api/admin/careers", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: item.id, is_open: !item.is_open }),
@@ -155,9 +158,9 @@ export function InternshipsManager({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Delete this internship opening?")) return;
+    if (!window.confirm("Delete this career opening?")) return;
     const res = await fetch(
-      `/api/admin/internships?id=${encodeURIComponent(id)}`,
+      `/api/admin/careers?id=${encodeURIComponent(id)}`,
       { method: "DELETE" }
     );
     if (res.ok) {
@@ -172,10 +175,10 @@ export function InternshipsManager({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-heading text-xl font-bold text-[#2B1A12]">
-            Internship Openings ({openings.length})
+            Careers ({openings.length})
           </h2>
           <p className="text-sm text-[#6B5848]">
-            Add, edit, close, or delete tracks displayed on the Internships page.
+            Add, edit, open/close, or delete roles shown on the Careers page.
           </p>
         </div>
 
@@ -211,47 +214,71 @@ export function InternshipsManager({
           noValidate
           className="rounded-[10px] border border-[#DDD0BC] bg-[#F7F1E8] p-5 sm:p-6 space-y-4"
         >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <FormField
               label="Role Title"
-              htmlFor="adm-int-title"
+              htmlFor="adm-car-title"
               required
               error={fieldErrors.title}
             >
               <Input
-                id="adm-int-title"
+                id="adm-car-title"
                 required
                 value={title}
                 hasError={!!fieldErrors.title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Embedded Firmware Intern"
+                placeholder="Embedded Firmware Engineer"
               />
             </FormField>
 
             <FormField
-              label="Domain"
-              htmlFor="adm-int-domain"
+              label="Type"
+              htmlFor="adm-car-type"
               required
-              error={fieldErrors.domain}
+              error={fieldErrors.type}
             >
-              <Input
-                id="adm-int-domain"
-                required
-                value={domain}
-                hasError={!!fieldErrors.domain}
-                onChange={(e) => setDomain(e.target.value)}
-                placeholder="AI & ML, Embedded & ENTC"
-              />
+              <Select
+                id="adm-car-type"
+                value={roleType}
+                hasError={!!fieldErrors.type}
+                onChange={(e) => setRoleType(e.target.value as CareerRoleType)}
+              >
+                {CAREER_ROLE_TYPE_VALUES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+
+            <FormField
+              label="Mode"
+              htmlFor="adm-car-mode"
+              required
+              error={fieldErrors.mode}
+            >
+              <Select
+                id="adm-car-mode"
+                value={mode}
+                hasError={!!fieldErrors.mode}
+                onChange={(e) => setMode(e.target.value as CareerWorkMode)}
+              >
+                {CAREER_WORK_MODE_VALUES.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </Select>
             </FormField>
 
             <FormField
               label="Application Deadline"
-              htmlFor="adm-int-deadline"
+              htmlFor="adm-car-deadline"
               required
               error={fieldErrors.deadline}
             >
               <Input
-                id="adm-int-deadline"
+                id="adm-car-deadline"
                 type="date"
                 required
                 min={todayStr}
@@ -262,66 +289,55 @@ export function InternshipsManager({
             </FormField>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Duration" htmlFor="adm-int-dur" required>
-              <Input
-                id="adm-int-dur"
-                required
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-              />
-            </FormField>
-
-            <FormField label="Work Mode" htmlFor="adm-int-mode" required>
-              <Input
-                id="adm-int-mode"
-                required
-                value={mode}
-                onChange={(e) => setMode(e.target.value)}
-              />
-            </FormField>
-
-            <FormField
-              label="Skills"
-              htmlFor="adm-int-skills"
-              optional
-              hint="Comma-separated"
-            >
-              <Input
-                id="adm-int-skills"
-                value={skillsText}
-                onChange={(e) => setSkillsText(e.target.value)}
-                placeholder="Python, PyTorch, Git"
-              />
-            </FormField>
-          </div>
-
           <FormField
             label="Role Description"
-            htmlFor="adm-int-desc"
+            htmlFor="adm-car-desc"
             required
             hint="10 to 1000 characters"
             counter={`${description.trim().length} / 1000`}
             error={fieldErrors.description}
           >
             <Textarea
-              id="adm-int-desc"
+              id="adm-car-desc"
               required
               rows={3}
               maxLength={1000}
               value={description}
               hasError={!!fieldErrors.description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What the student team will build and learn"
+              placeholder="What the role focuses on and key responsibilities"
             />
           </FormField>
 
-          <AnimatedCheckbox
-            id="adm-int-open"
-            checked={isOpen}
-            onChange={setIsOpen}
-            label="Open for applications"
-          />
+          <div className="flex items-center gap-3 pt-1">
+            <button
+              id="adm-car-open"
+              type="button"
+              role="switch"
+              aria-checked={isOpen}
+              onClick={() => setIsOpen((prev) => !prev)}
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200 cursor-pointer ${
+                isOpen
+                  ? "bg-[#3A6B4C] border-[#3A6B4C]"
+                  : "bg-[#DDD0BC] border-[#C8B9A2]"
+              }`}
+            >
+              <motion.span
+                layout={!shouldReduceMotion}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className={`inline-block h-4 w-4 rounded-full bg-[#FFFBF5] shadow-xs ${
+                  isOpen ? "translate-x-5.5" : "translate-x-1"
+                }`}
+              />
+            </button>
+            <label
+              htmlFor="adm-car-open"
+              onClick={() => setIsOpen((prev) => !prev)}
+              className="text-sm font-medium text-[#2B1A12] cursor-pointer select-none"
+            >
+              Status: {isOpen ? "Open" : "Closed"}
+            </label>
+          </div>
 
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="outline-dark" onClick={resetForm}>
@@ -341,7 +357,6 @@ export function InternshipsManager({
             <motion.div
               key={item.id}
               layout={!shouldReduceMotion}
-              initial={{ opacity: 1 }}
               exit={
                 shouldReduceMotion
                   ? { opacity: 0 }
@@ -350,14 +365,14 @@ export function InternshipsManager({
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-4 shadow-xs"
             >
-              <div className="space-y-1 min-w-0">
+              <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="blue">{item.domain}</Badge>
+                  <Badge variant="amber">{item.type}</Badge>
                   <Badge variant={item.is_open ? "teal" : "slate"}>
                     {item.is_open ? "Open" : "Closed"}
                   </Badge>
                   <span className="text-xs text-[#6B5848]">
-                    {item.duration} · {item.mode} · Deadline: {item.deadline}
+                    {item.mode} · Deadline: {item.deadline}
                   </span>
                 </div>
                 <h4 className="font-bold text-[#2B1A12]">{item.title}</h4>
@@ -366,22 +381,24 @@ export function InternshipsManager({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <button
                   type="button"
                   role="switch"
                   aria-checked={item.is_open}
                   aria-label={item.is_open ? "Close opening" : "Reopen opening"}
                   onClick={() => handleToggleOpen(item)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${
-                    item.is_open ? "bg-[#3A6B4C]" : "bg-[#DDD0BC]"
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200 cursor-pointer ${
+                    item.is_open
+                      ? "bg-[#3A6B4C] border-[#3A6B4C]"
+                      : "bg-[#DDD0BC] border-[#C8B9A2]"
                   }`}
                 >
                   <motion.span
                     layout={!shouldReduceMotion}
                     transition={{ duration: 0.18, ease: "easeOut" }}
-                    className={`h-5 w-5 rounded-full bg-[#FFFBF5] shadow-xs ${
-                      item.is_open ? "ml-auto" : "mr-auto"
+                    className={`inline-block h-4 w-4 rounded-full bg-[#FFFBF5] shadow-xs ${
+                      item.is_open ? "translate-x-5.5" : "translate-x-1"
                     }`}
                   />
                 </button>
@@ -389,7 +406,7 @@ export function InternshipsManager({
                   type="button"
                   aria-label="Edit opening"
                   onClick={() => startEdit(item)}
-                  className="rounded-[4px] border border-[#DDD0BC] p-2 text-[#6B5848] hover:bg-[#EDE3D3] hover:text-[#5C3A21] cursor-pointer"
+                  className="rounded-[4px] border border-[#DDD0BC] p-2 text-[#6B5848] hover:bg-[#EDE3D3] hover:text-[#2B1A12] cursor-pointer"
                 >
                   <Edit2 className="h-4 w-4" />
                 </button>

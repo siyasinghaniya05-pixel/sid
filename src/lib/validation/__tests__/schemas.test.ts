@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   adminLoginSchema,
+  careerApplicationFormSchema,
+  careerOpeningInputSchema,
   contactFormSchema,
   earlyAccessFormSchema,
-  internshipApplicationFormSchema,
-  internshipOpeningInputSchema,
   isValidStatusTransition,
   normalizePhone,
   projectInputSchema,
@@ -94,17 +94,15 @@ describe("quoteFormSchema", () => {
     email: "rohan@company.com",
     phone: "9876543210",
     problem_statement: "We need an edge-AI camera system for PCB defect detection.",
-    budget_range: "₹25,000 – ₹75,000 / $300–$900" as const,
-    timeline: "2–4 weeks" as const,
     website: "",
     loaded_at: 1000,
   };
 
-  it("accepts valid quote request", () => {
+  it("accepts valid Build a Project request", () => {
     expect(quoteFormSchema.safeParse(valid).success).toBe(true);
   });
 
-  it("rejects whitespace-only, script-only, too-short, too-long problem statements, and invalid enums", () => {
+  it("rejects whitespace-only, script-only, too-short, and too-long problem statements", () => {
     expect(
       quoteFormSchema.safeParse({ ...valid, problem_statement: "   " }).success
     ).toBe(false);
@@ -117,12 +115,6 @@ describe("quoteFormSchema", () => {
     expect(
       quoteFormSchema.safeParse({ ...valid, problem_statement: "a".repeat(2001) })
         .success
-    ).toBe(false);
-    expect(
-      quoteFormSchema.safeParse({ ...valid, budget_range: "Free" }).success
-    ).toBe(false);
-    expect(
-      quoteFormSchema.safeParse({ ...valid, timeline: "Tomorrow" }).success
     ).toBe(false);
   });
 });
@@ -231,9 +223,9 @@ describe("workshopBookingFormSchema", () => {
   });
 });
 
-describe("internshipApplicationFormSchema", () => {
+describe("careerApplicationFormSchema", () => {
   const valid = {
-    type: "internship_application" as const,
+    type: "career_application" as const,
     name: "Siddharth Rao",
     email: "sid@college.edu",
     phone: "9876543210",
@@ -243,36 +235,41 @@ describe("internshipApplicationFormSchema", () => {
     skills: "Python, TypeScript, React, PyTorch",
     weekly_hours: 20,
     resume_url: "https://drive.google.com/file/d/123",
-    opening_title: "General Track",
+    opening_title: "General Application",
     website: "",
     loaded_at: 1000,
   };
 
-  it("accepts valid internship application with optional https resume", () => {
-    expect(internshipApplicationFormSchema.safeParse(valid).success).toBe(true);
+  it("accepts valid career application including optional year, weekly hours, and https resume", () => {
+    expect(careerApplicationFormSchema.safeParse(valid).success).toBe(true);
     expect(
-      internshipApplicationFormSchema.safeParse({ ...valid, resume_url: "" }).success
+      careerApplicationFormSchema.safeParse({
+        ...valid,
+        year: "",
+        weekly_hours: "",
+        resume_url: "",
+      }).success
     ).toBe(true);
   });
 
   it("rejects non-https resume URL, out-of-range weekly hours, and invalid branch/year", () => {
     expect(
-      internshipApplicationFormSchema.safeParse({
+      careerApplicationFormSchema.safeParse({
         ...valid,
         resume_url: "http://example.com/resume.pdf",
       }).success
     ).toBe(false);
     expect(
-      internshipApplicationFormSchema.safeParse({ ...valid, weekly_hours: 0 }).success
+      careerApplicationFormSchema.safeParse({ ...valid, weekly_hours: 0 }).success
     ).toBe(false);
     expect(
-      internshipApplicationFormSchema.safeParse({ ...valid, weekly_hours: 61 }).success
+      careerApplicationFormSchema.safeParse({ ...valid, weekly_hours: 61 }).success
     ).toBe(false);
     expect(
-      internshipApplicationFormSchema.safeParse({ ...valid, branch: "Civil" }).success
+      careerApplicationFormSchema.safeParse({ ...valid, branch: "Civil" }).success
     ).toBe(false);
     expect(
-      internshipApplicationFormSchema.safeParse({ ...valid, year: "5th" }).success
+      careerApplicationFormSchema.safeParse({ ...valid, year: "5th" }).success
     ).toBe(false);
   });
 });
@@ -317,16 +314,16 @@ describe("Admin Schemas", () => {
     ).toBe(true);
   });
 
-  it("enforces project title 3-100, description 10-200, and branch enum", () => {
-    expect(
-      projectInputSchema.safeParse({
-        title: "AI Kit",
-        branch: "CS/AI",
-        description: "A valid short project description.",
-        media_url: "/images/projects/cs-vision.svg",
-        media_type: "image",
-      }).success
-    ).toBe(true);
+  it("enforces project title 3-100, description 10-200, optional keywords, and branch enum", () => {
+    const validProj = projectInputSchema.safeParse({
+      title: "AI Kit",
+      branch: "CS/AI",
+      description: "A valid short project description.",
+      keywords: ["vision", "opencv"],
+      media_url: "/images/projects/cs-vision.svg",
+      media_type: "image",
+    });
+    expect(validProj.success).toBe(true);
 
     expect(
       projectInputSchema.safeParse({
@@ -373,20 +370,22 @@ describe("Admin Schemas", () => {
     ).toBe(false);
   });
 
-  it("enforces internship opening future deadline", () => {
+  it("enforces career opening type, mode, and future deadline", () => {
     expect(
-      internshipOpeningInputSchema.safeParse({
-        title: "AI Intern",
-        domain: "AI & ML",
+      careerOpeningInputSchema.safeParse({
+        title: "AI Engineer",
+        type: "Full-time",
+        mode: "Hybrid",
         description: "Work on computer vision pipelines.",
         deadline: futureDate(-1),
       }).success
     ).toBe(false);
 
     expect(
-      internshipOpeningInputSchema.safeParse({
+      careerOpeningInputSchema.safeParse({
         title: "AI Intern",
-        domain: "AI & ML",
+        type: "Internship",
+        mode: "Remote",
         description: "Work on computer vision pipelines.",
         deadline: futureDate(30),
       }).success
@@ -443,7 +442,7 @@ describe("Admin Schemas", () => {
     expect(isValidStatusTransition("Closed", "Closed")).toBe(false);
 
     const statusParsed = submissionStatusSchema.safeParse({
-      type: "internship_application",
+      type: "career_application",
       id: "11111111-1111-4111-8111-111111111111",
       status: "Closed",
       closing_note: "  <b>Selected</b> after technical trial  ",

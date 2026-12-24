@@ -30,14 +30,12 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
       };
     case "quote":
       return {
-        subject: `[Quote Request] ${payload.name} (${payload.budget_range})`,
+        subject: `[Project Request] ${payload.name}`,
         rows: [
-          ["Type", "Custom Project Quote Request"],
+          ["Type", "Build a Project Request"],
           ["Name", payload.name],
           ["Email", payload.email],
           ["Phone", payload.phone],
-          ["Budget Range", payload.budget_range],
-          ["Timeline", payload.timeline],
           ["Problem Statement", payload.problem_statement],
         ],
       };
@@ -69,28 +67,33 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
           ["Notes", payload.notes || "—"],
         ],
       };
-    case "internship_application":
+    case "career_application":
       return {
-        subject: `[Internship Application] ${payload.name} — ${payload.branch}`,
+        subject: `[Career Application] ${payload.name} — ${payload.opening_title || "General Application"}`,
         rows: [
-          ["Type", "Internship Application"],
-          ["Track / Opening", payload.opening_title || "General Track"],
+          ["Type", "Career Application"],
+          ["Role / Opening", payload.opening_title || "General Application"],
           ["Name", payload.name],
           ["Email", payload.email],
           ["Phone", payload.phone],
-          ["College", payload.college],
+          ["College / Company", payload.college],
           ["Branch", payload.branch],
-          ["Year", payload.year],
+          ["Year", payload.year || "—"],
           ["Skills", payload.skills],
-          ["Weekly Hours", String(payload.weekly_hours)],
+          [
+            "Weekly Hours",
+            payload.weekly_hours !== null && payload.weekly_hours !== undefined
+              ? String(payload.weekly_hours)
+              : "—",
+          ],
           ["Resume Link", payload.resume_url || "—"],
         ],
       };
     case "early_access":
       return {
-        subject: `[AI Platform Early Access] ${payload.email}`,
+        subject: `[${siteConfig.eternalPlatform.name} Updates] ${payload.email}`,
         rows: [
-          ["Type", "AI Engineering Platform Early Access"],
+          ["Type", `${siteConfig.eternalPlatform.name} Updates`],
           ["Email", payload.email],
         ],
       };
