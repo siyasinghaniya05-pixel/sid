@@ -49,7 +49,7 @@ export interface SiteContentConfig {
   homeCta: {
     headline: string;
     primaryCta: string;
-    secondaryCta: string;
+    primaryHref: string;
   };
   workshopsCopy: {
     heroTitle: string;
@@ -110,9 +110,9 @@ export const siteConfig: SiteContentConfig = {
 
   homeCta: {
     headline:
-      "Have a project in mind or want a workshop at your college? Get in touch.",
-    primaryCta: "Get in Touch",
-    secondaryCta: "Book a Workshop",
+      "Have a project in mind or want a workshop at your college?",
+    primaryCta: "Contact Us",
+    primaryHref: "/contact",
   },
 
   workshopsCopy: {

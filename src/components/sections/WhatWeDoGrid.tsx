@@ -39,7 +39,7 @@ export function WhatWeDoGrid() {
                 <h3 className="font-heading text-[22px] leading-[30px] font-semibold text-[#2B1A12]">
                   {item.title}
                 </h3>
-                <p className="text-sm sm:text-[15px] leading-6 text-[#2B1A12]/85 text-pretty">
+                <p className="text-base leading-6 text-[#2B1A12]/85 text-pretty">
                   {item.description}
                 </p>
               </div>

@@ -8,7 +8,6 @@ import { CAREER_ROLE_TYPE_VALUES } from "@/config/form-options";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CareerApplicationForm } from "@/components/forms/CareerApplicationForm";
 import { CareerApplicationModal } from "@/components/forms/CareerApplicationModal";
 
@@ -30,18 +29,11 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
 
   return (
     <>
-      <section className="bg-[#F7F1E8] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-6 space-y-10">
-          <SectionHeading
-            eyebrow="OPENINGS PORTAL"
-            title="Join"
-            accentWord="Us"
-            subtitle="Explore current roles across software, electronics, CAD, and applied AI."
-          />
-
+      <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+        <div className="mx-auto max-w-7xl px-6 space-y-6 lg:space-y-8">
           {openings.length === 0 ? (
-            <div className="space-y-8">
-              <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-7 text-center shadow-[0_2px_10px_rgba(43,26,18,0.04)]">
+            <div className="space-y-6">
+              <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-5 sm:p-6 text-center shadow-[0_2px_10px_rgba(43,26,18,0.04)]">
                 <p className="text-base font-semibold text-[#2B1A12]">
                   No openings right now. Send us your details and we will
                   contact you when a role opens.
@@ -63,11 +55,11 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
           ) : (
             <>
               {/* Role Type Filter Tabs */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDD0BC]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DDD0BC]">
                 <div
                   role="tablist"
                   aria-label="Filter career openings by type"
-                  className="flex items-center gap-7 overflow-x-auto"
+                  className="flex items-center gap-6 overflow-x-auto"
                 >
                   {FILTER_TABS.map((tab) => {
                     const isSelected = activeType === tab;
@@ -78,7 +70,7 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
                         role="tab"
                         aria-selected={isSelected}
                         onClick={() => setActiveType(tab)}
-                        className={`relative pb-3 text-[15px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`relative inline-flex min-h-[44px] items-center pb-2 text-[15px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                           isSelected
                             ? "text-[#2B1A12]"
                             : "text-[#6B5848] hover:text-[#2B1A12]"
@@ -155,7 +147,7 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
                               {opening.title}
                             </h3>
 
-                            <p className="text-sm leading-5 text-[#6B5848] line-clamp-3">
+                            <p className="text-base leading-6 text-[#6B5848] line-clamp-3">
                               {opening.description}
                             </p>
                           </div>

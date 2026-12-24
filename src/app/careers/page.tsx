@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { getOpenCareers } from "@/lib/supabase/public";
-import { PageHero } from "@/components/ui/PageHero";
+import { PageBanner } from "@/components/ui/PageBanner";
 import { CareersClient } from "@/components/sections/CareersClient";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +21,11 @@ export default async function CareersPage() {
 
   return (
     <div className="flex flex-col">
-      <PageHero
-        eyebrow="CAREERS"
+      <PageBanner
+        label="CAREERS"
         title="Join"
         accentWord="Us"
-        subtitle="Work alongside our team building real software, hardware, and applied AI systems."
+        intro="Work with our team on real software, hardware, and applied AI systems."
       />
       <CareersClient openings={openings} />
     </div>

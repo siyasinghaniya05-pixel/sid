@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { getSiteSettings } from "@/lib/supabase/public";
-import { PageHero } from "@/components/ui/PageHero";
+import { PageBanner } from "@/components/ui/PageBanner";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ContactForm } from "@/components/forms/ContactForm";
@@ -43,15 +43,15 @@ export default async function ContactPage() {
 
   return (
     <div className="flex flex-col">
-      <PageHero
-        eyebrow="CONTACT"
-        title="Let’s build something"
-        accentWord="together"
-        subtitle="Reach out regarding custom projects, ready-to-use solutions, campus workshops, or open roles."
+      <PageBanner
+        label="CONTACT"
+        title="Contact"
+        accentWord="Us"
+        intro="Reach out for custom projects, ready-to-use builds, workshops, or open roles."
       />
 
       {/* 1. Form & Studio Details (Cream #F7F1E8) */}
-      <section className="bg-[#F7F1E8] py-16 lg:py-22">
+      <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
         <div className="mx-auto max-w-7xl px-6">
           <div
             className={
@@ -188,7 +188,7 @@ export default async function ContactPage() {
       </section>
 
       {/* 2. Bottom Quick-Action Cards Strip (Sand #EDE3D3) */}
-      <section className="bg-[#EDE3D3] py-12 border-t border-[#DDD0BC]">
+      <section className="bg-[#EDE3D3] py-8 lg:py-10 border-t border-[#DDD0BC]">
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
@@ -215,7 +215,7 @@ export default async function ContactPage() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="group rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] px-6 py-5 shadow-[0_2px_10px_rgba(43,26,18,0.04)] hover:border-[#A8692B] transition-all flex items-center justify-between gap-4"
+                className="group min-h-[44px] rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] px-6 py-5 shadow-[0_2px_10px_rgba(43,26,18,0.04)] hover:border-[#A8692B] transition-all flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3.5">
                   <Icon
@@ -227,7 +227,7 @@ export default async function ContactPage() {
                     <h3 className="font-heading text-base font-semibold text-[#2B1A12]">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-[#6B5848]">{item.desc}</p>
+                    <p className="text-sm text-[#6B5848]">{item.desc}</p>
                   </div>
                 </div>
                 <ArrowRight

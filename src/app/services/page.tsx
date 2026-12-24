@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { PageHero } from "@/components/ui/PageHero";
+import { PageBanner } from "@/components/ui/PageBanner";
 import { ServicesClient } from "@/components/sections/ServicesClient";
 
 export const metadata: Metadata = {
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <div className="flex flex-col">
-      <PageHero
-        eyebrow="SERVICES"
+      <PageBanner
+        label="SERVICES"
         title="What we"
-        accentWord="build for you"
-        subtitle={`Custom software, hardware, and prototype development alongside ${siteConfig.eternalPlatform.name}.`}
+        accentWord="build"
+        intro={`Custom software, hardware, and prototype development alongside ${siteConfig.eternalPlatform.name}.`}
       />
       <ServicesClient />
     </div>

@@ -61,7 +61,7 @@ export function HomeDomainsGrid() {
                 <h3 className="font-heading text-lg font-semibold text-[#2B1A12]">
                   {domain.name}
                 </h3>
-                <p className="text-sm leading-5 text-[#6B5848]">
+                <p className="text-base leading-6 text-[#6B5848]">
                   {domain.summary}
                 </p>
               </div>
@@ -82,7 +82,7 @@ export function HomeDomainsGrid() {
                   type="button"
                   onClick={() => toggleDomain(domain.id)}
                   aria-expanded={isExpanded}
-                  className="inline-flex items-center rounded-[4px] border border-[#D9A05B] bg-[#EDE3D3] px-2 py-0.5 text-[11px] font-semibold text-[#5C3A21] hover:bg-[#D9A05B]/25 transition-colors cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center rounded-[4px] border border-[#D9A05B] bg-[#EDE3D3] px-3 py-1.5 text-xs font-semibold text-[#5C3A21] hover:bg-[#D9A05B]/25 transition-colors cursor-pointer"
                 >
                   {isExpanded
                     ? "Show less"

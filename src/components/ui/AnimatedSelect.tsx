@@ -109,7 +109,7 @@ export const AnimatedSelect = forwardRef<HTMLButtonElement, AnimatedSelectProps>
           onBlur={() => {
             if (!open) onBlur?.();
           }}
-          className={`flex w-full items-center justify-between gap-2 rounded-[4px] border bg-[#F7F1E8] px-3.5 py-2.5 text-left text-sm transition-all duration-200 cursor-pointer disabled:bg-[#EDE3D3] disabled:cursor-not-allowed ${
+          className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[4px] border bg-[#F7F1E8] px-3.5 py-2.5 text-left text-sm transition-all duration-200 cursor-pointer disabled:bg-[#EDE3D3] disabled:cursor-not-allowed ${
             open
               ? "border-[#5C3A21] ring-3 ring-[#D9A05B]/35"
               : hasError

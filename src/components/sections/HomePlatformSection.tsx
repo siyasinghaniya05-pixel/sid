@@ -31,7 +31,7 @@ export function HomePlatformSection() {
     <>
       <section
         id="eternal-platform"
-        className="bg-[#2B1A12] text-[#F7F1E8] py-20 lg:py-24"
+        className="bg-[#2B1A12] text-[#F7F1E8] py-10 lg:py-14"
       >
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 flex flex-col gap-6">

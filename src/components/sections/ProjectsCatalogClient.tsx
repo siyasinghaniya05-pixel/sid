@@ -127,10 +127,10 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
   };
 
   return (
-    <section className="bg-[#F7F1E8] py-14 lg:py-20 min-h-[60vh]">
-      <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8">
+    <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+      <div className="mx-auto max-w-7xl px-6 flex flex-col gap-6 lg:gap-8">
         {projects.length === 0 ? (
-          <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] px-6 py-14 text-center shadow-[0_2px_10px_rgba(43,26,18,0.06)]">
+          <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] px-6 py-8 sm:py-10 text-center shadow-[0_2px_10px_rgba(43,26,18,0.06)]">
             <div className="mx-auto max-w-md space-y-4">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] border border-[#DDD0BC] bg-[#EDE3D3] text-[#5C3A21]">
                 <Layers className="h-6 w-6" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
               <h2 className="font-heading text-2xl font-bold text-[#2B1A12]">
                 New projects are coming soon
               </h2>
-              <p className="text-sm leading-relaxed text-[#6B5848]">
+              <p className="text-base leading-6 text-[#6B5848]">
                 Have a specific engineering or AI system in mind? Tell us what
                 you need and we will scope a custom build.
               </p>
@@ -168,14 +168,14 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search projects or keywords"
-                className="w-full min-h-[44px] rounded-[6px] border border-[#DDD0BC] bg-[#FFFBF5] pl-10 pr-10 py-2.5 text-sm text-[#2B1A12] placeholder:text-[#6B5848]/60 transition-all duration-200 focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35"
+                className="w-full min-h-[44px] rounded-[6px] border border-[#DDD0BC] bg-[#FFFBF5] pl-10 pr-11 py-2.5 text-base text-[#2B1A12] placeholder:text-[#6B5848]/60 transition-all duration-200 focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35"
               />
               {searchInput && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[4px] p-1.5 text-[#6B5848] hover:bg-[#EDE3D3] hover:text-[#2B1A12] cursor-pointer"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] text-[#6B5848] hover:bg-[#EDE3D3] hover:text-[#2B1A12] cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -183,11 +183,11 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
             </div>
 
             {/* Scrollable Filter Tabs with Framer Motion Shared Layout Underline */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDD0BC]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DDD0BC]">
               <div
                 role="tablist"
                 aria-label="Filter projects by engineering branch"
-                className="flex items-center gap-7 overflow-x-auto"
+                className="flex items-center gap-6 overflow-x-auto"
               >
                 {FILTER_TABS.map((tab) => {
                   const isSelected = activeBranch === tab;
@@ -198,7 +198,7 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                       role="tab"
                       aria-selected={isSelected}
                       onClick={() => handleFilterChange(tab)}
-                      className={`relative pb-3 text-[15px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`relative inline-flex min-h-[44px] items-center pb-2 text-[15px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                         isSelected
                           ? "text-[#2B1A12]"
                           : "text-[#6B5848] hover:text-[#2B1A12]"
@@ -323,7 +323,7 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                             <h2 className="font-heading text-[22px] leading-[30px] font-semibold text-[#2B1A12]">
                               {project.title}
                             </h2>
-                            <p className="line-clamp-2 text-sm leading-5 text-[#2B1A12]/85">
+                            <p className="line-clamp-2 text-base leading-6 text-[#2B1A12]/85">
                               {project.description}
                             </p>
                           </div>

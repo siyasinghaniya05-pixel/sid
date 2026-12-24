@@ -81,38 +81,17 @@ export function ServicesClient() {
   return (
     <>
       {/* 1. Custom Project Development + 5-Step Process (Cream #F7F1E8) */}
-      <section id="custom-projects" className="bg-[#F7F1E8] py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 space-y-14">
-          <FadeIn className="max-w-3xl flex flex-col gap-6">
+      <section id="custom-projects" className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+        <div className="mx-auto max-w-7xl px-6 space-y-8 lg:space-y-10">
+          <FadeIn className="max-w-3xl flex flex-col gap-4">
             <SectionHeading
               eyebrow="CLIENT ENGAGEMENT"
               title="Custom Project"
               accentWord="Development"
-              subtitle="Share your problem statement and hire us to build working software, hardware, or prototypes tailored to your requirements."
+              subtitle="Share your problem statement to commission working software, hardware, or prototypes."
             />
 
-            <ul
-              className="flex flex-col gap-3.5 pt-1"
-              aria-label="Deliverable outputs"
-            >
-              {customDeliverables.map((item) => (
-                <li key={item.label} className="flex items-start gap-3">
-                  <CheckCircle2
-                    className="h-5 w-5 text-[#5C3A21] shrink-0 mt-0.5"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <span className="text-sm leading-5 text-[#6B5848]">
-                    <strong className="text-[15px] font-semibold text-[#2B1A12]">
-                      {item.label}
-                    </strong>{" "}
-                    — {item.detail}
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-wrap gap-3 pt-1">
               <Button
                 type="button"
                 variant="primary"
@@ -127,6 +106,27 @@ export function ServicesClient() {
                 <span>Browse Ready Projects</span>
               </Button>
             </div>
+
+            <ul
+              className="flex flex-col gap-2.5 pt-1"
+              aria-label="Deliverable outputs"
+            >
+              {customDeliverables.map((item) => (
+                <li key={item.label} className="flex items-start gap-3">
+                  <CheckCircle2
+                    className="h-5 w-5 text-[#5C3A21] shrink-0 mt-1"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span className="text-base leading-6 text-[#6B5848]">
+                    <strong className="font-semibold text-[#2B1A12]">
+                      {item.label}
+                    </strong>{" "}
+                    — {item.detail}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </FadeIn>
 
           {/* 5-Step Horizontal Desktop / Vertical Mobile Process */}
@@ -153,7 +153,7 @@ export function ServicesClient() {
                       <h3 className="font-heading text-lg font-semibold text-[#2B1A12]">
                         {row.title}
                       </h3>
-                      <p className="text-sm leading-5 text-[#6B5848]">
+                      <p className="text-base leading-6 text-[#6B5848]">
                         {row.desc}
                       </p>
                     </div>
@@ -168,7 +168,7 @@ export function ServicesClient() {
       {/* 2. Flagship Product Teaser: Eternal Platform (Dark Espresso #2B1A12) */}
       <section
         id="eternal-platform"
-        className="bg-[#2B1A12] text-[#F7F1E8] py-20 lg:py-24"
+        className="bg-[#2B1A12] text-[#F7F1E8] py-10 lg:py-14"
       >
         <div className="mx-auto max-w-4xl px-6 text-center flex flex-col items-center gap-6">
           <div className="inline-flex items-center gap-2 rounded-[4px] bg-[#D9A05B]/15 border border-[#D9A05B] px-3 py-1 text-xs font-semibold uppercase tracking-[0.8px] text-[#D9A05B]">

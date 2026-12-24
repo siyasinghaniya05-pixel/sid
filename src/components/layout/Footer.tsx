@@ -93,21 +93,21 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
           <p className="text-sm font-medium text-[#D9A05B]">
             {siteConfig.footerTagline}
           </p>
-          <p className="text-sm text-[#F7F1E8]/80 leading-relaxed">
+          <p className="text-base text-[#F7F1E8]/80 leading-relaxed">
             {siteConfig.footerSummary}
           </p>
         </div>
 
         {/* Column 2: Quick Links */}
-        <div className="flex flex-col gap-3 items-start">
-          <h3 className="text-[15px] font-semibold text-[#F7F1E8] mb-1">
+        <div className="flex flex-col gap-0.5 items-start">
+          <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
             Quick Links
           </h3>
           {[...siteConfig.navLinks, siteConfig.contactCta].map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+              className="inline-flex min-h-[44px] items-center text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
             >
               {link.label}
             </Link>
@@ -116,14 +116,14 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
 
         {/* Column 3: Contact (only rendered when configured) */}
         {hasContactInfo && (
-          <div className="flex flex-col gap-3">
-            <h3 className="text-[15px] font-semibold text-[#F7F1E8] mb-1">
+          <div className="flex flex-col gap-1">
+            <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
               Contact
             </h3>
             {email && (
               <a
                 href={`mailto:${email}`}
-                className="flex items-center gap-2.5 text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+                className="flex min-h-[44px] items-center gap-2.5 text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
               >
                 <Mail
                   className="h-[18px] w-[18px] shrink-0 text-[#D9A05B]"
@@ -136,7 +136,7 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
             {phone && (
               <a
                 href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                className="flex items-center gap-2.5 text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+                className="flex min-h-[44px] items-center gap-2.5 text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
               >
                 <Phone
                   className="h-[18px] w-[18px] shrink-0 text-[#D9A05B]"
@@ -161,8 +161,8 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
 
         {/* Column 4: Social (only rendered when configured) */}
         {hasSocialLinks && (
-          <div className="flex flex-col gap-3 items-start">
-            <h3 className="text-[15px] font-semibold text-[#F7F1E8] mb-1">
+          <div className="flex flex-col gap-0.5 items-start">
+            <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
               Social
             </h3>
             {linkedin && (
@@ -171,7 +171,7 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="inline-flex items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
               >
                 <LinkedInIcon />
                 <span>LinkedIn</span>
@@ -183,7 +183,7 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="inline-flex items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
               >
                 <InstagramIcon />
                 <span>Instagram</span>
@@ -195,7 +195,7 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
-                className="inline-flex items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-2.5 text-sm text-[#F7F1E8]/85 hover:text-[#D9A05B] transition-colors"
               >
                 <YouTubeIcon />
                 <span>YouTube</span>
@@ -206,11 +206,11 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
       </div>
 
       <div className="border-t border-[#F7F1E8]/15">
-        <div className="mx-auto max-w-7xl px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#F7F1E8]/75">
+        <div className="mx-auto max-w-7xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#F7F1E8]/75">
           <span>© 2026 {siteConfig.name}. All rights reserved.</span>
           <Link
             href="/admin/login"
-            className="inline-flex items-center gap-1.5 text-[#F7F1E8]/75 hover:text-[#D9A05B] transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[#F7F1E8]/75 hover:text-[#D9A05B] transition-colors"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Admin Login</span>

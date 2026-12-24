@@ -11,7 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { PageHero } from "@/components/ui/PageHero";
+import { PageBanner } from "@/components/ui/PageBanner";
 import { BrandVisualBlock } from "@/components/ui/BrandVisualBlock";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card } from "@/components/ui/Card";
@@ -69,17 +69,17 @@ const coreValues = [
 export default function AboutPage() {
   return (
     <div className="flex flex-col">
-      <PageHero
-        eyebrow="ABOUT US"
-        title="Where Engineering meets"
-        accentWord="Intelligence"
-        subtitle="Custom engineering solutions, ready-to-use projects, and practical workshops for colleges."
+      <PageBanner
+        label="ABOUT US"
+        title="About"
+        accentWord="Us"
+        intro="Turning ideas into working software, electronics, CAD, and workshops."
       />
 
       {/* Company Story (Cream #F7F1E8 with clean brand line-icon block) */}
-      <section className="bg-[#F7F1E8] py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          <FadeIn className="lg:col-span-6 flex flex-col gap-6">
+      <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+        <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <FadeIn className="lg:col-span-6 flex flex-col gap-5">
             <SectionHeading
               eyebrow="OUR STORY"
               title="Applied"
@@ -108,7 +108,7 @@ export default function AboutPage() {
       </section>
 
       {/* Mission & Vision (Sand #EDE3D3 with two equal Ivory cards) */}
-      <section className="bg-[#EDE3D3] py-20 lg:py-24">
+      <section className="bg-[#EDE3D3] py-8 lg:py-10">
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
           <FadeIn>
             <Card
@@ -153,8 +153,8 @@ export default function AboutPage() {
       </section>
 
       {/* Core Values (Cream #F7F1E8 3x2 grid of Ivory cards) */}
-      <section className="bg-[#F7F1E8] py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-12">
+      <section className="bg-[#F7F1E8] py-8 lg:py-10">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8">
           <FadeIn>
             <SectionHeading
               eyebrow="PRINCIPLES"
@@ -181,7 +181,7 @@ export default function AboutPage() {
                     <h3 className="font-heading text-[22px] leading-[30px] font-semibold text-[#2B1A12]">
                       {value.title}
                     </h3>
-                    <p className="text-sm leading-5 text-[#6B5848] text-pretty">
+                    <p className="text-base leading-6 text-[#6B5848] text-pretty">
                       {value.description}
                     </p>
                   </Card>

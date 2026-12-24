@@ -48,7 +48,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       {/* 1. HERO BANNER (Two columns on Cream #F7F1E8) */}
-      <section className="bg-[#F7F1E8] py-16 lg:py-24">
+      <section className="bg-[#F7F1E8] py-10 lg:py-14">
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 flex flex-col gap-6">
             <span className="text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18]">
@@ -139,8 +139,8 @@ export default function HomePage() {
       </section>
 
       {/* 3. WHAT WE DO (Sand #EDE3D3 section with 3 Ivory #FFFBF5 cards) */}
-      <section className="bg-[#EDE3D3] py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-12">
+      <section className="bg-[#EDE3D3] py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
           <FadeIn>
             <SectionHeading
               eyebrow="WHAT WE DO"
@@ -155,8 +155,8 @@ export default function HomePage() {
       </section>
 
       {/* 4. OUR DOMAINS (Cream #F7F1E8 domain tiles with expandable tool chips) */}
-      <section className="bg-[#F7F1E8] py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-12">
+      <section className="bg-[#F7F1E8] py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
           <FadeIn>
             <SectionHeading
               eyebrow="EXPERTISE"
@@ -174,8 +174,8 @@ export default function HomePage() {
       <HomePlatformSection />
 
       {/* 6. HOW WE WORK (Cream #F7F1E8 with 01, 02, 03 Playfair numerals) */}
-      <section className="bg-[#F7F1E8] py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-12">
+      <section className="bg-[#F7F1E8] py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
           <FadeIn>
             <SectionHeading
               eyebrow="PROCESS"
@@ -210,26 +210,18 @@ export default function HomePage() {
       </section>
 
       {/* 7. BOTTOM CTA STRIP (Coffee #5C3A21 full-width band) */}
-      <section className="bg-[#5C3A21] text-[#F7F1E8] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <section className="bg-[#5C3A21] text-[#F7F1E8] py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <h2 className="font-heading text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-[#F7F1E8] max-w-2xl text-balance">
             {siteConfig.homeCta.headline}
           </h2>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Link
-              href="/contact?topic=custom-project"
-              className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#F7F1E8] text-[#5C3A21] px-7 py-3.5 text-[15px] font-semibold hover:bg-[#EDE3D3] active:translate-y-px transition-all"
-            >
-              <span>{siteConfig.homeCta.primaryCta}</span>
-              <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/contact?topic=workshop"
-              className="inline-flex items-center justify-center gap-2 rounded-[4px] border border-[#F7F1E8]/40 text-[#F7F1E8] px-6 py-3.5 text-[15px] font-semibold hover:bg-[#F7F1E8]/10 active:translate-y-px transition-all"
-            >
-              <span>{siteConfig.homeCta.secondaryCta}</span>
-            </Link>
-          </div>
+          <Link
+            href={siteConfig.homeCta.primaryHref}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 shrink-0 rounded-[4px] bg-[#F7F1E8] text-[#5C3A21] px-7 py-3 text-base font-semibold hover:bg-[#EDE3D3] active:translate-y-px transition-all"
+          >
+            <span>{siteConfig.homeCta.primaryCta}</span>
+            <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </div>

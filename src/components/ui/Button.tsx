@@ -34,9 +34,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "px-4 py-2 text-sm rounded-[4px] gap-1.5",
-  md: "px-5 py-2.5 text-sm sm:text-[15px] rounded-[4px] gap-2",
-  lg: "px-7 py-3.5 text-[15px] rounded-[4px] gap-2",
+  sm: "px-4 py-2.5 text-sm rounded-[4px] gap-1.5",
+  md: "px-5 py-2.5 text-base rounded-[4px] gap-2",
+  lg: "px-7 py-3 text-base rounded-[4px] gap-2",
 };
 
 interface Ripple {
@@ -110,7 +110,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       "[&_.lucide-arrow-right]:transition-transform [&_.lucide-arrow-right]:duration-200 [&_.lucide-arrow-right]:ease-out hover:[&_.lucide-arrow-right]:translate-x-1 disabled:hover:[&_.lucide-arrow-right]:translate-x-0";
 
     const base =
-      "relative overflow-hidden inline-flex items-center justify-center font-medium transition-all duration-200 ease-out cursor-pointer select-none active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100";
+      "relative overflow-hidden inline-flex min-h-[44px] items-center justify-center font-medium transition-all duration-200 ease-out cursor-pointer select-none active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100";
 
     const classes = `${base} ${arrowHoverClass} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
 

@@ -124,7 +124,7 @@ export function FormField({
 }
 
 const baseInputClass =
-  "w-full rounded-[4px] border border-[#DDD0BC] bg-[#F7F1E8] px-3.5 py-2.5 text-sm text-[#2B1A12] placeholder:text-[#6B5848]/60 transition-all duration-200 focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35 disabled:bg-[#EDE3D3] disabled:text-[#6B5848]";
+  "w-full min-h-[44px] rounded-[4px] border border-[#DDD0BC] bg-[#F7F1E8] px-3.5 py-2.5 text-sm text-[#2B1A12] placeholder:text-[#6B5848]/60 transition-all duration-200 focus:border-[#5C3A21] focus:outline-none focus:ring-3 focus:ring-[#D9A05B]/35 disabled:bg-[#EDE3D3] disabled:text-[#6B5848]";
 
 const errorInputClass =
   "border-[#9E3B2B] focus:border-[#9E3B2B] focus:ring-[#9E3B2B]/20";

@@ -66,7 +66,7 @@ export function Header() {
         <Link
           href="/"
           onClick={() => handleNavClick("/")}
-          className="flex items-center gap-2.5 shrink-0 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C3A21]"
+          className="inline-flex min-h-[44px] items-center gap-2.5 shrink-0 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C3A21]"
         >
           <LogoMark />
           <span className="font-heading text-lg font-semibold text-[#2B1A12] tracking-tight">
@@ -91,7 +91,7 @@ export function Header() {
                 href={item.href}
                 onClick={() => handleNavClick(item.href)}
                 aria-current={isActive ? "page" : undefined}
-                className={`group relative py-1 text-sm font-medium transition-colors duration-200 ${
+                className={`group relative inline-flex min-h-[44px] items-center text-sm font-medium transition-colors duration-200 ${
                   isActive
                     ? "text-[#5C3A21]"
                     : "text-[#2B1A12]/85 hover:text-[#5C3A21]"
@@ -100,7 +100,7 @@ export function Header() {
                 <span>{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 right-0 -bottom-0.5 h-[2px] bg-[#A8692B] origin-left transition-transform duration-200 ease-out ${
+                  className={`absolute left-0 right-0 bottom-1.5 h-[2px] bg-[#A8692B] origin-left transition-transform duration-200 ease-out ${
                     isActive
                       ? "scale-x-100"
                       : "scale-x-0 group-hover:scale-x-100"
@@ -122,7 +122,7 @@ export function Header() {
             <Link
               href={siteConfig.contactCta.href}
               onClick={() => handleNavClick(siteConfig.contactCta.href)}
-              className="inline-flex items-center justify-center rounded-[4px] bg-[#5C3A21] px-5 py-2.5 text-sm font-medium text-[#F7F1E8] hover:bg-[#462B17] transition-colors duration-200"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-[#5C3A21] px-5 py-2.5 text-sm font-medium text-[#F7F1E8] hover:bg-[#462B17] transition-colors duration-200"
             >
               {siteConfig.contactCta.label}
             </Link>
@@ -138,7 +138,7 @@ export function Header() {
             aria-label={
               mobileOpen ? "Close navigation menu" : "Open navigation menu"
             }
-            className="inline-flex lg:hidden items-center justify-center w-10 h-10 rounded-[4px] border border-[#DDD0BC] text-[#2B1A12] hover:bg-[#EDE3D3] active:scale-[0.97] transition-all cursor-pointer"
+            className="inline-flex lg:hidden items-center justify-center w-11 h-11 rounded-[4px] border border-[#DDD0BC] text-[#2B1A12] hover:bg-[#EDE3D3] active:scale-[0.97] transition-all cursor-pointer"
           >
             <span className="relative flex h-4 w-5 flex-col justify-between">
               <motion.span
@@ -239,7 +239,7 @@ export function Header() {
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => handleNavClick(item.href)}
-                      className={`block py-1.5 text-[15px] font-semibold transition-colors ${
+                      className={`flex min-h-[44px] items-center text-base font-semibold transition-colors ${
                         isActive
                           ? "text-[#5C3A21]"
                           : "text-[#2B1A12]/85 hover:text-[#5C3A21]"
@@ -265,7 +265,7 @@ export function Header() {
                 <Link
                   href={siteConfig.contactCta.href}
                   onClick={() => handleNavClick(siteConfig.contactCta.href)}
-                  className="mt-2 inline-flex w-full items-center justify-center rounded-[4px] bg-[#5C3A21] px-5 py-3 text-[15px] font-semibold text-[#F7F1E8] hover:bg-[#462B17] active:scale-[0.97] transition-all"
+                  className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center rounded-[4px] bg-[#5C3A21] px-5 py-3 text-base font-semibold text-[#F7F1E8] hover:bg-[#462B17] active:scale-[0.97] transition-all"
                 >
                   {siteConfig.contactCta.label}
                 </Link>
