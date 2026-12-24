@@ -32,6 +32,7 @@ export function SettingsManager({
     if (!parsed.success) {
       const errs = parsed.error.flatten().fieldErrors;
       setFieldErrors({
+        company_name: errs.company_name?.[0] ?? "",
         contact_email: errs.contact_email?.[0] ?? "",
         contact_phone: errs.contact_phone?.[0] ?? "",
         whatsapp_number: errs.whatsapp_number?.[0] ?? "",
@@ -94,6 +95,23 @@ export function SettingsManager({
           {feedback.text}
         </p>
       )}
+
+      <FormField
+        label="Company Name"
+        htmlFor="set-company-name"
+        required
+        error={fieldErrors.company_name}
+        hint="Displayed in the header wordmark, footer, and page titles."
+      >
+        <Input
+          id="set-company-name"
+          value={settings.company_name || "EterNova"}
+          hasError={!!fieldErrors.company_name}
+          onChange={(e) =>
+            setSettings((s) => ({ ...s, company_name: e.target.value }))
+          }
+        />
+      </FormField>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField

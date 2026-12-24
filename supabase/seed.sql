@@ -1,6 +1,6 @@
 -- seed.sql
 -- Production-clean seed: creates only the default empty site_settings row.
--- No demo projects, gallery photos, feedback quotes, internship openings, or submissions are seeded.
+-- No demo projects, gallery photos, feedback quotes, openings, or submissions are seeded.
 --
 -- To grant Admin Panel access to your Supabase Auth user, run:
 --   insert into public.admin_users (user_id, email)
@@ -9,6 +9,7 @@
 
 insert into public.site_settings (
   id,
+  company_name,
   contact_email,
   contact_phone,
   whatsapp_number,
@@ -19,6 +20,7 @@ insert into public.site_settings (
 )
 values (
   1,
+  'EterNova',
   '',
   '',
   '',

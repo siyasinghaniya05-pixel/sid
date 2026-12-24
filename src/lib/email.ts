@@ -18,7 +18,7 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
   switch (payload.type) {
     case "contact":
       return {
-        subject: `[Website Contact] ${payload.help_topic} — ${payload.name}`,
+        subject: `[${siteConfig.name}] Contact: ${payload.help_topic} — ${payload.name}`,
         rows: [
           ["Type", "Contact Inquiry"],
           ["Topic", payload.help_topic],
@@ -30,7 +30,7 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
       };
     case "quote":
       return {
-        subject: `[Project Request] ${payload.name}`,
+        subject: `[${siteConfig.name}] Project Request: ${payload.name}`,
         rows: [
           ["Type", "Build a Project Request"],
           ["Name", payload.name],
@@ -41,7 +41,7 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
       };
     case "project_inquiry":
       return {
-        subject: `[Project Inquiry] ${payload.project_name} — ${payload.name}`,
+        subject: `[${siteConfig.name}] Project Inquiry: ${payload.project_name} — ${payload.name}`,
         rows: [
           ["Type", "Project Inquiry / Purchase"],
           ["Project", payload.project_name],
@@ -54,7 +54,7 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
       };
     case "workshop_booking":
       return {
-        subject: `[Workshop Booking] ${payload.college_name} (${payload.student_count} students)`,
+        subject: `[${siteConfig.name}] Workshop Booking: ${payload.college_name} (${payload.student_count} students)`,
         rows: [
           ["Type", "Workshop Booking"],
           ["College / School", payload.college_name],
@@ -69,7 +69,7 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
       };
     case "career_application":
       return {
-        subject: `[Career Application] ${payload.name} — ${payload.opening_title || "General Application"}`,
+        subject: `[${siteConfig.name}] Career Application: ${payload.name} — ${payload.opening_title || "General Application"}`,
         rows: [
           ["Type", "Career Application"],
           ["Role / Opening", payload.opening_title || "General Application"],
@@ -91,9 +91,9 @@ function formatSubmissionSummary(payload: SubmissionPayload): {
       };
     case "early_access":
       return {
-        subject: `[${siteConfig.eternalPlatform.name} Updates] ${payload.email}`,
+        subject: `[${siteConfig.name}] ${siteConfig.platform.name} Updates: ${payload.email}`,
         rows: [
-          ["Type", `${siteConfig.eternalPlatform.name} Updates`],
+          ["Type", `${siteConfig.platform.name} Updates`],
           ["Email", payload.email],
         ],
       };
@@ -116,9 +116,10 @@ export async function sendSubmissionNotification(
     return { sent: false, skipped: true };
   }
 
-  const fromEmail =
-    process.env.RESEND_FROM_EMAIL ||
-    `${siteConfig.name} <onboarding@resend.dev>`;
+  const rawFrom = process.env.RESEND_FROM_EMAIL?.trim();
+  const addressMatch = rawFrom?.match(/<([^>]+)>/);
+  const senderAddress = addressMatch ? addressMatch[1] : rawFrom || "onboarding@resend.dev";
+  const fromEmail = `${siteConfig.name} <${senderAddress}>`;
 
   const baseUrl = siteConfig.url.replace(/\/$/, "");
   const adminUrl = `${baseUrl}/admin?type=${encodeURIComponent(payload.type)}${
@@ -148,10 +149,11 @@ export async function sendSubmissionNotification(
           View in admin
         </a>
       </p>
+      <p style="margin-top:20px;color:#6B5848;font-size:13px;">— ${escapeHtml(siteConfig.name)}</p>
     </div>
   `;
 
-  const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nView in admin: ${adminUrl}`;
+  const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nView in admin: ${adminUrl}\n\n— ${siteConfig.name}`;
 
   try {
     const resend = new Resend(apiKey);

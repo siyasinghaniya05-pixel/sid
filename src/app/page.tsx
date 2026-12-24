@@ -17,10 +17,15 @@ import { WhatWeDoGrid } from "@/components/sections/WhatWeDoGrid";
 import { HomeDomainsGrid } from "@/components/sections/HomeDomainsGrid";
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} | Applied Engineering & AI`,
+  title: {
+    absolute: `${siteConfig.name} | ${siteConfig.footerTagline}`,
+  },
   description: siteConfig.description,
   openGraph: {
-    title: `${siteConfig.name} | Applied Engineering & AI`,
+    type: "website",
+    locale: "en_US",
+    siteName: siteConfig.name,
+    title: `${siteConfig.name} | ${siteConfig.footerTagline}`,
     description: siteConfig.description,
     url: "/",
   },
@@ -122,7 +127,7 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/services#eternal-platform"
+              href="/services#eternova-platform"
               className="py-5 md:pl-8 flex items-center justify-center md:justify-end gap-3 hover:text-[#5C3A21] transition-colors"
             >
               <Layers
@@ -131,7 +136,7 @@ export default function HomePage() {
                 aria-hidden="true"
               />
               <span className="text-[15px] font-semibold text-[#2B1A12]">
-                Eternal Platform
+                {siteConfig.platform.name}
               </span>
             </Link>
           </div>
@@ -146,7 +151,7 @@ export default function HomePage() {
               eyebrow="WHAT WE DO"
               title="From idea to"
               accentWord="working solution"
-              subtitle="Structured client builds, ready-to-use engineering projects, and Eternal Platform."
+              subtitle={`Structured client builds, ready-to-use engineering projects, and ${siteConfig.platform.name}.`}
             />
           </FadeIn>
 
@@ -170,7 +175,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. DARK ESPRESSO SECTION: Eternal Platform */}
+      {/* 5. DARK ESPRESSO SECTION: EterNova Platform */}
       <HomePlatformSection />
 
       {/* 6. HOW WE WORK (Cream #F7F1E8 with 01, 02, 03 Playfair numerals) */}

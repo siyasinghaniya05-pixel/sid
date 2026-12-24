@@ -1,9 +1,9 @@
 /**
- * Centralized Site Content, Domains, Eternal Platform Copy & Navigation
+ * Centralized Site Content, Domains, EterNova Platform Copy & Navigation
  * ---------------------------------------------------------------------
  * Edit company copy, page headlines, "What We Do" descriptions, and domain
  * tool chips here.
- * Note: Do not publish details of Eternal Platform beyond its name, "Coming Soon"
+ * Note: Do not publish details of EterNova Platform beyond its name, "Coming Soon"
  * tag, and the single status line below.
  */
 
@@ -28,7 +28,7 @@ export interface DomainConfigItem {
 }
 
 export interface SiteContentConfig {
-  /** Replace with your official company name */
+  /** Default company name (overridable from Admin Site Settings) */
   name: string;
   footerTagline: string;
   footerSummary: string;
@@ -60,7 +60,7 @@ export interface SiteContentConfig {
     bookingHeadingAccent: string;
     bookingSubtitle: string;
   };
-  eternalPlatform: {
+  platform: {
     name: string;
     tag: string;
     line: string;
@@ -90,7 +90,7 @@ export interface SiteContentConfig {
 }
 
 export const siteConfig: SiteContentConfig = {
-  name: "Engineering & AI Studio",
+  name: "EterNova",
   footerTagline: "Technology & Engineering Innovation",
   footerSummary:
     "Custom engineering and AI solutions, ready-to-use projects, hands-on workshops for colleges, and careers.",
@@ -110,7 +110,7 @@ export const siteConfig: SiteContentConfig = {
 
   workingHours: "",
   whatsappPrefill:
-    "Hello, I visited your website and would like to inquire about your projects or workshops.",
+    "Hello EterNova, I visited your website and would like to inquire about your projects or workshops.",
 
   homeHero: {
     eyebrow: "ENGINEERING & AI",
@@ -142,8 +142,8 @@ export const siteConfig: SiteContentConfig = {
       "Submit your college details and preferred dates to schedule a campus session.",
   },
 
-  eternalPlatform: {
-    name: "Eternal Platform",
+  platform: {
+    name: "EterNova Platform",
     tag: "Coming Soon",
     line: "Our own product, currently in development.",
     ctaLabel: "Updates",
@@ -165,10 +165,10 @@ export const siteConfig: SiteContentConfig = {
       cta: "Browse Projects",
     },
     {
-      title: "Eternal Platform",
+      title: "EterNova Platform",
       comingSoon: true,
       description: "Our own product, currently in development. More soon.",
-      href: "/services#eternal-platform",
+      href: "/services#eternova-platform",
       cta: "Get Updates",
     },
   ],

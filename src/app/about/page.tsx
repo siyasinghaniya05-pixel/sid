@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   title: "About Us",
   description: siteConfig.companyCopy.metaDescription,
   openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: siteConfig.name,
     title: `About Us | ${siteConfig.name}`,
     description: siteConfig.companyCopy.metaDescription,
     url: "/about",

@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: "Careers",
   description: `Join ${siteConfig.name} across Internship, Full-time, Part-time, and Project-based engineering roles.`,
   openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: siteConfig.name,
     title: `Careers | ${siteConfig.name}`,
     description: `Explore open engineering and AI roles at ${siteConfig.name}.`,
     url: "/careers",

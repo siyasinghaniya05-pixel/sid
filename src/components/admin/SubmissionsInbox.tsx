@@ -100,7 +100,7 @@ const SUBMISSION_TABS: Array<{
   },
   {
     type: "early_access",
-    label: "Eternal Platform Updates",
+    label: "EterNova Platform Updates",
     columns: [{ key: "email", label: "Email" }],
   },
 ];
@@ -146,7 +146,7 @@ function getRowSubtitle(type: SubmissionType, row: SubmissionRow): string {
       row.outcome_tag ? ` · ${String(row.outcome_tag)}` : ""
     }`;
   }
-  return "Eternal Platform updates list";
+  return "EterNova Platform updates list";
 }
 
 interface SubmissionsInboxProps {

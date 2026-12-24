@@ -6,7 +6,13 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
-export function WhatsAppFab({ whatsappNumber }: { whatsappNumber?: string }) {
+export function WhatsAppFab({
+  whatsappNumber,
+  companyName = siteConfig.name,
+}: {
+  whatsappNumber?: string;
+  companyName?: string;
+}) {
   const pathname = usePathname();
   const [hovered, setHovered] = useState(false);
   const shouldReduceMotion = useReducedMotion();
@@ -16,7 +22,8 @@ export function WhatsAppFab({ whatsappNumber }: { whatsappNumber?: string }) {
   const digits = (whatsappNumber ?? "").replace(/\D/g, "");
   if (!digits) return null;
 
-  const href = `https://wa.me/${digits}?text=${encodeURIComponent(siteConfig.whatsappPrefill)}`;
+  const prefillText = `Hello ${companyName}, I visited your website and would like to inquire about your projects or workshops.`;
+  const href = `https://wa.me/${digits}?text=${encodeURIComponent(prefillText)}`;
 
   return (
     <div

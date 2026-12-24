@@ -6,8 +6,7 @@ interface LogoMarkProps {
 }
 
 /**
- * PLACEHOLDER LOGO MARK (Stitch Brown & Cream aesthetic)
- * Replace with your official startup logo asset when ready.
+ * EterNova brand emblem mark paired with the Playfair Display wordmark.
  */
 export function LogoMark({
   className = "h-8 w-8",
@@ -23,6 +22,41 @@ export function LogoMark({
       aria-hidden="true"
     >
       <Box className="h-[18px] w-[18px]" strokeWidth={1.75} />
+    </span>
+  );
+}
+
+interface BrandWordmarkProps {
+  name?: string;
+  darkSurface?: boolean;
+  className?: string;
+}
+
+export function BrandWordmark({
+  name = "EterNova",
+  darkSurface = false,
+  className = "",
+}: BrandWordmarkProps) {
+  const trimmed = name.trim() || "EterNova";
+  const primaryColor = darkSurface ? "text-[#F7F1E8]" : "text-[#2B1A12]";
+  const accentColor = darkSurface ? "text-[#D9A05B]" : "text-[#A8692B]";
+
+  if (trimmed === "EterNova") {
+    return (
+      <span
+        className={`font-display text-[22px] leading-none font-bold tracking-[-0.4px] ${className}`}
+      >
+        <span className={primaryColor}>Eter</span>
+        <span className={accentColor}>Nova</span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`font-display text-[22px] leading-none font-bold tracking-[-0.4px] ${primaryColor} ${className}`}
+    >
+      {trimmed}
     </span>
   );
 }

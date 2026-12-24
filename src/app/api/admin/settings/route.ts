@@ -17,7 +17,15 @@ export async function GET() {
     .maybeSingle();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ settings: data ?? getDefaultSiteSettings() });
+  const defaults = getDefaultSiteSettings();
+  const row = (data as Partial<typeof defaults> | null) ?? {};
+  return NextResponse.json({
+    settings: {
+      ...defaults,
+      ...row,
+      company_name: row.company_name?.trim() || defaults.company_name,
+    },
+  });
 }
 
 export async function PUT(request: Request) {
@@ -35,15 +43,30 @@ export async function PUT(request: Request) {
     );
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("site_settings")
     .upsert({ id: 1, ...parsed.data })
     .select()
     .single();
 
+  if (error && /company_name/i.test(error.message)) {
+    const { company_name: omittedCompanyName, ...legacyPayload } = parsed.data;
+    void omittedCompanyName;
+    const fallbackRes = await supabase
+      .from("site_settings")
+      .upsert({ id: 1, ...legacyPayload })
+      .select()
+      .single();
+    data = fallbackRes.data
+      ? { ...fallbackRes.data, company_name: parsed.data.company_name }
+      : null;
+    error = fallbackRes.error;
+  }
+
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   revalidatePath("/", "layout");
   revalidatePath("/contact");
+  revalidatePath("/admin");
   return NextResponse.json({ settings: data });
 }

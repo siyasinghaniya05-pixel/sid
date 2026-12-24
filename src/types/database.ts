@@ -89,6 +89,7 @@ export type ContactHelpTopic =
 
 export interface SiteSettings {
   id?: number;
+  company_name: string;
   contact_email: string;
   contact_phone: string;
   whatsapp_number: string;

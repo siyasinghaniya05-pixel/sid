@@ -189,6 +189,15 @@ export const submissionNoteInputSchema = z.object({
 });
 
 export const siteSettingsSchema = z.object({
+  company_name: z
+    .string()
+    .optional()
+    .default("EterNova")
+    .transform(sanitizeText)
+    .transform((v) => v || "EterNova")
+    .refine((v) => v.length >= 2 && v.length <= 80, {
+      message: "Company name must be 2 to 80 characters",
+    }),
   contact_email: z
     .string()
     .transform((v) => sanitizeText(v).toLowerCase())

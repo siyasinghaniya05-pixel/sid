@@ -23,7 +23,7 @@ import type {
   WorkshopPhoto,
   WorkshopQuote,
 } from "@/types/database";
-import { LogoMark } from "@/components/layout/LogoMark";
+import { BrandWordmark, LogoMark } from "@/components/layout/LogoMark";
 import { Button } from "@/components/ui/Button";
 import { AccordionItem } from "@/components/ui/MotionPrimitives";
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
@@ -82,6 +82,8 @@ export function AdminDashboardClient({
   const [submissions, setSubmissions] =
     useState<SubmissionsByType>(initialSubmissions);
 
+  const brandName = siteSettings.company_name?.trim() || siteConfig.name;
+
   const newSubmissionsCount = useMemo(() => {
     return Object.values(submissions)
       .flat()
@@ -103,8 +105,11 @@ export function AdminDashboardClient({
           <div className="flex items-center gap-3">
             <LogoMark darkSurface />
             <div>
-              <p className="font-heading text-sm sm:text-base font-bold leading-tight">
-                {siteConfig.name} Admin
+              <p className="font-heading text-sm sm:text-base font-bold leading-tight flex items-center gap-1.5">
+                <BrandWordmark name={brandName} darkSurface />
+                <span className="text-[#F7F1E8]/85 text-sm font-medium">
+                  Admin
+                </span>
               </p>
               <p className="text-[11px] text-[#D9A05B] truncate max-w-[180px] sm:max-w-none">
                 {adminEmail}
@@ -173,6 +178,9 @@ export function AdminDashboardClient({
               aria-label="Admin sections"
               className="flex flex-row lg:flex-col flex-wrap gap-1.5 rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-2 shadow-xs"
             >
+              <div className="hidden lg:block px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18] border-b border-[#DDD0BC] mb-1">
+                {brandName} Admin
+              </div>
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isSelected = activeTab === item.id;

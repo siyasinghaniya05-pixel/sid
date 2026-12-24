@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { siteConfig } from "@/config/site";
-import { LogoMark } from "./LogoMark";
+import { BrandWordmark, LogoMark } from "./LogoMark";
 
-export function Header() {
+export function Header({ companyName = siteConfig.name }: { companyName?: string }) {
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
   const headerRef = useRef<HTMLElement>(null);
@@ -69,9 +69,7 @@ export function Header() {
           className="inline-flex min-h-[44px] items-center gap-2.5 shrink-0 rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C3A21]"
         >
           <LogoMark />
-          <span className="font-heading text-lg font-semibold text-[#2B1A12] tracking-tight">
-            {siteConfig.name}
-          </span>
+          <BrandWordmark name={companyName} />
         </Link>
 
         {/* Desktop Navigation */}

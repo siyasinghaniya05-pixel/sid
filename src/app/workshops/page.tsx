@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   title: "Technical Workshops",
   description: siteConfig.workshopsCopy.heroSubtitle,
   openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: siteConfig.name,
     title: `Technical Workshops | ${siteConfig.name}`,
     description: siteConfig.workshopsCopy.heroSubtitle,
     url: "/workshops",

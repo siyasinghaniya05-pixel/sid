@@ -88,8 +88,8 @@ export function EarlyAccessModal({ open, onClose }: EarlyAccessModalProps) {
     <Modal
       open={open}
       onClose={handleClose}
-      title={`${siteConfig.eternalPlatform.name} — ${siteConfig.eternalPlatform.ctaLabel}`}
-      subtitle={`${siteConfig.eternalPlatform.line} Leave your email to receive updates.`}
+      title={`${siteConfig.platform.name} — ${siteConfig.platform.ctaLabel}`}
+      subtitle={`${siteConfig.platform.line} Leave your email to receive updates.`}
     >
       <AnimatePresence mode="wait">
         {successMessage ? (
@@ -109,7 +109,7 @@ export function EarlyAccessModal({ open, onClose }: EarlyAccessModalProps) {
             </h4>
             <p className="text-sm text-[#6B5848] max-w-sm mx-auto">
               We’ll notify you when updates for{" "}
-              {siteConfig.eternalPlatform.name} are ready.
+              {siteConfig.platform.name} are ready.
             </p>
             <Button onClick={handleClose} variant="navy">
               Close

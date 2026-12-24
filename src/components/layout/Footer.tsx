@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Lock, Mail, Phone, MapPin } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { LogoMark } from "./LogoMark";
+import { BrandWordmark, LogoMark } from "./LogoMark";
 
 function LinkedInIcon() {
   return (
@@ -68,7 +68,14 @@ export interface FooterSettings {
   youtube?: string;
 }
 
-export function Footer({ settings }: { settings?: FooterSettings }) {
+export function Footer({
+  companyName = siteConfig.name,
+  settings,
+}: {
+  companyName?: string;
+  settings?: FooterSettings;
+}) {
+  const brandName = companyName.trim() || siteConfig.name;
   const email = settings?.email?.trim() || "";
   const phone = settings?.phone?.trim() || "";
   const address = settings?.address?.trim() || "";
@@ -84,11 +91,9 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
       <div className="mx-auto max-w-7xl px-6 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* Column 1: Company */}
         <div className="flex flex-col gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex min-h-[44px] items-center gap-2.5">
             <LogoMark darkSurface />
-            <span className="font-heading text-lg font-semibold text-[#F7F1E8]">
-              {siteConfig.name}
-            </span>
+            <BrandWordmark name={brandName} darkSurface />
           </Link>
           <p className="text-sm font-medium text-[#D9A05B]">
             {siteConfig.footerTagline}
@@ -207,7 +212,7 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
 
       <div className="border-t border-[#F7F1E8]/15">
         <div className="mx-auto max-w-7xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#F7F1E8]/75">
-          <span>© 2026 {siteConfig.name}. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {brandName}. All rights reserved.</span>
           <Link
             href="/admin/login"
             className="inline-flex min-h-[44px] items-center gap-1.5 text-[#F7F1E8]/75 hover:text-[#D9A05B] transition-colors"

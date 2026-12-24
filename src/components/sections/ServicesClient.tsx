@@ -165,23 +165,23 @@ export function ServicesClient() {
         </div>
       </section>
 
-      {/* 2. Flagship Product Teaser: Eternal Platform (Dark Espresso #2B1A12) */}
+      {/* 2. Flagship Product Teaser: EterNova Platform (Dark Espresso #2B1A12) */}
       <section
-        id="eternal-platform"
+        id="eternova-platform"
         className="bg-[#2B1A12] text-[#F7F1E8] py-10 lg:py-14"
       >
         <div className="mx-auto max-w-4xl px-6 text-center flex flex-col items-center gap-6">
           <div className="inline-flex items-center gap-2 rounded-[4px] bg-[#D9A05B]/15 border border-[#D9A05B] px-3 py-1 text-xs font-semibold uppercase tracking-[0.8px] text-[#D9A05B]">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{siteConfig.eternalPlatform.tag}</span>
+            <span>{siteConfig.platform.tag}</span>
           </div>
 
           <h2 className="font-heading text-[30px] leading-[38px] md:text-[40px] md:leading-[48px] font-bold text-[#F7F1E8]">
-            {siteConfig.eternalPlatform.name}
+            {siteConfig.platform.name}
           </h2>
 
           <p className="text-base sm:text-lg leading-7 text-[#F7F1E8]/85 max-w-xl">
-            {siteConfig.eternalPlatform.line}
+            {siteConfig.platform.line}
           </p>
 
           <div className="pt-2">
@@ -192,7 +192,7 @@ export function ServicesClient() {
               loading={pendingModal === "early"}
               onClick={() => openWithDelay("early")}
             >
-              <span>{siteConfig.eternalPlatform.ctaLabel}</span>
+              <span>{siteConfig.platform.ctaLabel}</span>
               <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
             </Button>
           </div>

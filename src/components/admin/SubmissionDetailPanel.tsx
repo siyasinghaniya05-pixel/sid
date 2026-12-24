@@ -71,7 +71,7 @@ const TYPE_TITLES: Record<SubmissionType, string> = {
   project_inquiry: "Project Inquiry",
   workshop_booking: "Workshop Booking",
   career_application: "Career Application",
-  early_access: `${siteConfig.eternalPlatform.name} Updates`,
+  early_access: `${siteConfig.platform.name} Updates`,
 };
 
 export function getSubmissionContactInfo(
@@ -97,7 +97,7 @@ export function getSubmissionContactInfo(
   } else if (type === "contact" && row.help_topic) {
     context = String(row.help_topic);
   } else if (type === "early_access") {
-    context = `${siteConfig.eternalPlatform.name} updates`;
+    context = `${siteConfig.platform.name} updates`;
   }
 
   return { name, phone, email, context };
@@ -111,7 +111,7 @@ function buildPrefilledMessages(
   const greetingName = name || "there";
   const digits = phone.replace(/\D/g, "");
 
-  const waText = `Hi ${greetingName}, following up on your ${context} inquiry.`;
+  const waText = `Hi ${greetingName}, this is ${siteConfig.name} following up on your ${context} inquiry.`;
   const waUrl =
     digits.length >= 7
       ? `https://wa.me/${digits}?text=${encodeURIComponent(waText)}`
@@ -119,8 +119,8 @@ function buildPrefilledMessages(
 
   const telUrl = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : null;
 
-  const emailSubject = `Re: Your ${TYPE_TITLES[type]}`;
-  const emailBody = `Hi ${greetingName},\n\nThank you for reaching out regarding ${context}.\n\n`;
+  const emailSubject = `[${siteConfig.name}] Re: Your ${TYPE_TITLES[type]}`;
+  const emailBody = `Hi ${greetingName},\n\nThank you for reaching out to ${siteConfig.name} regarding ${context}.\n\nBest regards,\n${siteConfig.name}\n`;
   const mailtoUrl = email
     ? `mailto:${email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`
     : null;

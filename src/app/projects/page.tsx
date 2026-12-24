@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: "Projects Catalog",
   description: `Explore ready-to-use engineering and AI projects across CS/AI, ENTC/Electronics, Mechanical/CAD, and Chemical engineering at ${siteConfig.name}.`,
   openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: siteConfig.name,
     title: `Projects Catalog | ${siteConfig.name}`,
     description: `Browse tested, ready-to-use engineering projects across CS/AI, ENTC, Mechanical/CAD, and Chemical domains.`,
     url: "/projects",

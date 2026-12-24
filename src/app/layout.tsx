@@ -23,27 +23,33 @@ const playfair = Playfair_Display({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: `${siteConfig.name} | Applied Engineering & AI`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: `${siteConfig.name} | Applied Engineering & AI`,
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const brandName = settings.company_name?.trim() || siteConfig.name;
+  const homeTitle = `${brandName} | ${siteConfig.footerTagline}`;
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: {
+      default: homeTitle,
+      template: `%s | ${brandName}`,
+    },
     description: siteConfig.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} | Applied Engineering & AI`,
-    description: siteConfig.description,
-  },
-};
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: siteConfig.url,
+      siteName: brandName,
+      title: homeTitle,
+      description: siteConfig.description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: homeTitle,
+      description: siteConfig.description,
+    },
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -51,6 +57,18 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const settings = await getSiteSettings();
+  const brandName = settings.company_name?.trim() || siteConfig.name;
+
+  const organizationLdJson = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: brandName,
+    url: siteConfig.url,
+    description: siteConfig.description,
+    ...(settings.contact_email?.trim()
+      ? { email: settings.contact_email.trim() }
+      : {}),
+  };
 
   return (
     <html
@@ -58,6 +76,12 @@ export default async function RootLayout({
       className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#F7F1E8] text-[#2B1A12] selection:bg-[#5C3A21] selection:text-[#F7F1E8]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationLdJson),
+          }}
+        />
         <ClientProviders>
           <a
             href="#main-content"
@@ -65,11 +89,12 @@ export default async function RootLayout({
           >
             Skip to main content
           </a>
-          <Header />
+          <Header companyName={brandName} />
           <main id="main-content" className="flex-1">
             {children}
           </main>
           <Footer
+            companyName={brandName}
             settings={{
               email: settings.contact_email,
               phone: settings.contact_phone,
@@ -80,7 +105,10 @@ export default async function RootLayout({
             }}
           />
           <BackToTop />
-          <WhatsAppFab whatsappNumber={settings.whatsapp_number} />
+          <WhatsAppFab
+            whatsappNumber={settings.whatsapp_number}
+            companyName={brandName}
+          />
         </ClientProviders>
       </body>
     </html>

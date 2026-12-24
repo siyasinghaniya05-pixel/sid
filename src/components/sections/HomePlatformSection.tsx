@@ -30,21 +30,21 @@ export function HomePlatformSection() {
   return (
     <>
       <section
-        id="eternal-platform"
+        id="eternova-platform"
         className="bg-[#2B1A12] text-[#F7F1E8] py-10 lg:py-14"
       >
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 flex flex-col gap-6">
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-[4px] bg-[#D9A05B]/15 border border-[#D9A05B] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.8px] text-[#D9A05B]">
-                {siteConfig.eternalPlatform.tag}
+                {siteConfig.platform.tag}
               </span>
             </div>
             <h2 className="font-heading text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold tracking-[-0.4px] text-[#F7F1E8]">
-              {siteConfig.eternalPlatform.name}
+              {siteConfig.platform.name}
             </h2>
             <p className="text-base leading-6 text-[#F7F1E8]/85 max-w-xl">
-              {siteConfig.eternalPlatform.line}
+              {siteConfig.platform.line}
             </p>
             <div className="pt-2">
               <Button
@@ -54,7 +54,7 @@ export function HomePlatformSection() {
                 loading={openingModal}
                 onClick={handleOpenEarlyAccess}
               >
-                <span>{siteConfig.eternalPlatform.ctaLabel}</span>
+                <span>{siteConfig.platform.ctaLabel}</span>
                 <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
               </Button>
             </div>
@@ -63,7 +63,7 @@ export function HomePlatformSection() {
           <div className="lg:col-span-6">
             <BrandVisualBlock
               icon={Layers}
-              label={`${siteConfig.eternalPlatform.name} · ${siteConfig.eternalPlatform.tag}`}
+              label={`${siteConfig.platform.name} · ${siteConfig.platform.tag}`}
               theme="dark"
             />
           </div>

@@ -9,7 +9,7 @@ import { ArrowLeft, Loader2, Lock, AlertCircle } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { adminLoginSchema } from "@/lib/validation";
-import { LogoMark } from "@/components/layout/LogoMark";
+import { BrandWordmark, LogoMark } from "@/components/layout/LogoMark";
 import { Button } from "@/components/ui/Button";
 import { FormField, Input } from "@/components/ui/FormField";
 import type { z } from "zod";
@@ -66,8 +66,8 @@ export default function AdminLoginPage() {
           <div className="flex items-center gap-3">
             <LogoMark />
             <div>
-              <p className="font-heading text-base font-bold text-[#2B1A12]">
-                {siteConfig.name}
+              <p className="leading-tight">
+                <BrandWordmark name={siteConfig.name} />
               </p>
               <p className="text-xs font-medium text-[#6B5848]">
                 Admin Panel Sign In

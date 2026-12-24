@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   title: "Contact Us",
   description: `Contact ${siteConfig.name} regarding custom projects, ready-to-use projects, campus workshops, or careers.`,
   openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: siteConfig.name,
     title: `Contact Us | ${siteConfig.name}`,
     description: `Contact ${siteConfig.name} via inquiry form, email, or WhatsApp.`,
     url: "/contact",
@@ -32,12 +35,15 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();
+  const brandName = settings.company_name?.trim() || siteConfig.name;
   const email = settings.contact_email.trim();
   const phone = settings.contact_phone.trim();
   const address = settings.address.trim();
   const whatsappDigits = settings.whatsapp_number.replace(/\D/g, "");
   const whatsappHref = whatsappDigits
-    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(siteConfig.whatsappPrefill)}`
+    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+        `Hello ${brandName}, I visited your website and would like to inquire about your projects or workshops.`
+      )}`
     : "";
   const hasStudioDetails = Boolean(email || phone || address || whatsappHref);
 
@@ -162,7 +168,7 @@ export default async function ContactPage() {
                           <MapPin className="h-5 w-5" aria-hidden="true" />
                         </span>
                         <span className="rounded-[4px] border border-[#DDD0BC] bg-[#FFFBF5] px-3 py-1 text-xs font-semibold text-[#2B1A12] shadow-xs">
-                          {siteConfig.name}
+                          {brandName}
                         </span>
                       </div>
                     </div>

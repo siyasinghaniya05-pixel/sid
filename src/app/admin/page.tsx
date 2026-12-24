@@ -142,6 +142,9 @@ export default async function AdminPage({
     early_access: (earlyAccessRes.data ?? []) as SubmissionRow[],
   };
 
+  const defaults = getDefaultSiteSettings();
+  const rawSettings = (settingsRes.data as Partial<SiteSettings> | null) ?? {};
+
   return (
     <AdminDashboardClient
       adminEmail={user.email ?? "Admin"}
@@ -150,9 +153,11 @@ export default async function AdminPage({
       workshopQuotes={(quotesRes.data ?? []) as WorkshopQuote[]}
       careerOpenings={(openingsRes.data ?? []) as CareerOpening[]}
       submissions={submissions}
-      siteSettings={
-        (settingsRes.data as SiteSettings | null) ?? getDefaultSiteSettings()
-      }
+      siteSettings={{
+        ...defaults,
+        ...rawSettings,
+        company_name: rawSettings.company_name?.trim() || defaults.company_name,
+      }}
       initialSubmissionType={initialType}
       initialSubmissionId={initialSubmissionId}
     />

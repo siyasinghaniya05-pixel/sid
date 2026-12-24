@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { siteConfig } from "@/config/site";
 import type {
   CareerOpening,
   Project,
@@ -20,6 +21,7 @@ export function createSupabaseAnonClient() {
 
 export function getDefaultSiteSettings(): SiteSettings {
   return {
+    company_name: siteConfig.name,
     contact_email: "",
     contact_phone: "",
     whatsapp_number: "",
@@ -119,7 +121,12 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       .maybeSingle();
 
     if (error || !data) return fallback;
-    return data as SiteSettings;
+    const row = data as Partial<SiteSettings>;
+    return {
+      ...fallback,
+      ...row,
+      company_name: row.company_name?.trim() || fallback.company_name,
+    };
   } catch {
     return fallback;
   }

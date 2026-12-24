@@ -417,8 +417,23 @@ describe("Admin Schemas", () => {
       }).success
     ).toBe(true);
 
+    const emptySettings = siteSettingsSchema.safeParse({
+      contact_email: "",
+      contact_phone: "",
+      whatsapp_number: "",
+      address: "",
+      linkedin_url: "",
+      instagram_url: "",
+      youtube_url: "",
+    });
+    expect(emptySettings.success).toBe(true);
+    if (emptySettings.success) {
+      expect(emptySettings.data.company_name).toBe("EterNova");
+    }
+
     expect(
       siteSettingsSchema.safeParse({
+        company_name: "A",
         contact_email: "",
         contact_phone: "",
         whatsapp_number: "",
@@ -427,7 +442,7 @@ describe("Admin Schemas", () => {
         instagram_url: "",
         youtube_url: "",
       }).success
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it("enforces valid submission status transitions and note sanitization", () => {
