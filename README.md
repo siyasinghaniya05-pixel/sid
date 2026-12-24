@@ -4,7 +4,7 @@
 
 A production-ready Next.js (App Router) + TypeScript + Tailwind CSS + Supabase + Resend website built for three visitor groups:
 1. **Clients & Buyers**: Submit custom project requests or inquire/purchase ready-made projects.
-2. **Schools & Colleges**: Explore past workshop highlights and book free technical workshops.
+2. **Schools & Colleges**: Explore workshop highlights and schedule campus workshops.
 3. **Builders & Engineers**: Explore open roles and apply via the Careers portal (`/careers`).
 
 ---
@@ -13,7 +13,7 @@ A production-ready Next.js (App Router) + TypeScript + Tailwind CSS + Supabase +
 
 ### Prerequisites
 - **Node.js** 20+ (tested on Node v24) and **npm**
-- A **Supabase** project (free tier works)
+- A **Supabase** project (hobby tier works)
 - A **Resend** API key for email notifications (optional during local UI testing)
 
 ### Install & Run

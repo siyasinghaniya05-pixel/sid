@@ -82,7 +82,7 @@ export function ContactForm() {
     try {
       await submitPublicForm(values);
       setSentPhase(true);
-      showToast("Inquiry sent successfully!");
+      showToast("Inquiry submitted.");
       window.setTimeout(() => {
         setSentPhase(false);
         setSubmitted(true);
@@ -119,11 +119,11 @@ export function ContactForm() {
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <h3 className="font-heading text-xl font-bold text-[#2B1A12]">
-            Message Sent!
+            Message Sent
           </h3>
           <p className="text-sm sm:text-base text-[#6B5848] max-w-md mx-auto">
-            Thank you for reaching out. Our team has received your inquiry and
-            will respond via email or WhatsApp shortly.
+            Your inquiry has been received. Our team will respond via email or
+            WhatsApp shortly.
           </p>
           <Button
             type="button"

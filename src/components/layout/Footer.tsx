@@ -90,10 +90,11 @@ export function Footer({ settings }: { settings?: FooterSettings }) {
               {siteConfig.name}
             </span>
           </Link>
+          <p className="text-sm font-medium text-[#D9A05B]">
+            {siteConfig.footerTagline}
+          </p>
           <p className="text-sm text-[#F7F1E8]/80 leading-relaxed">
-            Applied engineering and AI studio delivering custom hardware and
-            software builds, ready-to-use projects, free campus workshops, and
-            careers.
+            {siteConfig.footerSummary}
           </p>
         </div>
 

@@ -31,6 +31,6 @@ export async function submitPublicForm(
   return {
     ok: true,
     duplicate: data.duplicate,
-    message: data.message || "Thank you! We received your submission.",
+    message: data.message || "Your submission has been received.",
   };
 }

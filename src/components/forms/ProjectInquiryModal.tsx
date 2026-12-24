@@ -94,7 +94,7 @@ export function ProjectInquiryModal({
     try {
       await submitPublicForm(values);
       setSentPhase(true);
-      showToast("Project inquiry submitted!");
+      showToast("Project inquiry submitted.");
       window.setTimeout(() => {
         setSentPhase(false);
         setSubmitted(true);

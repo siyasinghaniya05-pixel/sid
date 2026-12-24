@@ -70,7 +70,7 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
     try {
       await submitPublicForm(values);
       setSentPhase(true);
-      showToast("Project request submitted!");
+      showToast("Project request submitted.");
       window.setTimeout(() => {
         setSentPhase(false);
         setSubmitted(true);

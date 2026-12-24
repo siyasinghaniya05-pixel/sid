@@ -1,7 +1,8 @@
 /**
  * Centralized Site Content, Domains, Eternal Platform Copy & Navigation
  * ---------------------------------------------------------------------
- * Edit company copy, "What We Do" descriptions, and domain tool chips here.
+ * Edit company copy, page headlines, "What We Do" descriptions, and domain
+ * tool chips here.
  * Note: Do not publish details of Eternal Platform beyond its name, "Coming Soon"
  * tag, and the single status line below.
  */
@@ -29,13 +30,36 @@ export interface DomainConfigItem {
 export interface SiteContentConfig {
   /** Replace with your official company name */
   name: string;
-  shortTagline: string;
+  footerTagline: string;
+  footerSummary: string;
   description: string;
   url: string;
   navLinks: NavItem[];
   contactCta: NavItem;
   workingHours: string;
   whatsappPrefill: string;
+  homeHero: {
+    eyebrow: string;
+    headlineLead: string;
+    headlineAccent: string;
+    subheading: string;
+    primaryCta: string;
+    secondaryCta: string;
+  };
+  homeCta: {
+    headline: string;
+    primaryCta: string;
+    secondaryCta: string;
+  };
+  workshopsCopy: {
+    heroTitle: string;
+    heroAccent: string;
+    heroSubtitle: string;
+    programSubtitle: string;
+    bookingHeadingLead: string;
+    bookingHeadingAccent: string;
+    bookingSubtitle: string;
+  };
   eternalPlatform: {
     name: string;
     tag: string;
@@ -53,9 +77,11 @@ export interface SiteContentConfig {
 
 export const siteConfig: SiteContentConfig = {
   name: "Engineering & AI Studio",
-  shortTagline: "Applied Engineering · Software · Hardware",
+  footerTagline: "Engineering. AI. Human Interaction.",
+  footerSummary:
+    "Custom engineering and AI solutions, ready-to-use projects, hands-on workshops for colleges, and careers.",
   description:
-    "Engineering and AI startup delivering custom client projects, ready-to-use engineering projects, free campus workshops, and technical careers.",
+    "Custom engineering and AI solutions, ready-to-use projects, and hands-on workshops for colleges.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 
   navLinks: [
@@ -70,7 +96,37 @@ export const siteConfig: SiteContentConfig = {
 
   workingHours: "",
   whatsappPrefill:
-    "Hello, I visited your website and would like to inquire about your engineering projects or workshops.",
+    "Hello, I visited your website and would like to inquire about your projects or workshops.",
+
+  homeHero: {
+    eyebrow: "ENGINEERING & AI",
+    headlineLead: "Applied Engineering.",
+    headlineAccent: "Intelligent Systems.",
+    subheading:
+      "Custom engineering and AI solutions, ready-to-use projects, and hands-on workshops for colleges.",
+    primaryCta: "Explore Projects",
+    secondaryCta: "Book a Workshop",
+  },
+
+  homeCta: {
+    headline:
+      "Have a project in mind or want a workshop at your college? Get in touch.",
+    primaryCta: "Get in Touch",
+    secondaryCta: "Book a Workshop",
+  },
+
+  workshopsCopy: {
+    heroTitle: "Workshops for your",
+    heroAccent: "college",
+    heroSubtitle:
+      "Practical, hands-on workshops for schools and colleges, featuring live project demonstrations and career guidance.",
+    programSubtitle:
+      "We deliver practical sessions in schools and colleges with live demonstrations and technical mentorship.",
+    bookingHeadingLead: "Schedule a",
+    bookingHeadingAccent: "Workshop",
+    bookingSubtitle:
+      "Submit your college details and preferred dates to schedule a campus session.",
+  },
 
   eternalPlatform: {
     name: "Eternal Platform",
@@ -108,7 +164,7 @@ export const siteConfig: SiteContentConfig = {
       id: "ai-ml",
       name: "AI & ML",
       summary:
-        "Computer vision, predictive models, and applied machine intelligence.",
+        "Computer vision, predictive modeling, and applied machine intelligence.",
       tools: [
         "Python",
         "TensorFlow",
@@ -136,7 +192,7 @@ export const siteConfig: SiteContentConfig = {
       id: "simulation",
       name: "Simulation and Analysis",
       summary:
-        "Control systems modeling, FEA/CFD validation, and numerical analysis.",
+        "Control modeling, structural validation, and numerical simulation.",
       tools: ["ANSYS", "MATLAB/Simulink", "COMSOL", "LabVIEW"],
     },
     {
@@ -172,7 +228,7 @@ export const siteConfig: SiteContentConfig = {
       id: "software",
       name: "Software",
       summary:
-        "Full-stack web platforms, mobile apps, and scalable data backends.",
+        "Full-stack web platforms, mobile applications, and data backends.",
       tools: [
         "React",
         "Node.js",
@@ -196,13 +252,11 @@ export const siteConfig: SiteContentConfig = {
 
   companyCopy: {
     aboutStory: [
-      "We are an engineering and AI startup combining applied engineering with modern software and hardware development.",
-      "Our work spans custom software, hardware, and prototype development for clients, ready-to-use engineering projects, free practical workshops for schools and colleges, and team careers across engineering disciplines.",
-      "Alongside client builds and campus outreach, we are also building Eternal Platform — our own product, currently in development.",
+      "We are an engineering and AI startup that turns ideas into working solutions. Our team combines software, electronics, mechanical design, and intelligent systems to build custom projects for clients, ready-to-use projects for learners and professionals, and practical workshops for colleges. We believe good engineering begins with understanding the problem and ends with something that works.",
     ],
     mission:
-      "To deliver practical engineering solutions, support technical education through free campus workshops and hands-on roles, and build reliable engineering products.",
+      "To make practical engineering accessible by building reliable, innovative solutions for our clients and by equipping the next generation of engineers with real-world skills.",
     vision:
-      "To bridge software, electronics, and mechanical engineering into accessible, working systems for learners, teams, and organizations.",
+      "To be a trusted engineering and AI company, recognized for solutions that combine technical depth, intelligent design, and a human-centered approach.",
   },
 };

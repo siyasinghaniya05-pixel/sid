@@ -30,17 +30,17 @@ const processSteps = [
   {
     num: "01",
     title: "Share your need",
-    desc: "Outline your requirements, deliverables, or campus workshop goals with our engineering team.",
+    desc: "Outline your project requirements or campus workshop goals with our team.",
   },
   {
     num: "02",
     title: "We build",
-    desc: "We design, prototype, and test the software, hardware, or complete system in clear milestones.",
+    desc: "We design, prototype, and test the system across clear milestones.",
   },
   {
     num: "03",
     title: "You launch",
-    desc: "Receive verified files, source repositories, and direct engineer-to-engineer handover.",
+    desc: "Receive verified files, source repositories, and structured handover.",
   },
 ];
 
@@ -52,26 +52,26 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 flex flex-col gap-6">
             <span className="text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18]">
-              ENGINEERING + AI STARTUP
+              {siteConfig.homeHero.eyebrow}
             </span>
 
             <h1 className="font-display text-[34px] leading-[42px] md:text-[54px] md:leading-[62px] font-bold tracking-[-0.8px] text-[#2B1A12] text-balance">
-              Applied Engineering.{" "}
-              <span className="text-[#A8692B]">Intelligent Systems.</span>
+              {siteConfig.homeHero.headlineLead}{" "}
+              <span className="text-[#A8692B]">
+                {siteConfig.homeHero.headlineAccent}
+              </span>
             </h1>
 
             <p className="text-base sm:text-lg leading-7 text-[#2B1A12]/85 max-w-xl text-pretty">
-              {siteConfig.name} partners with clients, colleges, and builders to
-              deliver custom projects, ready-to-use systems, free campus
-              workshops, and engineering careers.
+              {siteConfig.homeHero.subheading}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Button href="/projects" variant="primary" size="lg">
-                Explore Projects
+                {siteConfig.homeHero.primaryCta}
               </Button>
               <Button href="/workshops" variant="outline-dark" size="lg">
-                Book a Free Workshop
+                {siteConfig.homeHero.secondaryCta}
               </Button>
             </div>
           </div>
@@ -213,21 +213,21 @@ export default function HomePage() {
       <section className="bg-[#5C3A21] text-[#F7F1E8] py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <h2 className="font-heading text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-[#F7F1E8] max-w-2xl text-balance">
-            Have a project or want a workshop at your college?
+            {siteConfig.homeCta.headline}
           </h2>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/contact?topic=custom-project"
               className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#F7F1E8] text-[#5C3A21] px-7 py-3.5 text-[15px] font-semibold hover:bg-[#EDE3D3] active:translate-y-px transition-all"
             >
-              <span>Get in Touch</span>
+              <span>{siteConfig.homeCta.primaryCta}</span>
               <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
             </Link>
             <Link
               href="/contact?topic=workshop"
               className="inline-flex items-center justify-center gap-2 rounded-[4px] border border-[#F7F1E8]/40 text-[#F7F1E8] px-6 py-3.5 text-[15px] font-semibold hover:bg-[#F7F1E8]/10 active:translate-y-px transition-all"
             >
-              <span>Book a Workshop</span>
+              <span>{siteConfig.homeCta.secondaryCta}</span>
             </Link>
           </div>
         </div>

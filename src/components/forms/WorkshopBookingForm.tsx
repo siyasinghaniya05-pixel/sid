@@ -76,7 +76,7 @@ export function WorkshopBookingForm() {
     try {
       await submitPublicForm(values);
       setSentPhase(true);
-      showToast("Workshop booking request submitted!");
+      showToast("Workshop booking request submitted.");
       window.setTimeout(() => {
         setSentPhase(false);
         setSubmitted(true);
@@ -105,11 +105,11 @@ export function WorkshopBookingForm() {
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <h3 className="font-heading text-xl font-bold text-[#2B1A12]">
-            Workshop Booking Request Submitted!
+            Workshop Booking Request Submitted
           </h3>
           <p className="text-sm sm:text-base text-[#6B5848] max-w-md mx-auto">
-            Thank you for inviting our team. We will coordinate with your contact
-            person to confirm dates, lab setup, and demo topics.
+            Your workshop request has been received. Our team will contact your
+            coordinator to finalize dates, lab setup, and topics.
           </p>
           <Button
             type="button"
@@ -299,8 +299,8 @@ export function WorkshopBookingForm() {
           <SubmitButton
             isSubmitting={isSubmitting}
             isSent={sentPhase}
-            idleLabel="Book Free Campus Workshop"
-            submittingLabel="Booking Request..."
+            idleLabel="Book Campus Workshop"
+            submittingLabel="Submitting Request..."
             idleIcon={<CalendarCheck2 className="h-4 w-4" aria-hidden="true" />}
             className="w-full sm:w-auto"
           />

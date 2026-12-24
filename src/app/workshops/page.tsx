@@ -10,11 +10,11 @@ import { WorkshopBookingForm } from "@/components/forms/WorkshopBookingForm";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Free Technical Workshops",
-  description: `Invite ${siteConfig.name} for free, practical engineering and AI workshops with live project demos and career guidance at your school or college.`,
+  title: "Technical Workshops",
+  description: siteConfig.workshopsCopy.heroSubtitle,
   openGraph: {
-    title: `Free Technical Workshops | ${siteConfig.name}`,
-    description: `Free, practical workshops in schools and colleges with live project demos and engineering career guidance.`,
+    title: `Technical Workshops | ${siteConfig.name}`,
+    description: siteConfig.workshopsCopy.heroSubtitle,
     url: "/workshops",
   },
 };
@@ -22,18 +22,18 @@ export const metadata: Metadata = {
 const campusProgramItems = [
   {
     icon: PlayCircle,
-    title: "Live Project Demos",
-    desc: "Watch real embedded controllers, edge vision models, and CAD assemblies operate live in the classroom.",
+    title: "Live Project Demonstrations",
+    desc: "Students observe working embedded controllers, vision models, and mechanical assemblies in class.",
   },
   {
     icon: Cpu,
-    title: "Hands-on Practice",
-    desc: "Students wire sensors, flash firmware, and test real telemetry pipelines during guided lab exercises.",
+    title: "Hands-On Practice",
+    desc: "Participants wire sensors, test firmware, and run guided exercises during the session.",
   },
   {
     icon: Compass,
     title: "Career Guidance",
-    desc: "Clear roadmaps for capstone projects, R&D portfolios, and hands-on engineering careers.",
+    desc: "Practical roadmaps covering project architecture, R&D workflows, and engineering careers.",
   },
 ];
 
@@ -41,17 +41,17 @@ const workshopProcess = [
   {
     num: "01",
     title: "Request",
-    desc: "Submit your college details, preferred dates, and expected student count below.",
+    desc: "Submit your institution details, preferred dates, and expected student count below.",
   },
   {
     num: "02",
-    title: "We confirm",
-    desc: "Our academic coordinators lock the topic track, lab requirements, and mentor schedule.",
+    title: "Confirm",
+    desc: "Our coordinators align on the topic track, lab setup, and session schedule.",
   },
   {
     num: "03",
-    title: "Workshop day",
-    desc: "Our engineers arrive on campus with live hardware kits for a full hands-on session.",
+    title: "Deliver",
+    desc: "Our engineering team conducts the workshop on campus with live working systems.",
   },
 ];
 
@@ -62,9 +62,9 @@ export default async function WorkshopsPage() {
     <div className="flex flex-col">
       <PageHero
         eyebrow="WORKSHOPS"
-        title="Free workshops for your"
-        accentWord="college"
-        subtitle="Practical, engineer-led campus sessions bringing real hardware prototypes and applied AI directly to your students."
+        title={siteConfig.workshopsCopy.heroTitle}
+        accentWord={siteConfig.workshopsCopy.heroAccent}
+        subtitle={siteConfig.workshopsCopy.heroSubtitle}
       />
 
       {/* 1. Campus Program Overview (Cream #F7F1E8 with 3-col divider row) */}
@@ -74,7 +74,7 @@ export default async function WorkshopsPage() {
             eyebrow="CAMPUS PROGRAM"
             title="Practical"
             accentWord="learning on campus"
-            subtitle="We conduct free, practical workshops in schools and colleges—bringing working hardware rigs, live codebases, and industry mentors directly to your lab."
+            subtitle={siteConfig.workshopsCopy.programSubtitle}
           />
 
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#DDD0BC] border-t border-[#DDD0BC] pt-8">
@@ -168,11 +168,13 @@ export default async function WorkshopsPage() {
               CAMPUS SCHEDULING
             </span>
             <h2 className="font-heading text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-[#2B1A12]">
-              Request a <span className="text-[#A8692B]">Workshop</span>
+              {siteConfig.workshopsCopy.bookingHeadingLead}{" "}
+              <span className="text-[#A8692B]">
+                {siteConfig.workshopsCopy.bookingHeadingAccent}
+              </span>
             </h2>
             <p className="text-sm sm:text-base text-[#6B5848] max-w-xl mx-auto">
-              Zero fee for accredited schools and engineering colleges. Fill out
-              your campus details to reserve a slot.
+              {siteConfig.workshopsCopy.bookingSubtitle}
             </p>
           </div>
 

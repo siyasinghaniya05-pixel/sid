@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: `Get in touch with ${siteConfig.name} for custom projects, ready-to-use engineering projects, free campus workshops, or careers.`,
+  description: `Contact ${siteConfig.name} regarding custom projects, ready-to-use projects, campus workshops, or careers.`,
   openGraph: {
     title: `Contact Us | ${siteConfig.name}`,
     description: `Contact ${siteConfig.name} via inquiry form, email, or WhatsApp.`,
@@ -47,7 +47,7 @@ export default async function ContactPage() {
         eyebrow="CONTACT"
         title="Let’s build something"
         accentWord="together"
-        subtitle="Reach out to scope a custom project, inquire about ready-made projects, schedule a campus workshop, or explore careers."
+        subtitle="Reach out regarding custom projects, ready-to-use solutions, campus workshops, or open roles."
       />
 
       {/* 1. Form & Studio Details (Cream #F7F1E8) */}
@@ -200,7 +200,7 @@ export default async function ContactPage() {
             {
               icon: GraduationCap,
               title: "Book a Workshop",
-              desc: "Free college campus sessions",
+              desc: "Hands-on campus sessions",
               href: "/workshops#book-workshop",
             },
             {

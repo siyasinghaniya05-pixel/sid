@@ -87,7 +87,7 @@ export function CareerApplicationForm({
     try {
       await submitPublicForm(values);
       setSentPhase(true);
-      showToast("Application submitted!");
+      showToast("Application submitted.");
       window.setTimeout(() => {
         setSentPhase(false);
         setSubmitted(true);
@@ -130,11 +130,11 @@ export function CareerApplicationForm({
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
           <h3 className="font-heading text-xl font-bold">
-            Application Submitted!
+            Application Submitted
           </h3>
           <p className="text-sm text-[#6B5848] max-w-md mx-auto">
-            Thank you for applying. Our team will review your profile and reach
-            out if there is a fit.
+            Your application has been received. Our team will review your
+            profile and follow up if there is a fit.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button

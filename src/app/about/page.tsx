@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
-  ArrowRight,
   BookOpen,
   Brain,
   Compass,
@@ -21,10 +19,10 @@ import { FadeIn } from "@/components/ui/MotionPrimitives";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: `Learn about ${siteConfig.name}—our story, mission, vision, and core engineering values.`,
+  description: `${siteConfig.name} builds custom engineering and AI solutions, ready-to-use projects, and practical workshops for colleges.`,
   openGraph: {
     title: `About Us | ${siteConfig.name}`,
-    description: `Learn about ${siteConfig.name}—our story, mission, vision, and core engineering values.`,
+    description: `${siteConfig.name} builds custom engineering and AI solutions, ready-to-use projects, and practical workshops for colleges.`,
     url: "/about",
   },
 };
@@ -75,7 +73,7 @@ export default function AboutPage() {
         eyebrow="ABOUT US"
         title="Where Engineering meets"
         accentWord="Intelligence"
-        subtitle="Building custom engineering solutions, ready-to-use systems, campus workshops, and technical careers."
+        subtitle="Custom engineering solutions, ready-to-use projects, and practical workshops for colleges."
       />
 
       {/* Company Story (Cream #F7F1E8 with clean brand line-icon block) */}
@@ -159,10 +157,10 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-12">
           <FadeIn>
             <SectionHeading
-              eyebrow="Principles"
+              eyebrow="PRINCIPLES"
               title="Our Core"
               accentWord="Values"
-              subtitle="Six principles guiding our engineering work, campus workshops, and mentorship."
+              subtitle="Six principles guiding our engineering practice and workshops."
             />
           </FadeIn>
 
@@ -191,25 +189,6 @@ export default function AboutPage() {
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* Slim Coffee-Brown CTA Band */}
-      <section className="bg-[#5C3A21] text-[#F7F1E8] py-12 lg:py-14">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <h2 className="font-heading text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold text-[#F7F1E8]">
-            Want to work with us?
-          </h2>
-          <Link
-            href="/contact?topic=other"
-            className="group inline-flex items-center justify-center gap-2 shrink-0 rounded-[4px] bg-[#F7F1E8] text-[#5C3A21] px-7 py-3.5 text-[15px] font-semibold hover:bg-[#EDE3D3] active:scale-[0.97] transition-all"
-          >
-            <span>Get in Touch</span>
-            <ArrowRight
-              className="h-[18px] w-[18px] transition-transform duration-200 ease-out group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
         </div>
       </section>
     </div>

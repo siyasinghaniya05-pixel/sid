@@ -68,7 +68,7 @@ export function EarlyAccessModal({ open, onClose }: EarlyAccessModalProps) {
       const res = await submitPublicForm(values);
       const msg = res.duplicate
         ? "You're already on the list"
-        : "You're on the updates list!";
+        : "You're on the updates list.";
       setSentPhase(true);
       showToast(msg, res.duplicate ? "info" : "success");
       window.setTimeout(() => {
