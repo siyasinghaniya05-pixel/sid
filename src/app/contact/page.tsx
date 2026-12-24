@@ -52,7 +52,7 @@ export default async function ContactPage() {
       />
 
       {/* 1. Form & Studio Details (Cream #F7F1E8) */}
-      <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+      <section className="section-first">
         <div className="mx-auto max-w-7xl px-6">
           <div
             className={
@@ -91,7 +91,7 @@ export default async function ContactPage() {
       </section>
 
       {/* 2. Bottom Quick-Action Cards Strip (Sand #EDE3D3) */}
-      <section className="bg-[#EDE3D3] py-8 lg:py-10 border-t border-[#DDD0BC]">
+      <section className="section-alt">
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
@@ -118,7 +118,7 @@ export default async function ContactPage() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="group min-h-[44px] rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] px-6 py-5 shadow-[0_2px_10px_rgba(43,26,18,0.04)] hover:border-[#A8692B] transition-all flex items-center justify-between gap-4"
+                className="group card-border min-h-[44px] px-6 py-5 hover:border-[#B9803F] transition-colors flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3.5">
                   <Icon

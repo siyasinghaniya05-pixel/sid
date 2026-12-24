@@ -38,7 +38,7 @@ export default async function WorkshopsPage() {
       />
 
       {/* 1. Workshop Program Overview (Cream #F7F1E8 with 3-col divider row) */}
-      <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+      <section className="section-first">
         <div className="mx-auto max-w-7xl px-6 space-y-6 lg:space-y-8">
           <SectionHeading
             eyebrow={workshopsCopy.programEyebrow}
@@ -83,7 +83,7 @@ export default async function WorkshopsPage() {
 
       {/* 2. Past Sessions Gallery & Feedback Quotes (shown only when content exists) */}
       {(photos.length > 0 || quotes.length > 0) && (
-        <section className="bg-[#EDE3D3] py-8 lg:py-10 border-y border-[#DDD0BC]">
+        <section className="section-alt">
           <div className="mx-auto max-w-7xl px-6 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <SectionHeading
@@ -108,7 +108,7 @@ export default async function WorkshopsPage() {
       )}
 
       {/* 3. Dark Espresso 3-Step Timeline */}
-      <section className="bg-[#2B1A12] text-[#F7F1E8] py-8 lg:py-10">
+      <section className="section-dark">
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
           {workshopsCopy.processSteps.map((step) => (
             <div key={step.num} className="flex flex-col gap-3">
@@ -117,7 +117,7 @@ export default async function WorkshopsPage() {
                   {step.num}
                 </span>
                 <span
-                  className="hidden md:block h-px flex-1 bg-[#F7F1E8]/20"
+                  className="hidden md:block h-px flex-1 bg-[#F7F1E8]/15"
                   aria-hidden="true"
                 />
               </div>
@@ -131,9 +131,9 @@ export default async function WorkshopsPage() {
       </section>
 
       {/* 4. Centered Workshop Request Form Card (Sand #EDE3D3) */}
-      <section id="book-workshop" className="bg-[#EDE3D3] py-8 lg:py-10">
+      <section id="book-workshop" className="section-alt">
         <div className="mx-auto max-w-3xl px-6 space-y-6">
-          <div className="text-center space-y-2">
+          <div className="text-center space-y-2.5">
             <span className="text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18]">
               {workshopsCopy.bookingEyebrow}
             </span>
@@ -143,6 +143,7 @@ export default async function WorkshopsPage() {
                 {workshopsCopy.bookingHeadingAccent}
               </span>
             </h2>
+            <span className="heading-rule mx-auto" aria-hidden="true" />
             <p className="text-base text-[#6B5848] max-w-xl mx-auto">
               {workshopsCopy.bookingSubtitle}
             </p>

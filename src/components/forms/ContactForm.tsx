@@ -142,7 +142,7 @@ export function ContactForm() {
           transition={{ duration: 0.2, ease: "easeOut" }}
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          className="space-y-4 rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-6 sm:p-8 shadow-[0_2px_10px_rgba(43,26,18,0.04)]"
+          className="form-panel space-y-4"
         >
           <div className="space-y-1 pb-2 border-b border-[#DDD0BC]">
             <span className="text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18]">

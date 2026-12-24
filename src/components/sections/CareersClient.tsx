@@ -29,18 +29,18 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
 
   return (
     <>
-      <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+      <section className="section-first">
         <div className="mx-auto max-w-7xl px-6 space-y-6 lg:space-y-8">
           {openings.length === 0 ? (
             <div className="space-y-6">
-              <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-5 sm:p-6 text-center shadow-[0_2px_10px_rgba(43,26,18,0.04)]">
+              <div className="card-border p-5 sm:p-6 text-center">
                 <p className="text-base font-semibold text-[#2B1A12]">
                   No openings right now. Send us your details and we will
                   contact you when a role opens.
                 </p>
               </div>
 
-              <div className="mx-auto max-w-3xl rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-6 sm:p-8 shadow-[0_2px_10px_rgba(43,26,18,0.04)]">
+              <div className="form-panel mx-auto max-w-3xl">
                 <div className="mb-5 pb-3 border-b border-[#DDD0BC]">
                   <span className="text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18]">
                     GENERAL APPLICATION
@@ -102,7 +102,7 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
               </div>
 
               {filteredOpenings.length === 0 ? (
-                <div className="rounded-[10px] border border-dashed border-[#DDD0BC] bg-[#FFFBF5] p-8 text-center space-y-3">
+                <div className="card-border p-8 text-center space-y-3">
                   <p className="text-base font-semibold text-[#2B1A12]">
                     No {activeType} roles open right now.
                   </p>

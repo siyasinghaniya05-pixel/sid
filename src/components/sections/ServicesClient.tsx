@@ -156,10 +156,7 @@ export function ServicesClient() {
   return (
     <>
       {/* 1. Custom Project Development + 5-Step Process (Cream #F7F1E8) */}
-      <section
-        id="custom-projects"
-        className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10"
-      >
+      <section id="custom-projects" className="section-first">
         <div className="mx-auto max-w-7xl px-6 space-y-8 lg:space-y-10">
           <div
             ref={customSectionRef}
@@ -333,10 +330,7 @@ export function ServicesClient() {
       </section>
 
       {/* 2. Flagship Product Teaser: EterNova Platform (Dark Espresso #2B1A12) */}
-      <section
-        id="eternova-platform"
-        className="bg-[#2B1A12] text-[#F7F1E8] py-10 lg:py-14"
-      >
+      <section id="eternova-platform" className="section-dark">
         <div className="mx-auto max-w-4xl px-6 text-center flex flex-col items-center gap-6">
           <div className="inline-flex items-center gap-2 rounded-[4px] bg-[#D9A05B]/15 border border-[#D9A05B] px-3 py-1 text-xs font-semibold uppercase tracking-[0.8px] text-[#D9A05B]">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -346,6 +340,10 @@ export function ServicesClient() {
           <h2 className="font-heading text-[30px] leading-[38px] md:text-[40px] md:leading-[48px] font-bold text-[#F7F1E8]">
             {siteConfig.platform.name}
           </h2>
+          <span
+            className="heading-rule mx-auto !bg-[#D9A05B]"
+            aria-hidden="true"
+          />
 
           <p className="text-base sm:text-lg leading-7 text-[#F7F1E8]/85 max-w-xl">
             {siteConfig.platform.line}

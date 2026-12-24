@@ -75,7 +75,7 @@ export default function HomePage() {
       {/* 2. COMPACT CREDIBILITY ROW + VISITOR QUICK PATHS */}
       <section
         aria-label="Key Highlights and Quick Paths"
-        className="bg-[#F7F1E8] border-y border-[#DDD0BC]"
+        className="bg-[#F7F1E8] border-t border-[#DDD0BC]"
       >
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#DDD0BC]">
@@ -151,7 +151,7 @@ export default function HomePage() {
       </section>
 
       {/* 3. WHAT WE DO (Sand #EDE3D3 section with 3 Ivory #FFFBF5 cards) */}
-      <section className="bg-[#EDE3D3] py-10 lg:py-14">
+      <section className="section-alt">
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
           <FadeIn>
             <SectionHeading
@@ -169,7 +169,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. OUR DOMAINS (Cream #F7F1E8 domain tiles with expandable tool chips) */}
-      <section id="our-domains" className="bg-[#F7F1E8] py-10 lg:py-14">
+      <section id="our-domains" className="section">
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
           <FadeIn>
             <SectionHeading
@@ -192,7 +192,7 @@ export default function HomePage() {
       </Suspense>
 
       {/* 6. HOW WE WORK (Cream #F7F1E8 with 01, 02, 03 Playfair numerals) */}
-      <section className="bg-[#F7F1E8] py-10 lg:py-14">
+      <section className="section">
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
           <FadeIn>
             <SectionHeading

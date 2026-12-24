@@ -94,8 +94,8 @@ export function HomeDomainsGrid() {
                 isLastFullSpan ? "md:col-span-2 lg:col-span-3" : undefined
               }
             >
-              <Spotlight className="h-full rounded-[10px]">
-                <div className="group/tile relative overflow-hidden h-full rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-6 shadow-[0_2px_10px_rgba(43,26,18,0.04)] hover:border-[#A8692B] hover:-translate-y-1 motion-reduce:hover:translate-y-0 transition-all duration-200 flex flex-col justify-between gap-4">
+              <Spotlight className="h-full rounded-[12px]">
+                <div className="group/tile card-border relative overflow-hidden h-full p-6 hover:border-[#B9803F] hover:-translate-y-1 motion-reduce:hover:translate-y-0 transition-all duration-200 flex flex-col justify-between gap-4">
                   <div className="flex items-start gap-3.5">
                     <Icon
                       className={`h-6 w-6 text-[#5C3A21] shrink-0 mt-0.5 transition-colors duration-200 ${hoverIconClass} ${

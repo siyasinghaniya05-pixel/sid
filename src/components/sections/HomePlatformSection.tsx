@@ -37,10 +37,7 @@ export function HomePlatformSection() {
 
   return (
     <>
-      <section
-        id="eternova-platform"
-        className="bg-[#2B1A12] text-[#F7F1E8] py-10 lg:py-14"
-      >
+      <section id="eternova-platform" className="section-dark">
         <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 flex flex-col gap-6">
             <div className="flex flex-wrap items-center gap-3">
@@ -51,6 +48,7 @@ export function HomePlatformSection() {
             <h2 className="font-heading text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold tracking-[-0.4px] text-[#F7F1E8]">
               {siteConfig.platform.name}
             </h2>
+            <span className="heading-rule !bg-[#D9A05B]" aria-hidden="true" />
             <p className="text-base leading-6 text-[#F7F1E8]/85 max-w-xl">
               {siteConfig.platform.line}
             </p>

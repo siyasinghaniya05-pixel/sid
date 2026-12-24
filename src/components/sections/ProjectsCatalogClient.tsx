@@ -150,10 +150,10 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
   };
 
   return (
-    <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+    <section className="section-first">
       <div className="mx-auto max-w-7xl px-6 flex flex-col gap-6 lg:gap-8">
         {projects.length === 0 ? (
-          <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] px-6 py-8 sm:py-10 text-center shadow-[0_2px_10px_rgba(43,26,18,0.06)]">
+          <div className="card-border px-6 py-8 sm:py-10 text-center">
             <div className="mx-auto max-w-md space-y-4">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] border border-[#DDD0BC] bg-[#EDE3D3] text-[#5C3A21]">
                 <Layers className="h-6 w-6" aria-hidden="true" />
@@ -260,7 +260,7 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
 
             {/* Projects Grid or No Match State */}
             {filteredProjects.length === 0 ? (
-              <div className="rounded-[10px] border border-dashed border-[#DDD0BC] bg-[#FFFBF5] p-10 text-center space-y-4">
+              <div className="card-border p-10 text-center space-y-4">
                 <p className="font-heading text-lg font-semibold text-[#2B1A12]">
                   No projects match your search
                 </p>

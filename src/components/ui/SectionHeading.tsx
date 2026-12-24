@@ -82,8 +82,8 @@ export function SectionHeading({
       <DrawLine
         active={inView}
         duration={420}
-        colorClass={isDark ? "bg-[#D9A05B]" : "bg-[#A8692B]"}
-        className={`h-[2px] w-10 ${isCenter ? "mx-auto" : ""}`}
+        colorClass={isDark ? "bg-[#D9A05B]" : "bg-[#B9803F]"}
+        className={`heading-rule ${isCenter ? "mx-auto" : ""}`}
       />
 
       {subtitle && (

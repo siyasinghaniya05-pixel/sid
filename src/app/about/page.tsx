@@ -67,7 +67,7 @@ export default function AboutPage() {
       />
 
       {/* Company Story (Cream #F7F1E8 — two balanced columns on desktop, single column on phone) */}
-      <section className="bg-[#F7F1E8] pt-4 pb-8 lg:pt-6 lg:pb-10">
+      <section className="section-first">
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-6">
           <FadeIn>
             <SectionHeading
@@ -109,23 +109,22 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Mission & Vision (Sand #EDE3D3 — two equal side-by-side Ivory cards) */}
-      <section className="bg-[#EDE3D3] py-8 lg:py-10">
-        <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-          <FadeIn>
-            <Card
-              variant="light"
-              hover={false}
-              className="h-full p-6 sm:p-8 flex flex-col gap-4"
-            >
+      {/* Mission & Vision (Sand #EDE3D3 — two equal side-by-side Ivory cards with 3px caramel top edge) */}
+      <section className="section-alt">
+        <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 items-stretch">
+          <FadeIn className="h-full">
+            <div className="mission-vision-card h-full flex flex-col gap-4">
               <Flag
                 className="h-6 w-6 text-[#5C3A21]"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <h2 className="font-heading text-[26px] leading-[34px] font-semibold text-[#2B1A12]">
-                Our <span className="text-[#A8692B]">Mission</span>
-              </h2>
+              <div className="flex flex-col gap-2.5">
+                <h2 className="font-heading text-[26px] leading-[34px] font-semibold text-[#2B1A12]">
+                  Our <span className="text-[#A8692B]">Mission</span>
+                </h2>
+                <span className="heading-rule-thin" aria-hidden="true" />
+              </div>
               <div className="space-y-3">
                 {mission.map((paragraph, index) => (
                   <p
@@ -136,23 +135,22 @@ export default function AboutPage() {
                   </p>
                 ))}
               </div>
-            </Card>
+            </div>
           </FadeIn>
 
-          <FadeIn delay={0.06}>
-            <Card
-              variant="light"
-              hover={false}
-              className="h-full p-6 sm:p-8 flex flex-col gap-4"
-            >
+          <FadeIn delay={0.06} className="h-full">
+            <div className="mission-vision-card h-full flex flex-col gap-4">
               <Eye
                 className="h-6 w-6 text-[#5C3A21]"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <h2 className="font-heading text-[26px] leading-[34px] font-semibold text-[#2B1A12]">
-                Our <span className="text-[#A8692B]">Vision</span>
-              </h2>
+              <div className="flex flex-col gap-2.5">
+                <h2 className="font-heading text-[26px] leading-[34px] font-semibold text-[#2B1A12]">
+                  Our <span className="text-[#A8692B]">Vision</span>
+                </h2>
+                <span className="heading-rule-thin" aria-hidden="true" />
+              </div>
               <div className="space-y-3">
                 {vision.map((paragraph, index) => (
                   <p
@@ -163,13 +161,13 @@ export default function AboutPage() {
                   </p>
                 ))}
               </div>
-            </Card>
+            </div>
           </FadeIn>
         </div>
       </section>
 
       {/* Core Values (Cream #F7F1E8 — 3x2 desktop, 2-col tablet, 1-col phone) */}
-      <section className="bg-[#F7F1E8] py-8 lg:py-10">
+      <section className="section">
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-6">
           <FadeIn>
             <SectionHeading title="Core" accentWord="Values" />
@@ -179,7 +177,7 @@ export default function AboutPage() {
             {coreValues.map((value, idx) => {
               const Icon = VALUE_ICONS[value.id] ?? Lightbulb;
               return (
-                <FadeIn key={value.id} delay={idx * 0.04}>
+                <FadeIn key={value.id} delay={idx * 0.04} className="h-full">
                   <Card
                     variant="light"
                     className="h-full p-6 flex flex-col gap-3"

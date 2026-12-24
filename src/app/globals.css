@@ -598,3 +598,84 @@ h4,
   color: #2b1a12;
   white-space: nowrap;
 }
+
+/* Shared Section, Card, Form, and Heading-Rule Tokens (CR15) */
+@layer components {
+  .section-first {
+    background-color: var(--cream);
+    padding-block: 32px;
+  }
+
+  .section {
+    background-color: var(--cream);
+    border-top: 1px solid var(--border-tan);
+    padding-block: 32px;
+  }
+
+  .section-alt {
+    background-color: var(--sand);
+    border-top: 1px solid var(--border-tan);
+    padding-block: 32px;
+  }
+
+  .section-dark {
+    background-color: var(--espresso);
+    color: var(--cream);
+    padding-block: 32px;
+  }
+
+  @media (min-width: 1024px) {
+    .section-first,
+    .section,
+    .section-alt,
+    .section-dark {
+      padding-block: 48px;
+    }
+  }
+
+  .card-border {
+    background-color: var(--ivory);
+    border: 1px solid var(--border-tan);
+    border-radius: 12px;
+  }
+
+  .mission-vision-card {
+    background-color: var(--ivory);
+    border: 1px solid var(--border-tan);
+    border-top: 3px solid #b9803f;
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 200ms ease-out;
+  }
+
+  .mission-vision-card:hover {
+    border-color: #b9803f;
+  }
+
+  @media (min-width: 1024px) {
+    .mission-vision-card {
+      padding: 28px;
+    }
+  }
+
+  .form-panel {
+    background-color: var(--ivory);
+    border: 1px solid var(--border-tan);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .heading-rule {
+    display: block;
+    width: 40px;
+    height: 2px;
+    background-color: #b9803f;
+  }
+
+  .heading-rule-thin {
+    display: block;
+    width: 40px;
+    height: 1px;
+    background-color: #b9803f;
+  }
+}
