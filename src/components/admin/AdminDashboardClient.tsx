@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LazyMotion, domAnimation } from "framer-motion";
 import {
   AlertTriangle,
   Boxes,
@@ -27,14 +29,33 @@ import type {
 import { BrandWordmark, LogoMark } from "@/components/layout/LogoMark";
 import { Button } from "@/components/ui/Button";
 import { AccordionItem } from "@/components/ui/AccordionItem";
-import { ProjectsManager } from "@/components/admin/ProjectsManager";
-import { WorkshopsManager } from "@/components/admin/WorkshopsManager";
-import { CareersManager } from "@/components/admin/CareersManager";
 import {
   SubmissionsInbox,
   type SubmissionsByType,
 } from "@/components/admin/SubmissionsInbox";
-import { SettingsManager } from "@/components/admin/SettingsManager";
+
+const ProjectsManager = dynamic(
+  () =>
+    import("@/components/admin/ProjectsManager").then((m) => m.ProjectsManager),
+  { ssr: false }
+);
+const WorkshopsManager = dynamic(
+  () =>
+    import("@/components/admin/WorkshopsManager").then(
+      (m) => m.WorkshopsManager
+    ),
+  { ssr: false }
+);
+const CareersManager = dynamic(
+  () =>
+    import("@/components/admin/CareersManager").then((m) => m.CareersManager),
+  { ssr: false }
+);
+const SettingsManager = dynamic(
+  () =>
+    import("@/components/admin/SettingsManager").then((m) => m.SettingsManager),
+  { ssr: false }
+);
 
 type AdminSection =
   | "inbox"
@@ -99,7 +120,8 @@ export function AdminDashboardClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F1E8] text-[#2B1A12] flex flex-col">
+    <LazyMotion features={domAnimation}>
+      <div className="min-h-screen bg-[#F7F1E8] text-[#2B1A12] flex flex-col">
       {/* Admin Top Header */}
       <header className="sticky top-0 z-30 border-b border-[#D9A05B]/30 bg-[#2B1A12] text-[#F7F1E8]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -273,6 +295,7 @@ export function AdminDashboardClient({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </LazyMotion>
   );
 }

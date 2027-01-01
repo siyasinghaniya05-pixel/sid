@@ -162,6 +162,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <Link
           href={href}
+          prefetch={false}
           onClick={(e) => {
             spawnRipple(e.clientX, e.clientY, e.currentTarget);
             onClick?.(e);

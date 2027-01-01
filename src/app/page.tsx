@@ -41,6 +41,8 @@ const HomeScrollStory = dynamic(
   { ssr: true }
 );
 
+export const revalidate = 120;
+
 export const metadata: Metadata = {
   title: {
     absolute: `${siteConfig.name} | ${siteConfig.footerTagline}`,

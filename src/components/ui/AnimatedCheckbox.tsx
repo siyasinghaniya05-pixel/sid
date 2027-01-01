@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 
 interface AnimatedCheckboxProps {
@@ -16,8 +15,6 @@ export function AnimatedCheckbox({
   onChange,
   label,
 }: AnimatedCheckboxProps) {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <label
       htmlFor={id}
@@ -38,30 +35,15 @@ export function AnimatedCheckbox({
               : "border-[#DDD0BC] bg-[#F7F1E8]"
           }`}
         >
-          <AnimatePresence>
-            {checked && (
-              <motion.span
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, scale: 0.5 }
-                }
-                animate={
-                  shouldReduceMotion
-                    ? { opacity: 1 }
-                    : { opacity: 1, scale: 1 }
-                }
-                exit={
-                  shouldReduceMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, scale: 0.5 }
-                }
-                transition={{ duration: 0.16, ease: "easeOut" }}
-              >
-                <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
-              </motion.span>
-            )}
-          </AnimatePresence>
+          {checked && (
+            <span className="animate-check-pop">
+              <Check
+                className="h-3.5 w-3.5"
+                strokeWidth={2.5}
+                aria-hidden="true"
+              />
+            </span>
+          )}
         </span>
       </span>
       <span>{label}</span>

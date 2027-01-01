@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUp,
@@ -58,6 +58,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
   const [description, setDescription] = useState("");
   const [keywordsText, setKeywordsText] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [mediaType, setMediaType] = useState<MediaType>("image");
   const [isPublished, setIsPublished] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -77,6 +78,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
     setDescription("");
     setKeywordsText("");
     setMediaUrl("");
+    setThumbnailUrl("");
     setMediaType("image");
     setIsPublished(true);
     setFieldErrors({});
@@ -91,6 +93,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
     setDescription(p.description);
     setKeywordsText((p.keywords ?? []).join(", "));
     setMediaUrl(p.media_url);
+    setThumbnailUrl(p.thumbnail_url ?? "");
     setMediaType(p.media_type);
     setIsPublished(p.is_published);
     setFieldErrors({});
@@ -117,6 +120,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
       );
 
       setMediaUrl(data.url);
+      setThumbnailUrl(data.thumbnail_url ?? "");
       setMediaType(data.media_type);
       setFieldErrors((prev) => ({ ...prev, media_url: "" }));
       setFeedback({ type: "success", text: "Media uploaded successfully." });
@@ -148,6 +152,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
       description,
       keywords: parsedKeywords,
       media_url: mediaUrl,
+      thumbnail_url: thumbnailUrl,
       media_type: mediaType,
       is_published: isPublished,
       display_order: editingId
@@ -412,7 +417,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
 
               {uploading && (
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#DDD0BC]">
-                  <motion.div
+                  <m.div
                     initial={{ width: "0%" }}
                     animate={{ width: `${uploadProgress}%` }}
                     transition={{ duration: 0.15, ease: "easeOut" }}
@@ -463,7 +468,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
                   : "bg-[#DDD0BC] border-[#C8B9A2]"
               }`}
             >
-              <motion.span
+              <m.span
                 layout={!shouldReduceMotion}
                 transition={{ duration: 0.18, ease: "easeOut" }}
                 className={`inline-block h-4 w-4 rounded-full bg-[#FFFBF5] shadow-xs ${
@@ -496,7 +501,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
       <div className="space-y-3">
         <AnimatePresence>
           {projects.map((project, index) => (
-            <motion.div
+            <m.div
               key={project.id}
               layout={!shouldReduceMotion}
               initial={{ opacity: 1 }}
@@ -542,7 +547,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
                     project.is_published ? "bg-[#3A6B4C]" : "bg-[#DDD0BC]"
                   }`}
                 >
-                  <motion.span
+                  <m.span
                     layout={!shouldReduceMotion}
                     transition={{ duration: 0.18, ease: "easeOut" }}
                     className={`h-5 w-5 rounded-full bg-[#FFFBF5] shadow-xs ${
@@ -590,7 +595,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </AnimatePresence>
       </div>

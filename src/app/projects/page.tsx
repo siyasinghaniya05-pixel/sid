@@ -1,11 +1,10 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { getPublishedProjects } from "@/lib/supabase/public";
 import { PageBanner } from "@/components/ui/PageBanner";
 import { ProjectsCatalogClient } from "@/components/sections/ProjectsCatalogClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Projects Catalog",
@@ -31,15 +30,7 @@ export default async function ProjectsPage() {
         accentWord="Catalog"
         intro="Browse ready-to-use systems across CS/AI, ENTC, Mechanical/CAD, and Chemical."
       />
-      <Suspense
-        fallback={
-          <div className="bg-[#F7F1E8] py-10 text-center text-[#6B5848]">
-            Loading project catalog...
-          </div>
-        }
-      >
-        <ProjectsCatalogClient projects={projects} />
-      </Suspense>
+      <ProjectsCatalogClient projects={projects} />
     </div>
   );
 }

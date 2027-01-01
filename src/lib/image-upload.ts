@@ -53,7 +53,7 @@ async function resizeImageIfNeeded(file: File): Promise<File> {
           resolve(resized.size < file.size || scale < 1 ? resized : file);
         },
         outputMime,
-        0.85
+        0.75
       );
     };
 
@@ -105,7 +105,7 @@ export function uploadMediaWithProgress(
   file: File,
   bucket: "project-media" | "workshop-media",
   onProgress: (percent: number) => void
-): Promise<{ url: string; media_type: "image" | "video" }> {
+): Promise<{ url: string; thumbnail_url?: string; media_type: "image" | "video" }> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/admin/upload");

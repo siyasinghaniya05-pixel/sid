@@ -3,13 +3,11 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   CAREER_BRANCH_OPTIONS,
   CAREER_YEAR_OPTIONS,
 } from "@/config/form-options";
-import { MOTION_CONFIG } from "@/config/motion";
 import {
   careerApplicationFormSchema,
   type CareerApplicationFormValues,
@@ -45,7 +43,6 @@ export function CareerApplicationForm({
   selectedOpening = "General Application",
   onDone,
 }: CareerApplicationFormProps) {
-  const shouldReduceMotion = useReducedMotion();
   const { motionEnabled, isPhone } = useMotionPreferences();
   const { showToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -349,45 +346,36 @@ export function CareerApplicationForm({
 
   const reviewValues = getValues();
 
-  return (
-    <AnimatePresence mode="wait">
-      {submitted ? (
-        <motion.div
-          key="career-success"
-          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-        >
-          <FormSuccessCheck
-            title="Application Submitted"
-            message="Your application has been received. Our team will review your profile and follow up if there is a fit."
-            actionLabel="Submit Another Application"
-            onAction={() => {
-              setSubmitted(false);
-              setWizardStep(1);
-            }}
-            showHomeLink={!onDone}
-          />
-          {onDone && (
-            <div className="mt-3 flex justify-center">
-              <Button type="button" variant="navy" onClick={onDone}>
-                Done
-              </Button>
-            </div>
-          )}
-        </motion.div>
-      ) : (
-        <motion.form
-          key="career-form"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
-          noValidate
-          className="space-y-4"
-        >
+  return submitted ? (
+    <div
+      key="career-success"
+      className={motionEnabled ? "animate-error-slide" : undefined}
+    >
+      <FormSuccessCheck
+        title="Application Submitted"
+        message="Your application has been received. Our team will review your profile and follow up if there is a fit."
+        actionLabel="Submit Another Application"
+        onAction={() => {
+          setSubmitted(false);
+          setWizardStep(1);
+        }}
+        showHomeLink={!onDone}
+      />
+      {onDone && (
+        <div className="mt-3 flex justify-center">
+          <Button type="button" variant="navy" onClick={onDone}>
+            Done
+          </Button>
+        </div>
+      )}
+    </div>
+  ) : (
+    <form
+      key="career-form"
+      onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
+      noValidate
+      className={`space-y-4 ${motionEnabled ? "animate-error-slide" : ""}`}
+    >
           <input type="hidden" {...register("type")} />
           <input type="hidden" {...register("opening_title")} />
           <div className="hidden" aria-hidden="true">
@@ -422,17 +410,10 @@ export function CareerApplicationForm({
                 </div>
               </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={wizardStep}
-                  initial={motionEnabled ? { opacity: 0, x: 16 } : { opacity: 1 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={motionEnabled ? { opacity: 0, x: -16 } : { opacity: 0 }}
-                  transition={{
-                    duration: motionEnabled ? MOTION_CONFIG.durations.fastSec : 0,
-                    ease: MOTION_CONFIG.easing.easeOutTuple,
-                  }}
-                >
+              <div
+                key={wizardStep}
+                className={motionEnabled ? "word-enter" : undefined}
+              >
                   {wizardStep === 1 && step1Fields}
                   {wizardStep === 2 && step2Fields}
                   {wizardStep === 3 && (
@@ -474,8 +455,7 @@ export function CareerApplicationForm({
                       </div>
                     </div>
                   )}
-                </motion.div>
-              </AnimatePresence>
+              </div>
 
               {serverError && (
                 <p
@@ -506,6 +486,7 @@ export function CareerApplicationForm({
                     type="button"
                     variant="primary"
                     size="md"
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={handleNextStep}
                   >
                     <span>Next</span>
@@ -553,8 +534,6 @@ export function CareerApplicationForm({
               </div>
             </>
           )}
-        </motion.form>
-      )}
-    </AnimatePresence>
-  );
+        </form>
+      );
 }

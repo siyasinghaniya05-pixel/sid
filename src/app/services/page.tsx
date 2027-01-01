@@ -4,6 +4,8 @@ import { siteConfig } from "@/config/site";
 import { PageBanner } from "@/components/ui/PageBanner";
 import { ServicesClient } from "@/components/sections/ServicesClient";
 
+export const revalidate = 120;
+
 export const metadata: Metadata = {
   title: `Services & ${siteConfig.platform.name}`,
   description: `Commission custom software, hardware, and prototype projects with ${siteConfig.name}, or follow updates on ${siteConfig.platform.name}.`,

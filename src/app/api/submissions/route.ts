@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { submissionSchema, type SubmissionPayload } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { createSupabaseAnonClient, getSiteSettings } from "@/lib/supabase/public";
@@ -279,28 +279,31 @@ export async function POST(request: Request) {
       );
     }
 
-    // 6. Non-blocking email notification (never fails the saved submission)
-    let emailed = false;
-    try {
-      const settings = await getSiteSettings();
-      const emailResult = await sendSubmissionNotification(
-        parsed.data,
-        settings.contact_email,
-        dbResult.submissionId
-      );
-      emailed = emailResult.sent;
-      if (!emailResult.sent && !emailResult.skipped) {
-        console.error("Resend email warning (non-blocking):", emailResult.error);
+    // 6. Send Resend email notification after HTTP response via Next.js after()
+    after(async () => {
+      try {
+        const settings = await getSiteSettings();
+        const emailResult = await sendSubmissionNotification(
+          parsed.data,
+          settings.contact_email,
+          dbResult.submissionId
+        );
+        if (!emailResult.sent && !emailResult.skipped) {
+          console.error(
+            "Resend email warning (non-blocking):",
+            emailResult.error
+          );
+        }
+      } catch (emailErr) {
+        console.error("Resend email error (non-blocking):", emailErr);
       }
-    } catch (emailErr) {
-      console.error("Resend email error (non-blocking):", emailErr);
-    }
+    });
 
     return NextResponse.json(
       {
         ok: true,
         persisted: dbResult.persisted,
-        emailed,
+        emailed: false,
         message: "Submission received successfully.",
       },
       { status: 201 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAuthenticatedAdmin } from "@/lib/supabase/server";
 import { careerOpeningInputSchema } from "@/lib/validation";
 
@@ -41,6 +41,7 @@ export async function POST(request: Request) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  revalidateTag("careers", "max");
   revalidatePath("/careers");
   return NextResponse.json({ opening: data }, { status: 201 });
 }
@@ -71,6 +72,7 @@ export async function PATCH(request: Request) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  revalidateTag("careers", "max");
   revalidatePath("/careers");
   return NextResponse.json({ opening: data });
 }
@@ -91,6 +93,7 @@ export async function DELETE(request: Request) {
     .eq("id", id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  revalidateTag("careers", "max");
   revalidatePath("/careers");
   return NextResponse.json({ ok: true });
 }

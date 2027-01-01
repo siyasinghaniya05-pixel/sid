@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Send } from "lucide-react";
 import type { Project } from "@/types/database";
 import { PROJECT_INQUIRY_INTENT_OPTIONS } from "@/config/form-options";
@@ -31,7 +30,6 @@ export function ProjectInquiryModal({
   project,
   onClose,
 }: ProjectInquiryModalProps) {
-  const shouldReduceMotion = useReducedMotion();
   const { showToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
   const [sentPhase, setSentPhase] = useState(false);
@@ -117,44 +115,35 @@ export function ProjectInquiryModal({
       subtitle={project ? `${project.branch} · ${project.title}` : undefined}
       maxWidthClass="max-w-lg"
     >
-      <AnimatePresence mode="wait">
-        {submitted ? (
-          <motion.div
-            key="pi-success"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="py-6 text-center space-y-4"
-          >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE3D3] text-[#5C3A21]">
-              <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-            </div>
-            <h4 className="font-heading text-xl font-bold text-[#2B1A12]">
-              Inquiry Submitted
-            </h4>
-            <p className="text-sm text-[#6B5848] max-w-sm mx-auto">
-              We’ve received your request for{" "}
-              <span className="font-semibold text-[#2B1A12]">
-                {project?.title}
-              </span>
-              . Our team will share pricing, demo access, and deliverables soon.
-            </p>
-            <Button onClick={handleClose} variant="navy">
-              Back to Catalog
-            </Button>
-          </motion.div>
-        ) : (
-          <motion.form
-            key="pi-form"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
-            noValidate
-            className="space-y-4"
-          >
+      {submitted ? (
+        <div
+          key="pi-success"
+          className="py-6 text-center space-y-4 animate-error-slide"
+        >
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE3D3] text-[#5C3A21]">
+            <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+          </div>
+          <h4 className="font-heading text-xl font-bold text-[#2B1A12]">
+            Inquiry Submitted
+          </h4>
+          <p className="text-sm text-[#6B5848] max-w-sm mx-auto">
+            We’ve received your request for{" "}
+            <span className="font-semibold text-[#2B1A12]">
+              {project?.title}
+            </span>
+            . Our team will share pricing, demo access, and deliverables soon.
+          </p>
+          <Button onClick={handleClose} variant="navy">
+            Back to Catalog
+          </Button>
+        </div>
+      ) : (
+        <form
+          key="pi-form"
+          onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
+          noValidate
+          className="space-y-4 animate-error-slide"
+        >
             <input type="hidden" {...register("type")} />
             <input type="hidden" {...register("project_id")} />
             <div className="hidden" aria-hidden="true">
@@ -300,9 +289,8 @@ export function ProjectInquiryModal({
                 idleIcon={<Send className="h-4 w-4" aria-hidden="true" />}
               />
             </div>
-          </motion.form>
-        )}
-      </AnimatePresence>
+        </form>
+      )}
     </Modal>
   );
 }

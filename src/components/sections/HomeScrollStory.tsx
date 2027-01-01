@@ -79,7 +79,7 @@ export function HomeScrollStory() {
   return (
     <section
       aria-label="Idea to Solution workflow"
-      className="section md:h-[260vh] relative"
+      className="section md:h-[260vh] motion-reduce:!h-auto relative"
     >
       {/* Mobile / Phone (<768px): non-sticky vertical stack revealing stage by stage */}
       <div className="md:hidden mx-auto max-w-7xl px-6 space-y-6">

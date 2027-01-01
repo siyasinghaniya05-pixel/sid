@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { WorkshopsGalleryClient } from "@/components/sections/WorkshopsGalleryClient";
 import { WorkshopBookingForm } from "@/components/forms/WorkshopBookingForm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Technical Workshops",

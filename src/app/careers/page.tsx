@@ -4,7 +4,7 @@ import { getOpenCareers } from "@/lib/supabase/public";
 import { PageBanner } from "@/components/ui/PageBanner";
 import { CareersClient } from "@/components/sections/CareersClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Careers",

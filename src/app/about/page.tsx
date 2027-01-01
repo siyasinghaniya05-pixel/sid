@@ -16,6 +16,8 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 
+export const revalidate = 120;
+
 export const metadata: Metadata = {
   title: "About Us",
   description: siteConfig.companyCopy.metaDescription,

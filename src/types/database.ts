@@ -13,6 +13,7 @@ export interface Project {
   description: string;
   keywords?: string[];
   media_url: string;
+  thumbnail_url?: string;
   media_type: MediaType;
   display_order: number;
   is_published: boolean;
@@ -22,6 +23,7 @@ export interface Project {
 export interface WorkshopPhoto {
   id: string;
   image_url: string;
+  thumbnail_url?: string;
   alt_text: string;
   caption: string;
   display_order: number;

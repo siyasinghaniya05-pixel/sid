@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/config/site";
@@ -33,47 +34,87 @@ export function getDefaultSiteSettings(): SiteSettings {
   };
 }
 
-export async function getPublishedProjects(): Promise<Project[]> {
+const fetchPublishedProjectsUncached = async (): Promise<Project[]> => {
   const client = createSupabaseAnonClient();
   if (!client) return [];
 
   try {
-    const { data, error } = await client
+    let { data, error } = await client
       .from("projects")
-      .select("*")
+      .select(
+        "id, title, branch, description, keywords, media_url, thumbnail_url, media_type, display_order, is_published, created_at"
+      )
       .eq("is_published", true)
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false });
+
+    if (error && /thumbnail_url/i.test(error.message)) {
+      const legacy = await client
+        .from("projects")
+        .select(
+          "id, title, branch, description, keywords, media_url, media_type, display_order, is_published, created_at"
+        )
+        .eq("is_published", true)
+        .order("display_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      data = (legacy.data ?? null) as typeof data;
+      error = legacy.error;
+    }
 
     if (error || !data) return [];
     return data as Project[];
   } catch {
     return [];
   }
-}
+};
 
-export async function getWorkshopContent(): Promise<{
+const getCachedPublishedProjects = unstable_cache(
+  fetchPublishedProjectsUncached,
+  ["published-projects"],
+  { revalidate: 120, tags: ["projects"] }
+);
+
+export const getPublishedProjects = cache(async (): Promise<Project[]> => {
+  return getCachedPublishedProjects();
+});
+
+const fetchWorkshopContentUncached = async (): Promise<{
   photos: WorkshopPhoto[];
   quotes: WorkshopQuote[];
-}> {
+}> => {
   const client = createSupabaseAnonClient();
   if (!client) {
     return { photos: [], quotes: [] };
   }
 
   try {
-    const [photosRes, quotesRes] = await Promise.all([
+    const [initialPhotosRes, quotesRes] = await Promise.all([
       client
         .from("workshop_photos")
-        .select("*")
+        .select(
+          "id, image_url, thumbnail_url, alt_text, caption, display_order, created_at"
+        )
         .order("display_order", { ascending: true })
         .order("created_at", { ascending: false }),
       client
         .from("workshop_quotes")
-        .select("*")
+        .select(
+          "id, quote, author_label, institution_label, display_order, created_at"
+        )
         .order("display_order", { ascending: true })
         .order("created_at", { ascending: false }),
     ]);
+
+    let photosRes = initialPhotosRes;
+
+    if (photosRes.error && /thumbnail_url/i.test(photosRes.error.message)) {
+      const legacyPhotos = await client
+        .from("workshop_photos")
+        .select("id, image_url, alt_text, caption, display_order, created_at")
+        .order("display_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      photosRes = legacyPhotos as unknown as typeof photosRes;
+    }
 
     return {
       photos:
@@ -88,16 +129,28 @@ export async function getWorkshopContent(): Promise<{
   } catch {
     return { photos: [], quotes: [] };
   }
-}
+};
 
-export async function getOpenCareers(): Promise<CareerOpening[]> {
+const getCachedWorkshopContent = unstable_cache(
+  fetchWorkshopContentUncached,
+  ["workshop-content"],
+  { revalidate: 120, tags: ["workshops"] }
+);
+
+export const getWorkshopContent = cache(async () => {
+  return getCachedWorkshopContent();
+});
+
+const fetchOpenCareersUncached = async (): Promise<CareerOpening[]> => {
   const client = createSupabaseAnonClient();
   if (!client) return [];
 
   try {
     const { data, error } = await client
       .from("career_openings")
-      .select("*")
+      .select(
+        "id, title, type, mode, domain, duration, description, deadline, skills_required, is_open, created_at"
+      )
       .eq("is_open", true)
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false });
@@ -107,7 +160,17 @@ export async function getOpenCareers(): Promise<CareerOpening[]> {
   } catch {
     return [];
   }
-}
+};
+
+const getCachedOpenCareers = unstable_cache(
+  fetchOpenCareersUncached,
+  ["open-careers"],
+  { revalidate: 120, tags: ["careers"] }
+);
+
+export const getOpenCareers = cache(async (): Promise<CareerOpening[]> => {
+  return getCachedOpenCareers();
+});
 
 const fetchSiteSettingsUncached = async (): Promise<SiteSettings> => {
   const fallback = getDefaultSiteSettings();
@@ -115,11 +178,25 @@ const fetchSiteSettingsUncached = async (): Promise<SiteSettings> => {
   if (!client) return fallback;
 
   try {
-    const { data, error } = await client
+    let { data, error } = await client
       .from("site_settings")
-      .select("*")
+      .select(
+        "company_name, contact_email, contact_phone, whatsapp_number, address, linkedin_url, instagram_url, youtube_url"
+      )
       .eq("id", 1)
       .maybeSingle();
+
+    if (error && /company_name/i.test(error.message)) {
+      const legacy = await client
+        .from("site_settings")
+        .select(
+          "contact_email, contact_phone, whatsapp_number, address, linkedin_url, instagram_url, youtube_url"
+        )
+        .eq("id", 1)
+        .maybeSingle();
+      data = legacy.data as typeof data;
+      error = legacy.error;
+    }
 
     if (error || !data) return fallback;
     const row = data as Partial<SiteSettings>;
@@ -133,8 +210,12 @@ const fetchSiteSettingsUncached = async (): Promise<SiteSettings> => {
   }
 };
 
-export const getSiteSettings = unstable_cache(
+const getCachedSiteSettings = unstable_cache(
   fetchSiteSettingsUncached,
   ["site-settings"],
-  { revalidate: 60, tags: ["site-settings"] }
+  { revalidate: 120, tags: ["site-settings"] }
 );
+
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
+  return getCachedSiteSettings();
+});

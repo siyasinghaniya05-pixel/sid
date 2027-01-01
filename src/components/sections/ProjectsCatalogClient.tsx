@@ -8,27 +8,30 @@ import {
   type MouseEvent,
 } from "react";
 import dynamic from "next/dynamic";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Layers,
   LayoutGrid,
   List,
   Loader2,
+  Play,
   Search,
   X,
 } from "lucide-react";
 import type { Project, ProjectBranch } from "@/types/database";
-import { MOTION_CONFIG } from "@/config/motion";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { BrandVisualBlock } from "@/components/ui/BrandVisualBlock";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Drawer } from "@/components/ui/Drawer";
 import { getProjectSlug } from "@/lib/form-utils";
 import { useMotionPreferences } from "@/lib/motion";
+
+const Drawer = dynamic(
+  () => import("@/components/ui/Drawer").then((m) => m.Drawer),
+  { ssr: false }
+);
 
 const ProjectInquiryModal = dynamic(
   () =>
@@ -37,6 +40,8 @@ const ProjectInquiryModal = dynamic(
     ),
   { ssr: false }
 );
+
+const PROJECTS_PAGE_SIZE = 12;
 
 type FilterOption = "All" | ProjectBranch;
 type ViewMode = "grid" | "list";
@@ -124,25 +129,47 @@ function RichTiltWrapper({
 }
 
 export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
-  const { motionEnabled, isRich, isFinePointer, isPhone } =
+  const { motionEnabled, prefersReducedMotion, isRich, isFinePointer, isPhone } =
     useMotionPreferences();
-  const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const shouldReduceMotion = useReducedMotion();
 
-  const activeBranch = normalizeBranchParam(searchParams.get("branch"));
-  const initialQuery = searchParams.get("q") ?? "";
-  const urlProjectSlug = searchParams.get("project") ?? "";
-
-  const [searchInput, setSearchInput] = useState(initialQuery);
-  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery.trim());
+  const [activeBranch, setActiveBranch] = useState<FilterOption>("All");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [urlProjectSlug, setUrlProjectSlug] = useState("");
   const isSearchPending =
     searchInput !== debouncedQuery && searchInput.trim() !== debouncedQuery;
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [visibleCount, setVisibleCount] = useState(PROJECTS_PAGE_SIZE);
   const [isFilteringShimmer, setIsFilteringShimmer] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const syncFromLocation = () => {
+      const params = new URLSearchParams(window.location.search);
+      setActiveBranch(normalizeBranchParam(params.get("branch")));
+      const q = params.get("q") ?? "";
+      setSearchInput(q);
+      setDebouncedQuery(q.trim());
+      setUrlProjectSlug(params.get("project") ?? "");
+    };
+    syncFromLocation();
+    window.addEventListener("popstate", syncFromLocation);
+    return () => window.removeEventListener("popstate", syncFromLocation);
+  }, []);
+
+  const replaceQueryParam = (key: string, value: string | null) => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (value) {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
+  };
 
   const quickViewProject = useMemo(() => {
     if (!urlProjectSlug) return null;
@@ -167,23 +194,20 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
       const trimmed = searchInput.trim();
       setDebouncedQuery(trimmed);
 
-      const currentUrlQuery = (searchParams.get("q") ?? "").trim();
-      if (trimmed !== currentUrlQuery) {
-        triggerShimmer();
-        const params = new URLSearchParams(searchParams.toString());
-        if (trimmed) {
-          params.set("q", trimmed);
-        } else {
-          params.delete("q");
+      if (typeof window !== "undefined") {
+        const currentUrlQuery = (
+          new URLSearchParams(window.location.search).get("q") ?? ""
+        ).trim();
+        if (trimmed !== currentUrlQuery) {
+          triggerShimmer();
+          replaceQueryParam("q", trimmed || null);
         }
-        const qs = params.toString();
-        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
       }
     }, 250);
 
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchInput, pathname, router, searchParams]);
+  }, [searchInput, pathname]);
 
   const filteredProjects = useMemo(() => {
     const needle = debouncedQuery.toLowerCase();
@@ -206,14 +230,8 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
   }, [projects, activeBranch, debouncedQuery]);
 
   const updateProjectUrl = (slug: string | null) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (slug) {
-      params.set("project", slug);
-    } else {
-      params.delete("project");
-    }
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    setUrlProjectSlug(slug ?? "");
+    replaceQueryParam("project", slug);
   };
 
   const handleOpenQuickView = (project: Project) => {
@@ -226,29 +244,22 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
 
   const handleFilterChange = (branch: FilterOption) => {
     triggerShimmer();
-    const params = new URLSearchParams(searchParams.toString());
-    if (branch === "All") {
-      params.delete("branch");
-    } else {
-      params.set("branch", branch);
-    }
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    setActiveBranch(branch);
+    setVisibleCount(PROJECTS_PAGE_SIZE);
+    replaceQueryParam("branch", branch === "All" ? null : branch);
   };
 
   const handleClearSearch = () => {
     triggerShimmer();
+    setVisibleCount(PROJECTS_PAGE_SIZE);
     setSearchInput("");
     setDebouncedQuery("");
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("q");
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    replaceQueryParam("q", null);
   };
 
   const handleInquireClick = (project: Project) => {
     if (openingId) return;
-    if (shouldReduceMotion || !motionEnabled) {
+    if (prefersReducedMotion || !motionEnabled) {
       setSelectedProject(project);
       return;
     }
@@ -258,6 +269,12 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
       setSelectedProject(project);
     }, 280);
   };
+
+  const visibleProjects = useMemo(
+    () => filteredProjects.slice(0, visibleCount),
+    [filteredProjects, visibleCount]
+  );
+  const remainingCount = Math.max(0, filteredProjects.length - visibleProjects.length);
 
   const tiltEnabled = isRich && isFinePointer && !isPhone;
 
@@ -381,16 +398,12 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                       }`}
                     >
                       <span>{tab}</span>
-                      {isSelected && (
-                        <motion.span
-                          layoutId="projects-tab-underline"
-                          transition={{
-                            duration: shouldReduceMotion ? 0 : 0.22,
-                            ease: "easeOut",
-                          }}
-                          className="absolute left-0 right-0 bottom-0 h-[3px] bg-[#A8692B]"
-                        />
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-0 right-0 bottom-0 h-[3px] bg-[#A8692B] transition-transform duration-200 ease-out origin-left ${
+                          isSelected ? "scale-x-100" : "scale-x-0"
+                        }`}
+                      />
                     </button>
                   );
                 })}
@@ -449,36 +462,25 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                 </div>
               </div>
             ) : (
-              <motion.div
-                layout={!shouldReduceMotion && motionEnabled}
-                className={
-                  viewMode === "grid"
-                    ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch"
-                    : "flex flex-col gap-5"
-                }
-              >
-                <AnimatePresence mode="popLayout">
-                  {filteredProjects.map((project, idx) => (
-                    <motion.div
+              <>
+                <div
+                  className={
+                    viewMode === "grid"
+                      ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch"
+                      : "flex flex-col gap-5"
+                  }
+                >
+                  {visibleProjects.map((project, idx) => (
+                    <div
                       key={project.id}
-                      layout={!shouldReduceMotion && motionEnabled}
-                      initial={
-                        shouldReduceMotion || !motionEnabled
-                          ? { opacity: 1 }
-                          : { opacity: 0, y: 12 }
+                      style={
+                        motionEnabled
+                          ? { animationDelay: `${Math.min(idx * 50, 220)}ms` }
+                          : undefined
                       }
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={
-                        shouldReduceMotion
-                          ? { opacity: 0 }
-                          : { opacity: 0, scale: 0.98 }
-                      }
-                      transition={{
-                        duration: MOTION_CONFIG.durations.panelSec,
-                        delay: !motionEnabled ? 0 : Math.min(idx * 0.06, 0.24),
-                        ease: MOTION_CONFIG.easing.easeOutTuple,
-                      }}
-                      className="h-full"
+                      className={`h-full ${
+                        motionEnabled ? "animate-error-slide" : ""
+                      }`}
                     >
                       <RichTiltWrapper enabled={tiltEnabled}>
                         <Card
@@ -513,16 +515,33 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                                   className="h-full aspect-auto rounded-none border-0"
                                 />
                               ) : project.media_type === "video" ? (
-                                <video
-                                  src={project.media_url}
-                                  muted
-                                  playsInline
-                                  preload="metadata"
-                                  className="h-full w-full object-cover"
-                                />
+                                <div className="relative h-full w-full">
+                                  <video
+                                    src={project.media_url}
+                                    poster={project.thumbnail_url || undefined}
+                                    muted
+                                    playsInline
+                                    loop
+                                    preload="none"
+                                    onMouseEnter={(e) => {
+                                      e.currentTarget.play().catch(() => {});
+                                    }}
+                                    onMouseLeave={(e) => {
+                                      e.currentTarget.pause();
+                                    }}
+                                    className="h-full w-full object-cover"
+                                  />
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-[4px] bg-[#2B1A12]/80 px-2 py-1 text-[11px] font-medium text-[#FFFBF5]"
+                                  >
+                                    <Play className="h-3 w-3" />
+                                    <span>Preview</span>
+                                  </span>
+                                </div>
                               ) : (
                                 <ProjectCardImage
-                                  src={project.media_url}
+                                  src={project.thumbnail_url || project.media_url}
                                   alt={project.title}
                                 />
                               )}
@@ -569,22 +588,39 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
                           </div>
                         </Card>
                       </RichTiltWrapper>
-                    </motion.div>
+                    </div>
                   ))}
-                </AnimatePresence>
-              </motion.div>
+                </div>
+
+                {remainingCount > 0 && (
+                  <div className="flex justify-center pt-2">
+                    <Button
+                      type="button"
+                      variant="outline-dark"
+                      size="md"
+                      onClick={() =>
+                        setVisibleCount((prev) => prev + PROJECTS_PAGE_SIZE)
+                      }
+                    >
+                      <span>
+                        Load more projects ({remainingCount} remaining)
+                      </span>
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </>
         )}
       </div>
 
       {/* Quick View Drawer (Desktop) / Bottom Sheet (Phone) */}
-      <Drawer
-        open={Boolean(quickViewProject)}
-        onClose={handleCloseQuickView}
-        title={quickViewProject?.title ?? "Project Details"}
-      >
-        {quickViewProject && (
+      {quickViewProject && (
+        <Drawer
+          open={Boolean(quickViewProject)}
+          onClose={handleCloseQuickView}
+          title={quickViewProject.title}
+        >
           <div className="space-y-5">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] border border-[#DDD0BC] bg-[#2B1A12]">
               {!quickViewProject.media_url ? (
@@ -596,11 +632,12 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
               ) : quickViewProject.media_type === "video" ? (
                 <video
                   src={quickViewProject.media_url}
+                  poster={quickViewProject.thumbnail_url || undefined}
                   controls
-                  autoPlay
                   muted
                   loop
                   playsInline
+                  preload="metadata"
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -653,13 +690,15 @@ export function ProjectsCatalogClient({ projects }: { projects: Project[] }) {
               </Button>
             </div>
           </div>
-        )}
-      </Drawer>
+        </Drawer>
+      )}
 
-      <ProjectInquiryModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
+      {selectedProject && (
+        <ProjectInquiryModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
+      )}
     </section>
   );
 }

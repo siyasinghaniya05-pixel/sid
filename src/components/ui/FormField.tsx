@@ -7,7 +7,6 @@ import {
   type TextareaHTMLAttributes,
   type ReactNode,
 } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 interface FormFieldProps {
   label: string;
@@ -36,8 +35,6 @@ export function FormField({
   children,
   className = "",
 }: FormFieldProps) {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <div className={`flex flex-col ${className}`}>
       <label
@@ -66,18 +63,12 @@ export function FormField({
         )}
       </label>
 
-      <motion.div
+      <div
         key={error && shakeKey > 0 ? `shake-${shakeKey}` : "idle"}
-        animate={
-          error && shakeKey > 0 && !shouldReduceMotion
-            ? { x: [0, -6, 6, -5, 5, -2, 0] }
-            : { x: 0 }
-        }
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        className="w-full"
+        className={`w-full ${error && shakeKey > 0 ? "animate-field-shake" : ""}`}
       >
         {children}
-      </motion.div>
+      </div>
 
       {(hint || counter) && (
         <div
@@ -95,30 +86,18 @@ export function FormField({
         </div>
       )}
 
-      <AnimatePresence mode="wait">
-        {error && (
-          <motion.p
-            key={error}
-            id={`${htmlFor}-error`}
-            role="alert"
-            initial={
-              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }
-            }
-            animate={
-              shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }
-            }
-            exit={
-              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }
-            }
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className={`mt-1.5 text-xs font-medium ${
-              darkSurface ? "text-[#FCA5A5]" : "text-[#9E3B2B]"
-            }`}
-          >
-            {error}
-          </motion.p>
-        )}
-      </AnimatePresence>
+      {error && (
+        <p
+          key={error}
+          id={`${htmlFor}-error`}
+          role="alert"
+          className={`mt-1.5 text-xs font-medium animate-error-slide ${
+            darkSurface ? "text-[#FCA5A5]" : "text-[#9E3B2B]"
+          }`}
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }

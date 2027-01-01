@@ -39,6 +39,7 @@ export const projectInputSchema = z.object({
       message: "Keywords total length cannot exceed 200 characters",
     }),
   media_url: sanitizedString(1, 1000, "Project media is required"),
+  thumbnail_url: sanitizedString(0, 1000).optional().default(""),
   media_type: z.enum(["image", "video"]).default("image"),
   display_order: z.coerce.number().int().min(0).default(0),
   is_published: z.boolean().default(true),
@@ -46,6 +47,7 @@ export const projectInputSchema = z.object({
 
 export const workshopPhotoInputSchema = z.object({
   image_url: sanitizedString(1, 1000, "Workshop photo is required"),
+  thumbnail_url: sanitizedString(0, 1000).optional().default(""),
   alt_text: sanitizedString(
     3,
     200,

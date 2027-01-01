@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Send } from "lucide-react";
 import type { ContactHelpTopic } from "@/types/database";
 import { siteConfig } from "@/config/site";
@@ -31,12 +29,6 @@ const TOPIC_MAP: Record<string, ContactHelpTopic> = {
 const HELP_OPTIONS = [...CONTACT_HELP_TOPIC_OPTIONS];
 
 export function ContactForm() {
-  const searchParams = useSearchParams();
-  const topicParam = searchParams.get("topic")?.toLowerCase() ?? "";
-  const preselectedTopic: ContactHelpTopic =
-    TOPIC_MAP[topicParam] ?? "Build a Custom Project";
-
-  const shouldReduceMotion = useReducedMotion();
   const { motionEnabled } = useMotionPreferences();
   const { showToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -60,7 +52,7 @@ export function ContactForm() {
       name: "",
       email: "",
       phone: "",
-      help_topic: preselectedTopic,
+      help_topic: "Build a Custom Project",
       message: "",
       website: "",
       loaded_at: 0,
@@ -76,10 +68,15 @@ export function ContactForm() {
   const messageLength = messageValue.trim().length;
 
   useEffect(() => {
-    if (topicParam && TOPIC_MAP[topicParam]) {
-      setValue("help_topic", TOPIC_MAP[topicParam]);
+    if (typeof window === "undefined") return;
+    const param =
+      new URLSearchParams(window.location.search)
+        .get("topic")
+        ?.toLowerCase() ?? "";
+    if (param && TOPIC_MAP[param]) {
+      setValue("help_topic", TOPIC_MAP[param]);
     }
-  }, [topicParam, setValue]);
+  }, [setValue]);
 
   const onSubmit = async (values: ContactFormValues) => {
     if (isSubmitting || sentPhase) return;
@@ -109,35 +106,28 @@ export function ContactForm() {
     }
   };
 
-  return (
-    <AnimatePresence mode="wait">
-      {submitted ? (
-        <motion.div
-          key="contact-success"
-          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-        >
-          <FormSuccessCheck
-            title="Message Sent"
-            message="Your inquiry has been received. Our team will respond via email or WhatsApp shortly."
-            actionLabel="Send Another Message"
-            onAction={() => setSubmitted(false)}
-            showHomeLink
-          />
-        </motion.div>
-      ) : (
-        <motion.form
-          key="contact-form"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
-          noValidate
-          className="form-panel space-y-5"
-        >
+  return submitted ? (
+    <div
+      key="contact-success"
+      className={motionEnabled ? "animate-error-slide" : undefined}
+    >
+      <FormSuccessCheck
+        title="Message Sent"
+        message="Your inquiry has been received. Our team will respond via email or WhatsApp shortly."
+        actionLabel="Send Another Message"
+        onAction={() => setSubmitted(false)}
+        showHomeLink
+      />
+    </div>
+  ) : (
+    <form
+      key="contact-form"
+      onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
+      noValidate
+      className={`form-panel space-y-5 ${
+        motionEnabled ? "animate-error-slide" : ""
+      }`}
+    >
           <div className="space-y-1 pb-2 border-b border-[#DDD0BC]">
             <span className="text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18]">
               DIRECT INQUIRY
@@ -338,16 +328,14 @@ export function ContactForm() {
             </p>
           )}
 
-          <SubmitButton
-            isSubmitting={isSubmitting}
-            isSent={sentPhase}
-            idleLabel="Send Message"
-            submittingLabel="Sending..."
-            idleIcon={<Send className="h-4 w-4" aria-hidden="true" />}
-            className="w-full sm:w-auto"
-          />
-        </motion.form>
-      )}
-    </AnimatePresence>
+      <SubmitButton
+        isSubmitting={isSubmitting}
+        isSent={sentPhase}
+        idleLabel="Send Message"
+        submittingLabel="Sending..."
+        idleIcon={<Send className="h-4 w-4" aria-hidden="true" />}
+        className="w-full sm:w-auto"
+      />
+    </form>
   );
 }

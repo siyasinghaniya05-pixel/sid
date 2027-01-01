@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -13,7 +12,7 @@ import { PageBanner } from "@/components/ui/PageBanner";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { ContactStudioDetails } from "@/components/sections/ContactStudioDetails";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -63,15 +62,7 @@ export default async function ContactPage() {
           >
             {/* Inquiry Form */}
             <div className={hasStudioDetails ? "lg:col-span-7" : ""}>
-              <Suspense
-                fallback={
-                  <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-8 text-[#6B5848]">
-                    Loading inquiry form...
-                  </div>
-                }
-              >
-                <ContactForm />
-              </Suspense>
+              <ContactForm />
             </div>
 
             {/* Right 5/12: Studio Details (only rendered when configured) */}

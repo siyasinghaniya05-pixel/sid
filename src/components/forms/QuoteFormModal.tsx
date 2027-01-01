@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Send } from "lucide-react";
 import { quoteFormSchema, type QuoteFormValues } from "@/lib/validation";
 import { submitPublicForm } from "@/lib/submit-form";
@@ -20,7 +19,6 @@ interface QuoteFormModalProps {
 }
 
 export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
-  const shouldReduceMotion = useReducedMotion();
   const { showToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
   const [sentPhase, setSentPhase] = useState(false);
@@ -93,41 +91,32 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
       subtitle="Submit your details and problem statement. We will connect over a call or Zoom."
       maxWidthClass="max-w-xl"
     >
-      <AnimatePresence mode="wait">
-        {submitted ? (
-          <motion.div
-            key="quote-success"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="py-6 text-center space-y-4"
-          >
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE3D3] text-[#5C3A21]">
-              <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-            </div>
-            <h4 className="font-heading text-xl font-bold text-[#2B1A12]">
-              Project Request Received
-            </h4>
-            <p className="text-sm text-[#6B5848] max-w-md mx-auto">
-              Thanks. We will contact you shortly to connect over a call or
-              Zoom.
-            </p>
-            <Button onClick={handleClose} variant="navy">
-              Done
-            </Button>
-          </motion.div>
-        ) : (
-          <motion.form
-            key="quote-form"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
-            noValidate
-            className="space-y-4"
-          >
+      {submitted ? (
+        <div
+          key="quote-success"
+          className="py-6 text-center space-y-4 animate-error-slide"
+        >
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE3D3] text-[#5C3A21]">
+            <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+          </div>
+          <h4 className="font-heading text-xl font-bold text-[#2B1A12]">
+            Project Request Received
+          </h4>
+          <p className="text-sm text-[#6B5848] max-w-md mx-auto">
+            Thanks. We will contact you shortly to connect over a call or
+            Zoom.
+          </p>
+          <Button onClick={handleClose} variant="navy">
+            Done
+          </Button>
+        </div>
+      ) : (
+        <form
+          key="quote-form"
+          onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
+          noValidate
+          className="space-y-4 animate-error-slide"
+        >
             <input type="hidden" {...register("type")} />
             <div className="hidden" aria-hidden="true">
               <label htmlFor="quote-website">Website</label>
@@ -234,9 +223,8 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
                 idleIcon={<Send className="h-4 w-4" aria-hidden="true" />}
               />
             </div>
-          </motion.form>
-        )}
-      </AnimatePresence>
+        </form>
+      )}
     </Modal>
   );
 }

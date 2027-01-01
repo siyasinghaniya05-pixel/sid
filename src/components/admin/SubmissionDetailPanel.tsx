@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   CalendarCheck,
   Check,
@@ -447,7 +447,7 @@ export function SubmissionDetailPanel({
 
         <AnimatePresence>
           {contactMenuOpen && (
-            <motion.div
+            <m.div
               initial={
                 shouldReduceMotion
                   ? { opacity: 0 }
@@ -573,7 +573,7 @@ export function SubmissionDetailPanel({
                   )}
                 </>
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -607,7 +607,7 @@ export function SubmissionDetailPanel({
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
       {/* Backdrop */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -617,7 +617,7 @@ export function SubmissionDetailPanel({
       />
 
       {/* Slide-in Detail Sheet (full-screen mobile, right drawer desktop) */}
-      <motion.aside
+      <m.aside
         role="dialog"
         aria-modal="true"
         aria-label="Submission detail"
@@ -644,7 +644,7 @@ export function SubmissionDetailPanel({
                   {TYPE_TITLES[submissionType]}
                 </span>
                 <AnimatePresence mode="wait">
-                  <motion.span
+                  <m.span
                     key={displayedStatus}
                     initial={{ opacity: 0.4 }}
                     animate={{ opacity: 1 }}
@@ -660,7 +660,7 @@ export function SubmissionDetailPanel({
                       )}
                       <span>{displayedStatus}</span>
                     </Badge>
-                  </motion.span>
+                  </m.span>
                 </AnimatePresence>
               </div>
               <p className="text-xs text-[#6B5848] mt-0.5 truncate">
@@ -1126,7 +1126,7 @@ export function SubmissionDetailPanel({
         <div className="sm:hidden sticky bottom-0 z-20 border-t border-[#DDD0BC] bg-[#F7F1E8] px-4 py-3">
           {renderActionButtons(true)}
         </div>
-      </motion.aside>
+      </m.aside>
     </div>
   );
 }

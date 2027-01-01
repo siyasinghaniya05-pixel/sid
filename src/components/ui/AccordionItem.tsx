@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 
 interface AccordionItemProps {
@@ -16,7 +15,6 @@ export function AccordionItem({
   defaultOpen = false,
 }: AccordionItemProps) {
   const [open, setOpen] = useState(defaultOpen);
-  const shouldReduceMotion = useReducedMotion();
 
   return (
     <div className="rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] overflow-hidden">
@@ -27,36 +25,24 @@ export function AccordionItem({
         className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-heading text-base font-semibold text-[#2B1A12] hover:bg-[#EDE3D3]/50 transition-colors cursor-pointer"
       >
         <span>{title}</span>
-        <motion.span
-          animate={{ rotate: open ? 180 : 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: "easeOut" }}
-          className="shrink-0 text-[#5C3A21]"
+        <span
+          className={`shrink-0 text-[#5C3A21] transition-transform duration-200 ease-out motion-reduce:transition-none ${
+            open ? "rotate-180" : "rotate-0"
+          }`}
         >
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
-        </motion.span>
+        </span>
       </button>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={
-              shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
-            }
-            animate={
-              shouldReduceMotion
-                ? { opacity: 1 }
-                : { height: "auto", opacity: 1 }
-            }
-            exit={
-              shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
-            }
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="overflow-hidden border-t border-[#DDD0BC]"
-          >
-            <div className="px-5 py-4 text-sm text-[#6B5848]">{children}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+          open ? "grid-rows-[1fr] opacity-100 border-t border-[#DDD0BC]" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="px-5 py-4 text-sm text-[#6B5848]">{children}</div>
+        </div>
+      </div>
     </div>
   );
 }

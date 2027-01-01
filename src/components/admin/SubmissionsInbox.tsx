@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import dynamic from "next/dynamic";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   CheckCircle2,
   Download,
@@ -29,9 +30,18 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { CloseSubmissionModal } from "@/components/admin/CloseSubmissionModal";
 import {
   STATUS_BADGE_VARIANT,
-  SubmissionDetailPanel,
   type SubmissionRow,
 } from "@/components/admin/SubmissionDetailPanel";
+
+const SubmissionDetailPanel = dynamic(
+  () =>
+    import("@/components/admin/SubmissionDetailPanel").then(
+      (mod) => mod.SubmissionDetailPanel
+    ),
+  { ssr: false }
+);
+
+const INBOX_PAGE_SIZE = 25;
 
 export type { SubmissionRow };
 export type SubmissionsByType = Record<SubmissionType, SubmissionRow[]>;
@@ -185,6 +195,7 @@ export function SubmissionsInbox({
   const [statusFilter, setStatusFilter] = useState<
     "All" | DisplayedSubmissionStatus
   >("All");
+  const [currentPage, setCurrentPage] = useState(1);
   const [refreshing, setRefreshing] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(() => {
@@ -225,6 +236,13 @@ export function SubmissionsInbox({
     return allTypeRows.filter((row) => getDisplayedStatus(row) === statusFilter);
   }, [allTypeRows, statusFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(rows.length / INBOX_PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedRows = useMemo(() => {
+    const start = (safePage - 1) * INBOX_PAGE_SIZE;
+    return rows.slice(start, start + INBOX_PAGE_SIZE);
+  }, [rows, safePage]);
+
   const selectedRow = useMemo(() => {
     if (!selectedId) return null;
     return allTypeRows.find((r) => r.id === selectedId) ?? null;
@@ -232,6 +250,7 @@ export function SubmissionsInbox({
 
   const handleTypeSelect = (type: SubmissionType) => {
     setActiveType(type);
+    setCurrentPage(1);
     setSelectedId(null);
     setOpenContactMenu(false);
   };
@@ -239,7 +258,9 @@ export function SubmissionsInbox({
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      const res = await fetch(`/api/admin/submissions?type=${activeType}`);
+      const res = await fetch(
+        `/api/admin/submissions?type=${activeType}&export=all`
+      );
       const json = await res.json();
       if (res.ok && Array.isArray(json.rows)) {
         onDataChange({ ...data, [activeType]: json.rows as SubmissionRow[] });
@@ -617,7 +638,10 @@ export function SubmissionsInbox({
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                onClick={() => setStatusFilter(status)}
+                onClick={() => {
+                  setStatusFilter(status);
+                  setCurrentPage(1);
+                }}
                 className={`inline-flex items-center gap-2 rounded-[6px] px-3.5 py-1.5 font-medium transition-colors cursor-pointer ${
                   isSelected
                     ? "bg-[#5C3A21] text-[#FFFBF5]"
@@ -647,15 +671,15 @@ export function SubmissionsInbox({
           {statusFilter !== "All" ? ` with status "${statusFilter}"` : ""}.
         </div>
       ) : (
-        <motion.div layout={!shouldReduceMotion} className="space-y-2.5">
+        <m.div layout={!shouldReduceMotion} className="space-y-2.5">
           <AnimatePresence mode="popLayout">
-            {rows.map((row) => {
+            {pagedRows.map((row) => {
               const displayedStatus = getDisplayedStatus(row);
               const isNew = displayedStatus === "New";
               const isClosed = displayedStatus === "Closed";
 
               return (
-                <motion.div
+                <m.div
                   key={row.id}
                   layout={!shouldReduceMotion}
                   initial={{ opacity: 0, y: 4 }}
@@ -701,7 +725,7 @@ export function SubmissionsInbox({
                         {getRowPrimaryTitle(activeType, row)}
                       </span>
                       <AnimatePresence mode="wait">
-                        <motion.span
+                        <m.span
                           key={displayedStatus}
                           initial={{ opacity: 0.5 }}
                           animate={{ opacity: 1 }}
@@ -717,7 +741,7 @@ export function SubmissionsInbox({
                             )}
                             <span>{displayedStatus}</span>
                           </Badge>
-                        </motion.span>
+                        </m.span>
                       </AnimatePresence>
                     </div>
 
@@ -784,11 +808,43 @@ export function SubmissionsInbox({
                       </button>
                     )}
                   </div>
-                </motion.div>
+                </m.div>
               );
             })}
           </AnimatePresence>
-        </motion.div>
+        </m.div>
+      )}
+
+      {rows.length > INBOX_PAGE_SIZE && (
+        <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#DDD0BC] text-xs sm:text-sm">
+          <span className="text-[#6B5848]">
+            Page <strong className="text-[#2B1A12]">{safePage}</strong> of{" "}
+            <strong className="text-[#2B1A12]">{totalPages}</strong> (
+            {rows.length} total)
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline-dark"
+              size="sm"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            >
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="outline-dark"
+              size="sm"
+              disabled={safePage >= totalPages}
+              onClick={() =>
+                setCurrentPage((p) => Math.min(totalPages, p + 1))
+              }
+            >
+              Next
+            </Button>
+          </div>
+        </div>
       )}
 
       {/* Detail Slide-Over Panel */}

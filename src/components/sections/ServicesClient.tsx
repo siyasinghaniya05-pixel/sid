@@ -8,8 +8,23 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { DrawLine } from "@/components/ui/MotionPrimitives";
-import { ProjectWorkbench } from "@/components/sections/ProjectWorkbench";
 import { useInViewOnce } from "@/lib/motion";
+
+const ProjectWorkbench = dynamic(
+  () =>
+    import("@/components/sections/ProjectWorkbench").then(
+      (m) => m.ProjectWorkbench
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="w-full h-[200px] lg:h-auto lg:aspect-[460/320] rounded-[12px] border border-[#DDD0BC] bg-[#EDE3D3]/45"
+      />
+    ),
+  }
+);
 
 const QuoteFormModal = dynamic(
   () =>

@@ -14,13 +14,15 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: true,
 });
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
   display: "swap",
+  preload: true,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -70,11 +72,31 @@ export default async function RootLayout({
       : {}),
   };
 
+  const rawSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  let supabaseOrigin = "";
+  if (rawSupabaseUrl) {
+    try {
+      supabaseOrigin = new URL(rawSupabaseUrl).origin;
+    } catch {
+      supabaseOrigin = "";
+    }
+  }
+
   return (
     <html
       lang="en"
       className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
+      {supabaseOrigin && (
+        <head>
+          <link
+            rel="preconnect"
+            href={supabaseOrigin}
+            crossOrigin="anonymous"
+          />
+          <link rel="dns-prefetch" href={supabaseOrigin} />
+        </head>
+      )}
       <body className="min-h-full flex flex-col bg-[#F7F1E8] text-[#2B1A12] selection:bg-[#5C3A21] selection:text-[#F7F1E8]">
         <script
           type="application/ld+json"

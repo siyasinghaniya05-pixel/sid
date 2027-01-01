@@ -26,23 +26,13 @@ export function HomeHeroInteractive() {
   return (
     <section className="relative overflow-hidden bg-[#F7F1E8] pt-5 pb-6 sm:py-7 lg:py-7">
       <div className="mx-auto max-w-7xl px-6 grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center">
-        {/* Left Column: Staggered Reveal (80ms stagger, 400ms each) */}
+        {/* Left Column: Text & CTA buttons visible immediately at first paint (no LCP delay) */}
         <div className="relative z-10 md:col-span-7 lg:col-span-6 flex flex-col">
-          <span
-            style={motionEnabled ? { animationDelay: "0ms" } : undefined}
-            className={`${
-              motionEnabled ? "hero-reveal" : ""
-            } block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#824B18] mb-1.5`}
-          >
+          <span className="block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#824B18] mb-1.5">
             {siteConfig.homeHero.eyebrow}
           </span>
 
-          <h1
-            style={motionEnabled ? { animationDelay: "80ms" } : undefined}
-            className={`${
-              motionEnabled ? "hero-reveal" : ""
-            } font-display text-[30px] sm:text-[36px] lg:text-[46px] leading-[1.08] font-bold tracking-[-0.7px] text-[#2B1A12]`}
-          >
+          <h1 className="font-display text-[30px] sm:text-[36px] lg:text-[46px] leading-[1.08] font-bold tracking-[-0.7px] text-[#2B1A12]">
             <span className="block whitespace-nowrap">
               {siteConfig.homeHero.headlineLead}
             </span>
@@ -58,12 +48,7 @@ export function HomeHeroInteractive() {
           </h1>
 
           {/* Rotating "We build <word>" line with reserved width (0 layout shift) */}
-          <p
-            style={motionEnabled ? { animationDelay: "160ms" } : undefined}
-            className={`${
-              motionEnabled ? "hero-reveal" : ""
-            } mt-2.5 text-[15px] sm:text-base font-medium text-[#2B1A12] flex items-baseline gap-1.5`}
-          >
+          <p className="mt-2.5 text-[15px] sm:text-base font-medium text-[#2B1A12] flex items-baseline gap-1.5">
             <span>{siteConfig.homeHero.rotatingPrefix}</span>
             <span
               className="inline-grid items-baseline overflow-hidden font-semibold text-[#8B521C]"
@@ -86,21 +71,11 @@ export function HomeHeroInteractive() {
             </span>
           </p>
 
-          <p
-            style={motionEnabled ? { animationDelay: "240ms" } : undefined}
-            className={`${
-              motionEnabled ? "hero-reveal" : ""
-            } mt-2.5 text-[15px] lg:text-[17px] leading-[1.42] text-[#2B1A12]/85 max-w-[520px] mb-4 lg:mb-5`}
-          >
+          <p className="mt-2.5 text-[15px] lg:text-[17px] leading-[1.42] text-[#2B1A12]/85 max-w-[520px] mb-4 lg:mb-5">
             {siteConfig.homeHero.subheading}
           </p>
 
-          <div
-            style={motionEnabled ? { animationDelay: "320ms" } : undefined}
-            className={`${
-              motionEnabled ? "hero-reveal" : ""
-            } flex flex-wrap items-center gap-2.5 sm:gap-3`}
-          >
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <Button
               href="/projects"
               variant="primary"

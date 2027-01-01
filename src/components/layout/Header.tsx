@@ -121,6 +121,7 @@ export function Header({ companyName = siteConfig.name }: { companyName?: string
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 onClick={() => handleNavClick(item.href)}
                 aria-current={isActive ? "page" : undefined}
                 className={`group relative inline-flex min-h-[44px] items-center text-sm font-medium transition-colors duration-200 ${
@@ -161,6 +162,7 @@ export function Header({ companyName = siteConfig.name }: { companyName?: string
 
           <Link
             href={siteConfig.contactCta.href}
+            prefetch={false}
             onClick={() => handleNavClick(siteConfig.contactCta.href)}
             className="hidden sm:inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-[#5C3A21] px-5 py-2.5 text-sm font-medium text-[#F7F1E8] hover:bg-[#462B17] hover:scale-[1.03] active:scale-[0.97] transition-all duration-200"
           >

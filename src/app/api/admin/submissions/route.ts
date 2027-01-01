@@ -27,6 +27,13 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const type = (searchParams.get("type") || "contact") as SubmissionType;
   const table = SUBMISSION_TABLE_MAP[type];
+  const exportAll = searchParams.get("export") === "all";
+  const page = Math.max(1, Number(searchParams.get("page") || "1") || 1);
+  const limit = Math.min(
+    100,
+    Math.max(1, Number(searchParams.get("limit") || "25") || 25)
+  );
+  const offset = (page - 1) * limit;
 
   if (!table) {
     return NextResponse.json(
@@ -35,13 +42,23 @@ export async function GET(request: Request) {
     );
   }
 
-  const [{ data, error }, { data: adminRows }] = await Promise.all([
-    supabase
-      .from(table)
-      .select(getSelectClause(type))
-      .order("created_at", { ascending: false }),
+  const rowsQuery = supabase
+    .from(table)
+    .select(getSelectClause(type), { count: "exact" })
+    .order("created_at", { ascending: false });
+
+  const pagedQuery = exportAll
+    ? rowsQuery
+    : rowsQuery.range(offset, offset + limit - 1);
+
+  const [rowsRes, adminRes, countsRes] = await Promise.all([
+    pagedQuery,
     supabase.from("admin_users").select("user_id, email"),
+    supabase.from(table).select("status, viewed_at"),
   ]);
+
+  const { data, error, count } = rowsRes;
+  const adminRows = adminRes.data;
 
   if (error) {
     const schemaErr = formatAdminSchemaError(error);
@@ -65,7 +82,25 @@ export async function GET(request: Request) {
     };
   });
 
-  return NextResponse.json({ rows: hydrated });
+  const allMeta = (countsRes.data ?? []) as Array<{
+    status: string;
+    viewed_at?: string | null;
+  }>;
+  const statusCounts = {
+    All: allMeta.length,
+    New: allMeta.filter((r) => r.status === "New" && !r.viewed_at).length,
+    Seen: allMeta.filter((r) => r.status === "New" && Boolean(r.viewed_at)).length,
+    Contacted: allMeta.filter((r) => r.status === "Contacted").length,
+    Closed: allMeta.filter((r) => r.status === "Closed").length,
+  };
+
+  return NextResponse.json({
+    rows: hydrated,
+    totalCount: count ?? hydrated.length,
+    page,
+    limit,
+    statusCounts,
+  });
 }
 
 export async function PATCH(request: Request) {

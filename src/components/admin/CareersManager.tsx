@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Edit2, Loader2, Plus, Trash2 } from "lucide-react";
 import type {
   CareerOpening,
@@ -322,7 +322,7 @@ export function CareersManager({
                   : "bg-[#DDD0BC] border-[#C8B9A2]"
               }`}
             >
-              <motion.span
+              <m.span
                 layout={!shouldReduceMotion}
                 transition={{ duration: 0.18, ease: "easeOut" }}
                 className={`inline-block h-4 w-4 rounded-full bg-[#FFFBF5] shadow-xs ${
@@ -354,7 +354,7 @@ export function CareersManager({
       <div className="space-y-3">
         <AnimatePresence>
           {openings.map((item) => (
-            <motion.div
+            <m.div
               key={item.id}
               layout={!shouldReduceMotion}
               exit={
@@ -394,7 +394,7 @@ export function CareersManager({
                       : "bg-[#DDD0BC] border-[#C8B9A2]"
                   }`}
                 >
-                  <motion.span
+                  <m.span
                     layout={!shouldReduceMotion}
                     transition={{ duration: 0.18, ease: "easeOut" }}
                     className={`inline-block h-4 w-4 rounded-full bg-[#FFFBF5] shadow-xs ${
@@ -419,7 +419,7 @@ export function CareersManager({
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </AnimatePresence>
       </div>

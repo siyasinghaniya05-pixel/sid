@@ -1,7 +1,6 @@
 "use client";
 
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
 
 export interface SelectOption {
@@ -40,7 +39,6 @@ export const AnimatedSelect = forwardRef<HTMLButtonElement, AnimatedSelectProps>
     const [open, setOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const listboxId = useId();
-    const shouldReduceMotion = useReducedMotion();
 
     const selectedOption = options.find((opt) => opt.value === value);
 
@@ -124,72 +122,51 @@ export const AnimatedSelect = forwardRef<HTMLButtonElement, AnimatedSelectProps>
           >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
-          <motion.span
-            animate={{ rotate: open ? 180 : 0 }}
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.2,
-              ease: "easeOut",
-            }}
-            className="shrink-0 text-[#5C3A21]"
+          <span
+            className={`shrink-0 text-[#5C3A21] transition-transform duration-200 ease-out motion-reduce:transition-none ${
+              open ? "rotate-180" : "rotate-0"
+            }`}
           >
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
-          </motion.span>
+          </span>
         </button>
 
-        <AnimatePresence>
-          {open && (
-            <motion.ul
-              id={listboxId}
-              role="listbox"
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: -6 }
-              }
-              animate={
-                shouldReduceMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, y: 0 }
-              }
-              exit={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: -6 }
-              }
-              transition={{ duration: 0.18, ease: "easeOut" }}
-              className="absolute left-0 right-0 z-30 mt-1.5 max-h-60 overflow-y-auto rounded-[6px] border border-[#DDD0BC] bg-[#FFFBF5] py-1 shadow-[0_10px_24px_rgba(43,26,18,0.14)]"
-            >
-              {options.map((opt) => {
-                const isSelected = opt.value === value;
-                return (
-                  <li
-                    key={opt.value}
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      onChange(opt.value);
-                      setOpen(false);
-                      onBlur?.();
-                    }}
-                    className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm cursor-pointer transition-colors ${
-                      isSelected
-                        ? "bg-[#EDE3D3] font-semibold text-[#5C3A21]"
-                        : "text-[#2B1A12] hover:bg-[#F7F1E8]"
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    {isSelected && (
-                      <Check
-                        className="h-4 w-4 text-[#A8692B]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </li>
-                );
-              })}
-            </motion.ul>
-          )}
-        </AnimatePresence>
+        {open && (
+          <ul
+            id={listboxId}
+            role="listbox"
+            className="animate-error-slide absolute left-0 right-0 z-30 mt-1.5 max-h-60 overflow-y-auto rounded-[6px] border border-[#DDD0BC] bg-[#FFFBF5] py-1 shadow-[0_10px_24px_rgba(43,26,18,0.14)]"
+          >
+            {options.map((opt) => {
+              const isSelected = opt.value === value;
+              return (
+                <li
+                  key={opt.value}
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                    onBlur?.();
+                  }}
+                  className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm cursor-pointer transition-colors ${
+                    isSelected
+                      ? "bg-[#EDE3D3] font-semibold text-[#5C3A21]"
+                      : "text-[#2B1A12] hover:bg-[#F7F1E8]"
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  {isSelected && (
+                    <Check
+                      className="h-4 w-4 text-[#A8692B]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     );
   }

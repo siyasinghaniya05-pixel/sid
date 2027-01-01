@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import sharp from "sharp";
 import { getAuthenticatedAdmin } from "@/lib/supabase/server";
 
 const ALLOWED_BUCKETS = new Set(["project-media", "workshop-media"]);
@@ -130,14 +131,70 @@ export async function POST(request: Request) {
       );
     }
 
+    const baseUuid = crypto.randomUUID();
+
+    if (isImage) {
+      const inputBuffer = Buffer.from(arrayBuffer);
+      const [mainBuffer, thumbBuffer] = await Promise.all([
+        sharp(inputBuffer)
+          .rotate()
+          .resize({ width: 1600, withoutEnlargement: true })
+          .webp({ quality: 75 })
+          .toBuffer(),
+        sharp(inputBuffer)
+          .rotate()
+          .resize({ width: 480, withoutEnlargement: true })
+          .webp({ quality: 75 })
+          .toBuffer(),
+      ]);
+
+      const mainPath = `${baseUuid}.webp`;
+      const thumbPath = `${baseUuid}-thumb.webp`;
+
+      const [mainUpload, thumbUpload] = await Promise.all([
+        supabase.storage.from(bucket).upload(mainPath, mainBuffer, {
+          contentType: "image/webp",
+          cacheControl: "31536000",
+          upsert: false,
+        }),
+        supabase.storage.from(bucket).upload(thumbPath, thumbBuffer, {
+          contentType: "image/webp",
+          cacheControl: "31536000",
+          upsert: false,
+        }),
+      ]);
+
+      if (mainUpload.error) {
+        console.error("Supabase storage upload error:", mainUpload.error);
+        return NextResponse.json(
+          { error: "Upload failed. Please try again." },
+          { status: 400 }
+        );
+      }
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from(bucket).getPublicUrl(mainPath);
+      const thumbnailUrl = thumbUpload.error
+        ? publicUrl
+        : supabase.storage.from(bucket).getPublicUrl(thumbPath).data.publicUrl;
+
+      return NextResponse.json({
+        url: publicUrl,
+        thumbnail_url: thumbnailUrl,
+        media_type: "image",
+      });
+    }
+
     // Rename strictly to random UUID; never use user-provided filename
-    const canonicalExt = isImage ? allowedImageExts![0] : allowedVideoExts![0];
-    const storagePath = `${crypto.randomUUID()}.${canonicalExt}`;
+    const canonicalExt = allowedVideoExts![0];
+    const storagePath = `${baseUuid}.${canonicalExt}`;
 
     const { error: uploadError } = await supabase.storage
       .from(bucket)
       .upload(storagePath, arrayBuffer, {
         contentType: mime,
+        cacheControl: "31536000",
         upsert: false,
       });
 
@@ -155,7 +212,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       url: publicUrl,
-      media_type: isVideo ? "video" : "image",
+      thumbnail_url: "",
+      media_type: "video",
     });
   } catch (err) {
     console.error("Upload handler error:", err);

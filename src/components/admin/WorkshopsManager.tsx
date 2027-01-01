@@ -2,7 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Edit2, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import type { WorkshopPhoto, WorkshopQuote } from "@/types/database";
 import {
@@ -33,6 +33,7 @@ export function WorkshopsManager({
   const [quotes, setQuotes] = useState<WorkshopQuote[]>(initialQuotes);
 
   const [photoUrl, setPhotoUrl] = useState("");
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [altText, setAltText] = useState("");
   const [caption, setCaption] = useState("");
   const [photoErrors, setPhotoErrors] = useState<Record<string, string>>({});
@@ -70,6 +71,7 @@ export function WorkshopsManager({
         setUploadProgress
       );
       setPhotoUrl(data.url);
+      setThumbnailUrl(data.thumbnail_url ?? "");
       setPhotoErrors((prev) => ({ ...prev, image_url: "" }));
       setFeedback({
         type: "success",
@@ -94,6 +96,7 @@ export function WorkshopsManager({
 
     const parsed = workshopPhotoInputSchema.safeParse({
       image_url: photoUrl,
+      thumbnail_url: thumbnailUrl,
       alt_text: altText,
       caption,
       display_order: photos.length + 1,
@@ -123,6 +126,7 @@ export function WorkshopsManager({
       if (!res.ok) throw new Error(data.error || "Could not add photo");
       setPhotos((prev) => [...prev, data.photo]);
       setPhotoUrl("");
+      setThumbnailUrl("");
       setAltText("");
       setCaption("");
       setUploadProgress(0);
@@ -287,7 +291,7 @@ export function WorkshopsManager({
 
             {uploading && (
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#DDD0BC]">
-                <motion.div
+                <m.div
                   initial={{ width: "0%" }}
                   animate={{ width: `${uploadProgress}%` }}
                   transition={{ duration: 0.15, ease: "easeOut" }}
@@ -372,7 +376,7 @@ export function WorkshopsManager({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <AnimatePresence>
             {photos.map((photo) => (
-              <motion.div
+              <m.div
                 key={photo.id}
                 layout={!shouldReduceMotion}
                 exit={
@@ -405,7 +409,7 @@ export function WorkshopsManager({
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
         </div>
@@ -508,7 +512,7 @@ export function WorkshopsManager({
         <div className="space-y-3">
           <AnimatePresence>
             {quotes.map((q) => (
-              <motion.div
+              <m.div
                 key={q.id}
                 layout={!shouldReduceMotion}
                 exit={
@@ -549,7 +553,7 @@ export function WorkshopsManager({
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </AnimatePresence>
         </div>

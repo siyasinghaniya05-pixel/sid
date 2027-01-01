@@ -1,28 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Expand, Quote, X } from "lucide-react";
+import { Expand, Quote } from "lucide-react";
 import type { WorkshopPhoto, WorkshopQuote } from "@/types/database";
 import { Card } from "@/components/ui/Card";
+import type { OriginOffset } from "@/components/sections/WorkshopsLightbox";
+
+const WorkshopsLightbox = dynamic(
+  () =>
+    import("@/components/sections/WorkshopsLightbox").then(
+      (m) => m.WorkshopsLightbox
+    ),
+  { ssr: false }
+);
 
 interface WorkshopsGalleryClientProps {
   photos: WorkshopPhoto[];
   quotes: WorkshopQuote[];
 }
 
-interface OriginOffset {
-  x: number;
-  y: number;
-  scale: number;
-}
-
 export function WorkshopsGalleryClient({
   photos,
   quotes,
 }: WorkshopsGalleryClientProps) {
-  const shouldReduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [originOffset, setOriginOffset] = useState<OriginOffset>({
     x: 0,
@@ -37,7 +39,10 @@ export function WorkshopsGalleryClient({
     const thumbCx = rect.left + rect.width / 2;
     const thumbCy = rect.top + rect.height / 2;
     const estimatedDialogWidth = Math.min(768, window.innerWidth - 32);
-    const scale = Math.max(0.25, Math.min(0.85, rect.width / estimatedDialogWidth));
+    const scale = Math.max(
+      0.25,
+      Math.min(0.85, rect.width / estimatedDialogWidth)
+    );
 
     setOriginOffset({
       x: thumbCx - cx,
@@ -47,26 +52,6 @@ export function WorkshopsGalleryClient({
     setActiveIndex(idx);
   };
 
-  useEffect(() => {
-    if (activeIndex === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveIndex(null);
-      if (e.key === "ArrowRight") {
-        setActiveIndex((prev) =>
-          prev === null ? null : (prev + 1) % photos.length
-        );
-      }
-      if (e.key === "ArrowLeft") {
-        setActiveIndex((prev) =>
-          prev === null ? null : (prev - 1 + photos.length) % photos.length
-        );
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, photos.length]);
-
-  const activePhoto = activeIndex !== null ? photos[activeIndex] : null;
   const topPhotos = photos.slice(0, 3);
   const bottomPhotos = photos.slice(3);
 
@@ -77,7 +62,6 @@ export function WorkshopsGalleryClient({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* Photo Gallery (only rendered when photos exist) */}
       {hasPhotos && (
         <div
           className={`${
@@ -92,9 +76,10 @@ export function WorkshopsGalleryClient({
                 className="group relative sm:col-span-2 sm:row-span-2 min-h-[240px] sm:min-h-[320px] overflow-hidden rounded-[10px] border border-[#DDD0BC] bg-[#2B1A12] text-left shadow-[0_2px_10px_rgba(43,26,18,0.06)] hover:border-[#A8692B] active:scale-[0.98] transition-all duration-200 cursor-pointer"
               >
                 <Image
-                  src={topPhotos[0].image_url}
+                  src={topPhotos[0].thumbnail_url || topPhotos[0].image_url}
                   alt={topPhotos[0].alt_text || topPhotos[0].caption}
                   fill
+                  loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
@@ -112,9 +97,10 @@ export function WorkshopsGalleryClient({
                   className="group relative aspect-[4/3] overflow-hidden rounded-[10px] border border-[#DDD0BC] bg-[#2B1A12] text-left shadow-[0_2px_10px_rgba(43,26,18,0.06)] hover:border-[#A8692B] active:scale-[0.98] transition-all duration-200 cursor-pointer"
                 >
                   <Image
-                    src={photo.image_url}
+                    src={photo.thumbnail_url || photo.image_url}
                     alt={photo.alt_text || photo.caption}
                     fill
+                    loading="lazy"
                     sizes="(max-width: 640px) 100vw, 20vw"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
@@ -133,9 +119,10 @@ export function WorkshopsGalleryClient({
                   className="group relative aspect-[4/3] overflow-hidden rounded-[10px] border border-[#DDD0BC] bg-[#2B1A12] text-left shadow-[0_2px_10px_rgba(43,26,18,0.06)] hover:border-[#A8692B] active:scale-[0.98] transition-all duration-200 cursor-pointer"
                 >
                   <Image
-                    src={photo.image_url}
+                    src={photo.thumbnail_url || photo.image_url}
                     alt={photo.alt_text || photo.caption}
                     fill
+                    loading="lazy"
                     sizes="(max-width: 640px) 100vw, 20vw"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
@@ -146,7 +133,6 @@ export function WorkshopsGalleryClient({
         </div>
       )}
 
-      {/* Feedback Quotes (only rendered when quotes exist) */}
       {hasQuotes && (
         <div
           className={`${
@@ -180,125 +166,14 @@ export function WorkshopsGalleryClient({
         </div>
       )}
 
-      {/* Lightbox Modal with Zoom-from-Thumbnail & Swipe Navigation */}
-      <AnimatePresence>
-        {activePhoto && activeIndex !== null && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Workshop photo lightbox"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B1A12]/80 p-4 backdrop-blur-xs"
-            onClick={() => setActiveIndex(null)}
-          >
-            <motion.div
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : {
-                      opacity: 0,
-                      x: originOffset.x,
-                      y: originOffset.y,
-                      scale: originOffset.scale,
-                    }
-              }
-              animate={
-                shouldReduceMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, x: 0, y: 0, scale: 1 }
-              }
-              exit={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : {
-                      opacity: 0,
-                      x: originOffset.x,
-                      y: originOffset.y,
-                      scale: originOffset.scale,
-                    }
-              }
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              drag={shouldReduceMotion ? false : "x"}
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.25}
-              onDragEnd={(_, info) => {
-                if (info.offset.x < -60) {
-                  setActiveIndex((activeIndex + 1) % photos.length);
-                } else if (info.offset.x > 60) {
-                  setActiveIndex(
-                    (activeIndex - 1 + photos.length) % photos.length
-                  );
-                }
-              }}
-              className="relative w-full max-w-3xl rounded-[10px] bg-[#FFFBF5] border border-[#DDD0BC] p-4 sm:p-5 shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                onClick={() => setActiveIndex(null)}
-                aria-label="Close lightbox"
-                className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-[4px] bg-[#2B1A12]/80 text-[#FFFBF5] hover:bg-[#5C3A21] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[6px] bg-[#2B1A12]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activePhoto.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.16, ease: "easeOut" }}
-                    className="relative h-full w-full"
-                  >
-                    <Image
-                      src={activePhoto.image_url}
-                      alt={activePhoto.alt_text || activePhoto.caption}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 800px"
-                      className="object-contain"
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-4 px-1">
-                <p className="text-sm sm:text-base font-medium text-[#2B1A12]">
-                  {activePhoto.caption}
-                </p>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    aria-label="Previous photo"
-                    onClick={() =>
-                      setActiveIndex(
-                        (activeIndex - 1 + photos.length) % photos.length
-                      )
-                    }
-                    className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#DDD0BC] text-[#2B1A12] hover:bg-[#EDE3D3] active:scale-95 transition-all cursor-pointer"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next photo"
-                    onClick={() =>
-                      setActiveIndex((activeIndex + 1) % photos.length)
-                    }
-                    className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#DDD0BC] text-[#2B1A12] hover:bg-[#EDE3D3] active:scale-95 transition-all cursor-pointer"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {activeIndex !== null && (
+        <WorkshopsLightbox
+          photos={photos}
+          activeIndex={activeIndex}
+          originOffset={originOffset}
+          onChangeIndex={setActiveIndex}
+        />
+      )}
     </div>
   );
 }

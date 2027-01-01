@@ -92,8 +92,8 @@ h4,
 
 @keyframes hero-reveal {
   from {
-    opacity: 0.01;
-    transform: translateY(6px);
+    opacity: 1;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -102,7 +102,59 @@ h4,
 }
 
 .hero-reveal {
-  animation: hero-reveal 400ms ease-out both;
+  animation: hero-reveal 350ms ease-out both;
+}
+
+@keyframes field-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15%,
+  45% {
+    transform: translateX(-6px);
+  }
+  30%,
+  60% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+.animate-field-shake {
+  animation: field-shake 300ms ease-out;
+}
+
+@keyframes error-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-error-slide {
+  animation: error-slide 180ms ease-out both;
+}
+
+@keyframes check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-check-pop {
+  animation: check-pop 160ms ease-out both;
 }
 
 @keyframes word-enter {
@@ -148,6 +200,9 @@ h4,
 
 @media (prefers-reduced-motion: reduce) {
   .hero-reveal,
+  .animate-field-shake,
+  .animate-error-slide,
+  .animate-check-pop,
   .word-enter,
   .page-enter,
   .marquee-rtl,

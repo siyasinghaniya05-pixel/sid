@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarCheck2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { WORKSHOP_ORGANIZATION_TYPE_OPTIONS } from "@/config/form-options";
@@ -26,7 +25,6 @@ function formatUtcDate(date: Date): string {
 const TOPICS_PREFIX = "Topics of interest: ";
 
 export function WorkshopBookingForm() {
-  const shouldReduceMotion = useReducedMotion();
   const { motionEnabled } = useMotionPreferences();
   const { showToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -187,34 +185,26 @@ export function WorkshopBookingForm() {
         </div>
       )}
 
-      <AnimatePresence mode="wait">
-        {submitted ? (
-          <motion.div
-            key="ws-success"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-          >
-            <FormSuccessCheck
-              title={siteConfig.workshopsCopy.bookingSuccessTitle}
-              message={siteConfig.workshopsCopy.bookingSuccessMessage}
-              actionLabel="Submit Another Request"
-              onAction={() => setSubmitted(false)}
-              showHomeLink
-            />
-          </motion.div>
-        ) : (
-          <motion.form
-            key="ws-form"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
-            noValidate
-            className="form-panel space-y-4"
-          >
+      {submitted ? (
+        <div
+          key="ws-success"
+          className={motionEnabled ? "animate-error-slide" : undefined}
+        >
+          <FormSuccessCheck
+            title={siteConfig.workshopsCopy.bookingSuccessTitle}
+            message={siteConfig.workshopsCopy.bookingSuccessMessage}
+            actionLabel="Submit Another Request"
+            onAction={() => setSubmitted(false)}
+            showHomeLink
+          />
+        </div>
+      ) : (
+        <form
+          key="ws-form"
+          onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
+          noValidate
+          className={`form-panel space-y-4 ${motionEnabled ? "animate-error-slide" : ""}`}
+        >
             <input type="hidden" {...register("type")} />
             <div className="hidden" aria-hidden="true">
               <label htmlFor="ws-website">Website</label>
@@ -410,9 +400,8 @@ export function WorkshopBookingForm() {
               idleIcon={<CalendarCheck2 className="h-4 w-4" aria-hidden="true" />}
               className="w-full sm:w-auto"
             />
-          </motion.form>
-        )}
-      </AnimatePresence>
+        </form>
+      )}
     </div>
   );
 }

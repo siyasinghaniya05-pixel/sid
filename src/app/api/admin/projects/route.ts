@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAuthenticatedAdmin } from "@/lib/supabase/server";
 import { projectInputSchema } from "@/lib/validation";
 
@@ -34,14 +34,24 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("projects")
     .insert(parsed.data)
     .select()
     .single();
 
+  if (error && /thumbnail_url/i.test(error.message)) {
+    const { thumbnail_url: omitted, ...legacy } = parsed.data;
+    void omitted;
+    const retry = await supabase.from("projects").insert(legacy).select().single();
+    data = retry.data;
+    error = retry.error;
+  }
+
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  revalidateTag("projects", "max");
   revalidatePath("/projects");
+  revalidatePath("/");
   return NextResponse.json({ project: data }, { status: 201 });
 }
 
@@ -53,7 +63,6 @@ export async function PATCH(request: Request) {
 
   const body = await request.json();
 
-  // Handle batch reorder
   if (body.action === "reorder" && Array.isArray(body.orderedIds)) {
     const ids = body.orderedIds as string[];
     await Promise.all(
@@ -61,7 +70,9 @@ export async function PATCH(request: Request) {
         supabase.from("projects").update({ display_order: index + 1 }).eq("id", id)
       )
     );
+    revalidateTag("projects", "max");
     revalidatePath("/projects");
+    revalidatePath("/");
     return NextResponse.json({ ok: true });
   }
 
@@ -78,15 +89,30 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("projects")
     .update(parsed.data)
     .eq("id", id)
     .select()
     .single();
 
+  if (error && /thumbnail_url/i.test(error.message)) {
+    const { thumbnail_url: omitted, ...legacy } = parsed.data;
+    void omitted;
+    const retry = await supabase
+      .from("projects")
+      .update(legacy)
+      .eq("id", id)
+      .select()
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
+
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  revalidateTag("projects", "max");
   revalidatePath("/projects");
+  revalidatePath("/");
   return NextResponse.json({ project: data });
 }
 
@@ -104,6 +130,8 @@ export async function DELETE(request: Request) {
 
   const { error } = await supabase.from("projects").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  revalidateTag("projects", "max");
   revalidatePath("/projects");
+  revalidatePath("/");
   return NextResponse.json({ ok: true });
 }
