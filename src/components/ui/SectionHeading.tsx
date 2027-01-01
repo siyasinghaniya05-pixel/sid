@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { DrawLine } from "@/components/ui/MotionPrimitives";
-import { useInViewOnce } from "@/lib/motion";
+import { useInViewOnce, useMotionPreferences } from "@/lib/motion";
 
 interface SectionHeadingProps {
   eyebrow?: string;
@@ -28,6 +28,7 @@ export function SectionHeading({
   const isCenter = align === "center";
   const isDark = theme === "dark";
   const { ref, inView, motionEnabled } = useInViewOnce({ threshold: 0.15 });
+  const { isRich } = useMotionPreferences();
 
   return (
     <div
@@ -57,6 +58,16 @@ export function SectionHeading({
       )}
 
       <h2
+        style={
+          isRich && inView
+            ? ({
+                "--rev-x": "0px",
+                "--rev-y": "8px",
+                animation:
+                  "reveal-slide 380ms cubic-bezier(0, 0, 0.2, 1) 60ms both",
+              } as React.CSSProperties)
+            : undefined
+        }
         className={`font-heading text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] font-bold tracking-[-0.4px] ${
           isDark ? "text-[#F7F1E8]" : "text-[#2B1A12]"
         }`}
@@ -88,6 +99,16 @@ export function SectionHeading({
 
       {subtitle && (
         <p
+          style={
+            isRich && inView
+              ? ({
+                  "--rev-x": "0px",
+                  "--rev-y": "8px",
+                  animation:
+                    "reveal-slide 380ms cubic-bezier(0, 0, 0.2, 1) 120ms both",
+                } as React.CSSProperties)
+              : undefined
+          }
           className={`text-base leading-6 ${
             isDark ? "text-[#F7F1E8]/85" : "text-[#2B1A12]/85"
           }`}

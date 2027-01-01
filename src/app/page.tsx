@@ -12,16 +12,17 @@ import { siteConfig } from "@/config/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 import { HomeHeroInteractive } from "@/components/sections/HomeHeroInteractive";
+import { PathSelector } from "@/components/sections/PathSelector";
 
 const WhatWeDoGrid = dynamic(
   () =>
     import("@/components/sections/WhatWeDoGrid").then((m) => m.WhatWeDoGrid),
   { ssr: true }
 );
-const HomeDomainsGrid = dynamic(
+const DomainExplorer = dynamic(
   () =>
-    import("@/components/sections/HomeDomainsGrid").then(
-      (m) => m.HomeDomainsGrid
+    import("@/components/sections/DomainExplorer").then(
+      (m) => m.DomainExplorer
     ),
   { ssr: true }
 );
@@ -29,6 +30,13 @@ const HomePlatformSection = dynamic(
   () =>
     import("@/components/sections/HomePlatformSection").then(
       (m) => m.HomePlatformSection
+    ),
+  { ssr: true }
+);
+const HomeScrollStory = dynamic(
+  () =>
+    import("@/components/sections/HomeScrollStory").then(
+      (m) => m.HomeScrollStory
     ),
   { ssr: true }
 );
@@ -48,33 +56,15 @@ export const metadata: Metadata = {
   },
 };
 
-const processSteps = [
-  {
-    num: "01",
-    title: "Share your need",
-    desc: "Outline your project requirements or workshop goals with our team.",
-  },
-  {
-    num: "02",
-    title: "We build",
-    desc: "We design, prototype, and test the system across clear milestones.",
-  },
-  {
-    num: "03",
-    title: "You launch",
-    desc: "Receive verified files, source repositories, and structured handover.",
-  },
-];
-
 export default function HomePage() {
   return (
     <div className="flex flex-col">
       {/* 1. COMPACT INTERACTIVE HERO BANNER */}
       <HomeHeroInteractive />
 
-      {/* 2. COMPACT CREDIBILITY ROW + VISITOR QUICK PATHS */}
+      {/* 2. CREDIBILITY ROW + "WHAT DO YOU NEED?" PATH SELECTOR */}
       <section
-        aria-label="Key Highlights and Quick Paths"
+        aria-label="Key Highlights and Visitor Paths"
         className="bg-[#F7F1E8] border-t border-[#DDD0BC]"
       >
         <div className="mx-auto max-w-7xl px-6">
@@ -125,28 +115,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="border-t border-[#DDD0BC]/80 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#DDD0BC]">
-            {siteConfig.homeHero.quickPaths.map((item, idx) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={false}
-                className={`group py-3 min-h-[44px] flex items-center justify-between md:justify-center gap-2 text-sm font-medium text-[#5C3A21] hover:underline decoration-[#A8692B] underline-offset-4 transition-colors ${
-                  idx === 0
-                    ? "md:justify-start md:pr-8"
-                    : idx === 1
-                      ? "md:px-8"
-                      : "md:justify-end md:pl-8"
-                }`}
-              >
-                <span>{item.label}</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 text-[#A8692B] group-hover:translate-x-0.5 transition-transform shrink-0"
-                  aria-hidden="true"
-                />
-              </Link>
-            ))}
-          </div>
+          <PathSelector />
         </div>
       </section>
 
@@ -168,7 +137,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. OUR DOMAINS (Cream #F7F1E8 domain tiles with expandable tool chips) */}
+      {/* 4. DOMAIN EXPLORER (Cream #F7F1E8 interactive domain tiles + detail panel) */}
       <section id="our-domains" className="section">
         <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
           <FadeIn>
@@ -181,7 +150,7 @@ export default function HomePage() {
           </FadeIn>
 
           <Suspense fallback={null}>
-            <HomeDomainsGrid />
+            <DomainExplorer />
           </Suspense>
         </div>
       </section>
@@ -191,41 +160,10 @@ export default function HomePage() {
         <HomePlatformSection />
       </Suspense>
 
-      {/* 6. HOW WE WORK (Cream #F7F1E8 with 01, 02, 03 Playfair numerals) */}
-      <section className="section">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-8 lg:gap-10">
-          <FadeIn>
-            <SectionHeading
-              eyebrow="PROCESS"
-              title="How We"
-              accentWord="Work"
-              subtitle="A clear, milestone-driven engagement from initial scoping to production handoff."
-            />
-          </FadeIn>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {processSteps.map((step) => (
-              <div key={step.num} className="flex flex-col gap-4">
-                <div className="flex items-center gap-4">
-                  <span className="font-display text-[44px] leading-[48px] font-semibold tracking-[-0.5px] text-[#5C3A21]">
-                    {step.num}
-                  </span>
-                  <span
-                    className="hidden md:block h-px flex-1 bg-[#DDD0BC]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <h3 className="font-heading text-[22px] leading-[30px] font-semibold text-[#2B1A12]">
-                  {step.title}
-                </h3>
-                <p className="text-base leading-6 text-[#6B5848]">
-                  {step.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 6. SCROLL STORY: "IDEA TO SOLUTION" */}
+      <Suspense fallback={null}>
+        <HomeScrollStory />
+      </Suspense>
 
       {/* 7. BOTTOM CTA STRIP (Coffee #5C3A21 full-width band) */}
       <section className="bg-[#5C3A21] text-[#F7F1E8] py-10 lg:py-14">

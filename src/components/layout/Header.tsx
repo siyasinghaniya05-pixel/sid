@@ -1,10 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Search } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { useMotionPreferences } from "@/lib/motion";
 import { BrandWordmark, LogoMark } from "./LogoMark";
+
+const CommandPalette = dynamic(
+  () =>
+    import("@/components/ui/CommandPalette").then((m) => m.CommandPalette),
+  { ssr: false }
+);
 
 export function Header({ companyName = siteConfig.name }: { companyName?: string }) {
   const pathname = usePathname();
@@ -12,8 +21,32 @@ export function Header({ companyName = siteConfig.name }: { companyName?: string
 
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [loadingRoute, setLoadingRoute] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [scrolledRich, setScrolledRich] = useState(false);
+  const { isRich, isPhone } = useMotionPreferences();
   const mobileOpen = openPath === pathname;
   const isNavigating = loadingRoute !== null && loadingRoute !== pathname;
+
+  useEffect(() => {
+    if (isPhone) return;
+    const onShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (window.innerWidth < 1024) return;
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [isPhone]);
+
+  useEffect(() => {
+    if (!isRich) return;
+    const onScroll = () => setScrolledRich(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isRich]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -58,7 +91,11 @@ export function Header({ companyName = siteConfig.name }: { companyName?: string
       ref={headerRef}
       className="sticky top-0 z-50 w-full bg-[#F7F1E8]/98 md:bg-[#F7F1E8]/95 md:backdrop-blur-xs border-b border-[#DDD0BC]"
     >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-6">
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 transition-[height] duration-200 ease-out ${
+          isRich && scrolledRich ? "h-[60px]" : "h-[72px]"
+        }`}
+      >
         {/* Logo & Company Name */}
         <Link
           href="/"
@@ -106,8 +143,22 @@ export function Header({ companyName = siteConfig.name }: { companyName?: string
           })}
         </nav>
 
-        {/* Standout Contact Us CTA + Animated Hamburger */}
+        {/* Desktop Search (Ctrl/Cmd+K) + Standout Contact Us CTA + Animated Hamburger */}
         <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Search site (Ctrl+K)"
+            title="Quick search (Ctrl+K)"
+            className="hidden lg:inline-flex min-h-[40px] items-center gap-2 rounded-[4px] border border-[#DDD0BC] bg-[#FFFBF5] px-3 py-1.5 text-xs font-medium text-[#6B5848] hover:border-[#B9803F] hover:text-[#2B1A12] transition-colors cursor-pointer"
+          >
+            <Search className="h-3.5 w-3.5 text-[#5C3A21]" aria-hidden="true" />
+            <span>Search</span>
+            <kbd className="rounded bg-[#EDE3D3] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C3A21]">
+              Ctrl K
+            </kbd>
+          </button>
+
           <Link
             href={siteConfig.contactCta.href}
             onClick={() => handleNavClick(siteConfig.contactCta.href)}
@@ -201,6 +252,12 @@ export function Header({ companyName = siteConfig.name }: { companyName?: string
             </Link>
           </nav>
         </div>
+      )}
+      {paletteOpen && (
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+        />
       )}
     </header>
   );

@@ -5,13 +5,16 @@ import { useSearchParams } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import type { ContactHelpTopic } from "@/types/database";
+import { siteConfig } from "@/config/site";
 import { CONTACT_HELP_TOPIC_OPTIONS } from "@/config/form-options";
 import { contactFormSchema, type ContactFormValues } from "@/lib/validation";
+import { scrollToFirstFormError } from "@/lib/form-utils";
 import { submitPublicForm } from "@/lib/submit-form";
-import { Button } from "@/components/ui/Button";
+import { useMotionPreferences } from "@/lib/motion";
 import { FormField, Input, Textarea } from "@/components/ui/FormField";
+import { FormSuccessCheck } from "@/components/ui/FormSuccessCheck";
 import { AnimatedSelect } from "@/components/ui/AnimatedSelect";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -34,6 +37,7 @@ export function ContactForm() {
     TOPIC_MAP[topicParam] ?? "Build a Custom Project";
 
   const shouldReduceMotion = useReducedMotion();
+  const { motionEnabled } = useMotionPreferences();
   const { showToast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
   const [sentPhase, setSentPhase] = useState(false);
@@ -67,6 +71,7 @@ export function ContactForm() {
     setValue("loaded_at", Date.now());
   }, [setValue, submitted]);
 
+  const selectedTopic = useWatch({ control, name: "help_topic" });
   const messageValue = useWatch({ control, name: "message" }) ?? "";
   const messageLength = messageValue.trim().length;
 
@@ -113,25 +118,14 @@ export function ContactForm() {
           animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="rounded-[10px] border border-[#D9A05B] bg-[#FFFBF5] p-8 text-center space-y-4"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE3D3] text-[#5C3A21]">
-            <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-          </div>
-          <h3 className="font-heading text-xl font-bold text-[#2B1A12]">
-            Message Sent
-          </h3>
-          <p className="text-sm sm:text-base text-[#6B5848] max-w-md mx-auto">
-            Your inquiry has been received. Our team will respond via email or
-            WhatsApp shortly.
-          </p>
-          <Button
-            type="button"
-            variant="navy"
-            onClick={() => setSubmitted(false)}
-          >
-            Send Another Message
-          </Button>
+          <FormSuccessCheck
+            title="Message Sent"
+            message="Your inquiry has been received. Our team will respond via email or WhatsApp shortly."
+            actionLabel="Send Another Message"
+            onAction={() => setSubmitted(false)}
+            showHomeLink
+          />
         </motion.div>
       ) : (
         <motion.form
@@ -140,9 +134,9 @@ export function ContactForm() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
           noValidate
-          className="form-panel space-y-4"
+          className="form-panel space-y-5"
         >
           <div className="space-y-1 pb-2 border-b border-[#DDD0BC]">
             <span className="text-xs font-semibold uppercase tracking-[0.8px] text-[#824B18]">
@@ -151,6 +145,78 @@ export function ContactForm() {
             <h2 className="font-heading text-2xl font-bold text-[#2B1A12]">
               Send us a message
             </h2>
+          </div>
+
+          {/* 5 Selectable Help-Topic Tiles synced with the dropdown */}
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-[#2B1A12]">
+              Quick select topic
+            </p>
+            <div
+              role="group"
+              aria-label="Select how we can help"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"
+            >
+              {siteConfig.contactHelpCards.map((card) => {
+                const isSelected = selectedTopic === card.topic;
+                return (
+                  <button
+                    key={card.topic}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      setValue("help_topic", card.topic as ContactHelpTopic, {
+                        shouldValidate: true,
+                      })
+                    }
+                    className={`flex min-h-[48px] items-center justify-between gap-2 rounded-[10px] border px-3.5 py-2.5 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C3A21] ${
+                      isSelected
+                        ? "border-[#B9803F] bg-[#EDE3D3]/75"
+                        : "border-[#DDD0BC] bg-[#F7F1E8] hover:border-[#B9803F]"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="block text-xs font-semibold text-[#2B1A12] truncate">
+                        {card.shortLabel}
+                      </span>
+                      <span className="block text-[11px] text-[#6B5848] truncate">
+                        {card.hint}
+                      </span>
+                    </div>
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                        isSelected
+                          ? "border-[#B9803F] bg-[#FFFBF5]"
+                          : "border-[#DDD0BC] bg-[#FFFBF5]"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isSelected && (
+                        <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none">
+                          <path
+                            d="M3 8.5 L6.5 11.5 L13 4.5"
+                            stroke="#5C3A21"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className={motionEnabled ? "bp11-draw" : undefined}
+                            style={
+                              motionEnabled
+                                ? ({
+                                    "--dash-len": 20,
+                                    "--draw-dur": "220ms",
+                                    "--draw-delay": "0ms",
+                                  } as React.CSSProperties)
+                                : undefined
+                            }
+                          />
+                        </svg>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <input type="hidden" {...register("type")} />

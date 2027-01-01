@@ -12,6 +12,7 @@ import {
   type ProjectInquiryFormValues,
 } from "@/lib/validation";
 import { submitPublicForm } from "@/lib/submit-form";
+import { scrollToFirstFormError } from "@/lib/form-utils";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { FormField, Input, Textarea } from "@/components/ui/FormField";
@@ -150,7 +151,7 @@ export function ProjectInquiryModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
             noValidate
             className="space-y-4"
           >

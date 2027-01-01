@@ -207,8 +207,9 @@ export function AdminDashboardClient({
                     </span>
                     {item.id === "inbox" && newSubmissionsCount > 0 && (
                       <span
+                        key={newSubmissionsCount}
                         aria-label={`${newSubmissionsCount} new submissions`}
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        className={`word-enter rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                           isSelected
                             ? "bg-[#D9A05B] text-[#2B1A12]"
                             : "bg-[#A8692B] text-[#FFFBF5]"

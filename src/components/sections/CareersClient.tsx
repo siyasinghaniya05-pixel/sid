@@ -2,12 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowRight, Briefcase, Calendar, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  Calendar,
+  ChevronDown,
+  MapPin,
+} from "lucide-react";
 import type { CareerOpening, CareerRoleType } from "@/types/database";
 import { CAREER_ROLE_TYPE_VALUES } from "@/config/form-options";
+import { MOTION_CONFIG } from "@/config/motion";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { useMotionPreferences } from "@/lib/motion";
 import { CareerApplicationForm } from "@/components/forms/CareerApplicationForm";
 import { CareerApplicationModal } from "@/components/forms/CareerApplicationModal";
 
@@ -17,7 +25,9 @@ const FILTER_TABS: FilterTab[] = ["All", ...CAREER_ROLE_TYPE_VALUES];
 
 export function CareersClient({ openings }: { openings: CareerOpening[] }) {
   const shouldReduceMotion = useReducedMotion();
+  const { motionEnabled } = useMotionPreferences();
   const [activeType, setActiveType] = useState<FilterTab>("All");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [selectedOpening, setSelectedOpening] = useState<CareerOpening | null>(
     null
   );
@@ -69,7 +79,10 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
                         type="button"
                         role="tab"
                         aria-selected={isSelected}
-                        onClick={() => setActiveType(tab)}
+                        onClick={() => {
+                          setActiveType(tab);
+                          setExpandedId(null);
+                        }}
                         className={`relative inline-flex min-h-[44px] items-center pb-2 text-[15px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                           isSelected
                             ? "text-[#2B1A12]"
@@ -116,78 +129,137 @@ export function CareersClient({ openings }: { openings: CareerOpening[] }) {
                 </div>
               ) : (
                 <motion.div
-                  layout={!shouldReduceMotion}
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
+                  layout={!shouldReduceMotion && motionEnabled}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
                 >
                   <AnimatePresence mode="popLayout">
-                    {filteredOpenings.map((opening, idx) => (
-                      <motion.div
-                        key={opening.id}
-                        layout={!shouldReduceMotion}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.98 }}
-                        transition={{
-                          duration: 0.35,
-                          delay: shouldReduceMotion ? 0 : idx * 0.08,
-                          ease: "easeOut",
-                        }}
-                        className="h-full"
-                      >
-                        <Card
-                          variant="light"
-                          className="flex h-full flex-col justify-between gap-5"
+                    {filteredOpenings.map((opening, idx) => {
+                      const isExpanded = expandedId === opening.id;
+                      return (
+                        <motion.div
+                          key={opening.id}
+                          layout={!shouldReduceMotion && motionEnabled}
+                          initial={
+                            motionEnabled
+                              ? { opacity: 0, y: 12 }
+                              : { opacity: 1 }
+                          }
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.98 }}
+                          transition={{
+                            duration: 0.3,
+                            delay:
+                              shouldReduceMotion || !motionEnabled
+                                ? 0
+                                : Math.min(idx * 0.06, 0.24),
+                            ease: MOTION_CONFIG.easing.easeOutTuple,
+                          }}
                         >
-                          <div className="space-y-3">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Badge variant="amber">{opening.type}</Badge>
-                              <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#DDD0BC] bg-[#F7F1E8] px-2.5 py-1 text-xs font-medium text-[#6B5848]">
-                                <MapPin className="h-3 w-3" aria-hidden="true" />
-                                <span>{opening.mode}</span>
-                              </span>
-                            </div>
-
-                            <h3 className="font-heading text-xl font-semibold text-[#2B1A12]">
-                              {opening.title}
-                            </h3>
-
-                            <p className="text-base leading-6 text-[#6B5848] line-clamp-3">
-                              {opening.description}
-                            </p>
-                          </div>
-
-                          <div className="space-y-4 pt-3 border-t border-[#DDD0BC]">
-                            <div className="flex items-center gap-2 text-xs font-medium text-[#6B5848]">
-                              <Calendar
-                                className="h-3.5 w-3.5 text-[#5C3A21]"
-                                aria-hidden="true"
-                              />
-                              <span>
-                                Deadline: {opening.deadline || "Rolling"}
-                              </span>
-                            </div>
-
-                            <Button
+                          <Card
+                            variant="light"
+                            hover={false}
+                            className={`flex flex-col gap-4 transition-colors duration-200 ${
+                              isExpanded ? "border-[#B9803F]" : ""
+                            }`}
+                          >
+                            <button
                               type="button"
-                              variant="primary"
-                              size="md"
-                              className="w-full"
-                              onClick={() => setSelectedOpening(opening)}
+                              aria-expanded={isExpanded}
+                              onClick={() =>
+                                setExpandedId((prev) =>
+                                  prev === opening.id ? null : opening.id
+                                )
+                              }
+                              className="w-full text-left space-y-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C3A21] rounded-[6px]"
                             >
-                              <Briefcase
-                                className="h-4 w-4"
-                                aria-hidden="true"
-                              />
-                              <span>Apply</span>
-                              <ArrowRight
-                                className="h-4 w-4"
-                                aria-hidden="true"
-                              />
-                            </Button>
-                          </div>
-                        </Card>
-                      </motion.div>
-                    ))}
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <Badge variant="amber">{opening.type}</Badge>
+                                  <span className="inline-flex items-center gap-1 rounded-[4px] border border-[#DDD0BC] bg-[#F7F1E8] px-2.5 py-1 text-xs font-medium text-[#6B5848]">
+                                    <MapPin
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{opening.mode}</span>
+                                  </span>
+                                </div>
+                                <ChevronDown
+                                  className={`h-5 w-5 text-[#5C3A21] shrink-0 transition-transform duration-200 ${
+                                    isExpanded ? "rotate-180" : ""
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                              </div>
+
+                              <h3 className="font-heading text-xl font-semibold text-[#2B1A12]">
+                                {opening.title}
+                              </h3>
+
+                              <div className="flex items-center gap-2 text-xs font-medium text-[#6B5848]">
+                                <Calendar
+                                  className="h-3.5 w-3.5 text-[#5C3A21]"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  Deadline: {opening.deadline || "Rolling"}
+                                </span>
+                              </div>
+                            </button>
+
+                            <AnimatePresence initial={false}>
+                              {isExpanded && (
+                                <motion.div
+                                  initial={
+                                    motionEnabled
+                                      ? { opacity: 0, height: 0 }
+                                      : { opacity: 1 }
+                                  }
+                                  animate={{ opacity: 1, height: "auto" }}
+                                  exit={
+                                    motionEnabled
+                                      ? { opacity: 0, height: 0 }
+                                      : { opacity: 0 }
+                                  }
+                                  transition={{
+                                    duration: motionEnabled
+                                      ? MOTION_CONFIG.durations.panelSec
+                                      : 0,
+                                    ease: MOTION_CONFIG.easing.easeOutTuple,
+                                  }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="space-y-4 pt-3 border-t border-[#DDD0BC]">
+                                    <p className="text-base leading-6 text-[#6B5848] whitespace-pre-line">
+                                      {opening.description}
+                                    </p>
+
+                                    <Button
+                                      type="button"
+                                      variant="primary"
+                                      size="md"
+                                      className="w-full"
+                                      onClick={() =>
+                                        setSelectedOpening(opening)
+                                      }
+                                    >
+                                      <Briefcase
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                      />
+                                      <span>Apply</span>
+                                      <ArrowRight
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                      />
+                                    </Button>
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </Card>
+                        </motion.div>
+                      );
+                    })}
                   </AnimatePresence>
                 </motion.div>
               )}

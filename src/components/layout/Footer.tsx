@@ -89,9 +89,9 @@ export function Footer({
 
   return (
     <footer className="w-full bg-[#2B1A12] text-[#F7F1E8]">
-      <div className="mx-auto max-w-7xl px-6 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <Reveal delay={0} y={10} className="mx-auto max-w-7xl px-6 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* Column 1: Company */}
-        <Reveal delay={0} y={12} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <Link href="/" className="flex min-h-[44px] items-center gap-2.5">
             <LogoMark darkSurface />
             <BrandWordmark name={brandName} darkSurface />
@@ -102,10 +102,10 @@ export function Footer({
           <p className="text-base text-[#F7F1E8]/80 leading-relaxed">
             {siteConfig.footerSummary}
           </p>
-        </Reveal>
+        </div>
 
         {/* Column 2: Quick Links */}
-        <Reveal delay={80} y={12} className="flex flex-col gap-0.5 items-start">
+        <div className="flex flex-col gap-0.5 items-start">
           <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
             Quick Links
           </h3>
@@ -119,11 +119,11 @@ export function Footer({
               {link.label}
             </Link>
           ))}
-        </Reveal>
+        </div>
 
         {/* Column 3: Contact (only rendered when configured) */}
         {hasContactInfo && (
-          <Reveal delay={160} y={12} className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
               Contact
             </h3>
@@ -163,12 +163,12 @@ export function Footer({
                 <span className="text-sm leading-relaxed">{address}</span>
               </div>
             )}
-          </Reveal>
+          </div>
         )}
 
         {/* Column 4: Social (only rendered when configured) */}
         {hasSocialLinks && (
-          <Reveal delay={240} y={12} className="flex flex-col gap-0.5 items-start">
+          <div className="flex flex-col gap-0.5 items-start">
             <h3 className="text-base font-semibold text-[#F7F1E8] mb-2">
               Social
             </h3>
@@ -208,9 +208,9 @@ export function Footer({
                 <span>YouTube</span>
               </a>
             )}
-          </Reveal>
+          </div>
         )}
-      </div>
+      </Reveal>
 
       <div className="border-t border-[#F7F1E8]/15">
         <div className="mx-auto max-w-7xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#F7F1E8]/75">

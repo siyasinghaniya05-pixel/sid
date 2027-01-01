@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Send } from "lucide-react";
 import { quoteFormSchema, type QuoteFormValues } from "@/lib/validation";
 import { submitPublicForm } from "@/lib/submit-form";
+import { scrollToFirstFormError } from "@/lib/form-utils";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { FormField, Input, Textarea } from "@/components/ui/FormField";
@@ -123,7 +124,7 @@ export function QuoteFormModal({ open, onClose }: QuoteFormModalProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={handleSubmit(onSubmit, scrollToFirstFormError)}
             noValidate
             className="space-y-4"
           >

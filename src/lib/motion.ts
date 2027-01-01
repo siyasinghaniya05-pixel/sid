@@ -1,16 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { siteConfig } from "@/config/site";
+import type { MotionLevel } from "@/config/motion";
 
 export interface MotionPreferences {
   motionEnabled: boolean;
+  motionLevel: MotionLevel;
+  isRich: boolean;
+  prefersReducedMotion: boolean;
   isPhone: boolean;
   isFinePointer: boolean;
 }
 
 const DEFAULT_PREFS: MotionPreferences = {
   motionEnabled: siteConfig.animations.enabled,
+  motionLevel: siteConfig.animations.motionLevel,
+  isRich: false,
+  prefersReducedMotion: false,
   isPhone: false,
   isFinePointer: false,
 };
@@ -31,35 +44,59 @@ function computePrefs(): MotionPreferences {
       nav.hardwareConcurrency > 0 &&
       nav.hardwareConcurrency < 4);
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
   const isPhone = window.matchMedia("(max-width: 639px)").matches;
   const isFinePointer = window.matchMedia("(pointer: fine)").matches;
 
-  const motionEnabled = siteConfig.animations.enabled && !reduced && !lowEnd;
+  const motionEnabled =
+    siteConfig.animations.enabled && !prefersReducedMotion && !lowEnd;
+  const motionLevel = siteConfig.animations.motionLevel;
+  const isRich = motionEnabled && !isPhone && motionLevel === "rich";
 
   if (
     cachedPrefs.motionEnabled === motionEnabled &&
+    cachedPrefs.motionLevel === motionLevel &&
+    cachedPrefs.isRich === isRich &&
+    cachedPrefs.prefersReducedMotion === prefersReducedMotion &&
     cachedPrefs.isPhone === isPhone &&
     cachedPrefs.isFinePointer === isFinePointer
   ) {
     return cachedPrefs;
   }
 
-  return { motionEnabled, isPhone, isFinePointer };
+  return {
+    motionEnabled,
+    motionLevel,
+    isRich,
+    prefersReducedMotion,
+    isPhone,
+    isFinePointer,
+  };
 }
 
 function ensureGlobalListeners() {
   if (initialized || typeof window === "undefined") return;
   initialized = true;
-  cachedPrefs = computePrefs();
 
   const notify = () => {
     const next = computePrefs();
     if (next !== cachedPrefs) {
       cachedPrefs = next;
-      listeners.forEach((cb) => cb());
+      startTransition(() => {
+        listeners.forEach((cb) => cb());
+      });
     }
   };
+
+  // Defer past initial React hydration pass so SSR snapshot matches cleanly
+  // and post-hydration responsive adjustments run non-blocking.
+  if (typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(notify);
+  } else {
+    window.setTimeout(notify, 0);
+  }
 
   window
     .matchMedia("(prefers-reduced-motion: reduce)")

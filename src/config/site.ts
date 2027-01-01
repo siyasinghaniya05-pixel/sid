@@ -1,3 +1,8 @@
+import type { MotionLevel } from "@/config/motion";
+
+/** Global motion richness setting: "standard" (default) or "rich". */
+export const MOTION_LEVEL: MotionLevel = "standard";
+
 /**
  * Centralized Site Content, Domains, EterNova Platform Copy & Navigation
  * ---------------------------------------------------------------------
@@ -31,6 +36,7 @@ export interface SiteContentConfig {
   /** Master animation toggle & performance fallback */
   animations: {
     enabled: boolean;
+    motionLevel: MotionLevel;
   };
   /** Default company name (overridable from Admin Site Settings) */
   name: string;
@@ -97,6 +103,43 @@ export interface SiteContentConfig {
   servicesWorkbench: {
     labels: [string, string, string];
   };
+  pathSelector: {
+    eyebrow: string;
+    heading: string;
+    items: {
+      id: string;
+      label: string;
+      description: string;
+      ctaLabel: string;
+      href: string;
+    }[];
+  };
+  scrollStory: {
+    eyebrow: string;
+    title: string;
+    accentWord: string;
+    subtitle: string;
+    stages: {
+      id: string;
+      num: string;
+      label: string;
+      title: string;
+      description: string;
+    }[];
+  };
+  workshopTopicPicker: {
+    label: string;
+    hint: string;
+    topics: string[];
+  };
+  contactHelpCards: {
+    topic: string;
+    shortLabel: string;
+    hint: string;
+  }[];
+  domainExplorer: {
+    branchMap: Record<string, string | null>;
+  };
   whatWeDo: WhatWeDoConfigItem[];
   domains: DomainConfigItem[];
   companyCopy: {
@@ -123,6 +166,7 @@ export interface SiteContentConfig {
 export const siteConfig: SiteContentConfig = {
   animations: {
     enabled: true,
+    motionLevel: MOTION_LEVEL,
   },
   name: "EterNova",
   footerTagline: "Technology & Engineering Innovation",
@@ -239,6 +283,141 @@ export const siteConfig: SiteContentConfig = {
   },
   servicesWorkbench: {
     labels: ["SOFTWARE", "HARDWARE", "CAD & SIMULATION"],
+  },
+
+  pathSelector: {
+    eyebrow: "START HERE",
+    heading: "What do you need?",
+    items: [
+      {
+        id: "custom-project",
+        label: "Build a custom project",
+        description:
+          "Share your problem statement and let our team design and deliver a working software, hardware, or prototype system.",
+        ctaLabel: "Request Custom Build",
+        href: "/contact?topic=custom-project",
+      },
+      {
+        id: "ready-project",
+        label: "Buy a ready project",
+        description:
+          "Explore tested engineering and AI projects across four core branches and inquire directly for immediate handover.",
+        ctaLabel: "Explore Projects",
+        href: "/projects",
+      },
+      {
+        id: "workshop",
+        label: "Book a workshop",
+        description:
+          "Invite our engineers to your school, college, company, or community for live project demonstrations and guidance.",
+        ctaLabel: "Request a Workshop",
+        href: "/workshops#book-workshop",
+      },
+      {
+        id: "join-team",
+        label: "Join the team",
+        description:
+          "View current Internship, Full-time, Part-time, and Project-based openings or submit a general application.",
+        ctaLabel: "View Careers",
+        href: "/careers",
+      },
+    ],
+  },
+
+  scrollStory: {
+    eyebrow: "WORKFLOW",
+    title: "Idea to",
+    accentWord: "Solution",
+    subtitle:
+      "Every engagement moves step by step from concept clarity to verified delivery.",
+    stages: [
+      {
+        id: "idea",
+        num: "01",
+        label: "IDEA",
+        title: "Define the problem",
+        description:
+          "Clarify objectives, operating constraints, and measurable system requirements before writing code or cutting hardware.",
+      },
+      {
+        id: "design",
+        num: "02",
+        label: "DESIGN",
+        title: "Architect & model",
+        description:
+          "Translate requirements into system architecture, schematics, CAD assemblies, and simulation benchmarks.",
+      },
+      {
+        id: "build",
+        num: "03",
+        label: "BUILD",
+        title: "Engineer & integrate",
+        description:
+          "Implement application logic, embedded firmware, PCB hardware, and physical prototypes under milestone reviews.",
+      },
+      {
+        id: "deliver",
+        num: "04",
+        label: "DELIVER",
+        title: "Verify & hand over",
+        description:
+          "Validate against test cases and hand over clean repositories, build files, and documentation ready for deployment.",
+      },
+    ],
+  },
+
+  workshopTopicPicker: {
+    label: "Topics of Interest",
+    hint: "Select one or more tracks to include in your workshop notes.",
+    topics: [
+      "AI & ML",
+      "CAD & 3D Design",
+      "MATLAB/Simulink",
+      "Embedded Systems",
+      "Electronics",
+      "Software",
+      "Not sure yet",
+    ],
+  },
+
+  contactHelpCards: [
+    {
+      topic: "Build a Custom Project",
+      shortLabel: "Build a Custom Project",
+      hint: "Software, hardware, or prototypes",
+    },
+    {
+      topic: "Buy a Ready Project",
+      shortLabel: "Buy a Ready Project",
+      hint: "Tested catalog builds",
+    },
+    {
+      topic: "Book a Workshop",
+      shortLabel: "Book a Workshop",
+      hint: "Live practical sessions",
+    },
+    {
+      topic: "Careers / Join Us",
+      shortLabel: "Careers / Join Us",
+      hint: "Open engineering roles",
+    },
+    {
+      topic: "Other",
+      shortLabel: "Other",
+      hint: "General questions",
+    },
+  ],
+
+  domainExplorer: {
+    branchMap: {
+      "ai-ml": "CS/AI",
+      "cad-3d": "Mechanical/CAD",
+      simulation: null,
+      embedded: "ENTC/Electronics",
+      electronics: "ENTC/Electronics",
+      software: "CS/AI",
+      chemical: "Chemical",
+    },
   },
 
   whatWeDo: [

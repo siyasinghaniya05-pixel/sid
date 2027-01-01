@@ -363,7 +363,7 @@ export function CareersManager({
                   : { opacity: 0, x: 24 }
               }
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-4 shadow-xs"
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[10px] border border-[#DDD0BC] bg-[#FFFBF5] p-4 shadow-xs transition-colors duration-150 hover:bg-[#F7F1E8]/70 hover:border-[#B9803F]/60"
             >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">

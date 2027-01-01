@@ -204,7 +204,7 @@ export function Marquee({
         }}
         className="flex w-max items-center gap-2.5 marquee-rtl"
       >
-        {(mounted ? [0, 1] : [0]).map((dup) => (
+        {(mounted && inView ? [0, 1] : [0]).map((dup) => (
           <div
             key={dup}
             aria-hidden={dup === 1 || undefined}
